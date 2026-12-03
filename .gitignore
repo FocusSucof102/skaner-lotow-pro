@@ -1,0 +1,5 @@
+.env
+__pycache__/
+*.pyc
+baza_lotow.json
+moje_dni.json

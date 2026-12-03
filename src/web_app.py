@@ -1,0 +1,181 @@
+from offline_translator import tlumacz_tekst
+from deep_translator import MyMemoryTranslator, GoogleTranslator
+import urllib.parse, urllib.request
+from ui_template import STRONA_GLOWNA
+"""
+Moduł: web_app.py
+Opis: Serwer HTTP i nowoczesny interfejs webowy (Glassmorphism UI).
+      Zawiera szybkie zielone przyciski wyboru lotnisk i miesięcy (automatycznie przesuwających
+      się wraz z upływem czasu), rozwijane listy szczegółowe, licznik kredytów API na żywo
+      oraz pełny audyt przeszkód (święta, bufor po nocce, utrudnienia drogowe/strajki).
+"""
+import os, sys, json, time, threading
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from datetime import date, timedelta
+import requests
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import API_KEY, API_URL, CACHE_FILE, LOCAL_CALENDAR, KIERUNKI_Z_LOTNISKA
+from geo_data import DYSTANS_OD_WRO, LOTNISKA_LISTA, generuj_herb_svg, FLAGI, DOJAZD_Z_WRO, TRANSFERY_MIASTA, TRASY_LADOWE_WRO
+from calendar_sync import generuj_okna
+from api_client import pobierz_saldo_tokenow, pobierz_aktywny_klucz, link_przewoznika, dociagnij_jeden_lot, oblicz_czas_netto_i_powrot
+from logistics_check import audyt_podrozy
+from travel_assistant import UI_TLUMACZENIA, generuj_panel_asystenta_html
+
+STAN = {
+    "szuka": False, "stop": False, "procent": 0,
+    "postep": "Gotowy do wyszukiwania.", "wersja_wynikow": 0,
+    "html": "<p style='color:#8b949e;text-align:center;padding:20px'>Wybierz opcje powyżej i kliknij <b>Szukaj połączeń</b>.</p>"
+}
+
+def odznaka(linia):
+    l = linia.lower()
+    st = {"ryanair":("FR","#073590","#f1c933"),"wizz":("W6","#c6007e","#fff"),"lot":("LO","#003580","#fff"),"lufthansa":("LH","#05164d","#ffad00"),"easyjet":("U2","#ff6600","#fff"),"klm":("KL","#00a1de","#fff"),"swiss":("LX","#d52b1e","#fff"),"sas":("SK","#000066","#fff"),"norwegian":("DY","#d81939","#fff"),"pociąg":("PKP/FLX","#1f6feb","#fff")}
+    for k,(c,bg,fg) in st.items():
+        if k in l: return f"<span style='background:{bg};color:{fg};padding:2px 6px;border-radius:5px;font-weight:bold;font-size:0.72rem;margin-right:5px'>{c}</span>{linia}"
+    return f"✈️ {linia}"
+
+def wykonaj_skan(p):
+    STAN["szuka"], STAN["stop"], STAN["procent"] = True, False, 2
+    wyb_m = p.get("miesiace", ["ALL"])
+    wd, wc, wr, wyd = generuj_okna(wyb_m)
+    tryb = p.get("tryb", "3")
+    lotniska = sorted(p.get("lotniska", ["WRO"]), key=lambda x: DYSTANS_OD_WRO.get(x, 999))
+    stops, min_c = int(p.get("stops", 1)), int(p.get("min_c", 0))
+    max_w, max_cb, max_r = int(p.get("max_w", 450)), int(p.get("max_cb", 250)), int(p.get("max_r", 150))
+    cf_low = (p.get("cel") or "ALL").strip().lower()
+
+    zad = []
+    if tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_w,"DLUGIE") for w,pw,gw,gp,et in wd]
+    if tryb in ["2","3"]: zad += [(w,pw,gw,gp,et,max_cb,"CB") for w,pw,gw,gp,et in wc]
+    if max_r > 0 and tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_r,"ROBOCZE") for w,pw,gw,gp,et in wr]
+
+    total = max(1, len(lotniska) * len(zad))
+    cache = json.load(open(CACHE_FILE, encoding="utf-8")) if os.path.exists(CACHE_FILE) else {}
+    ts, wyniki, licznik = time.time(), [], 0
+
+    for st in lotniska:
+        doj_h, doj_k, doj_op, doj_lk = DOJAZD_Z_WRO.get(st, (3.0, 120, "Dojazd PKP / FlixBus z Wrocławia", "https://rozklad-pkp.pl"))
+        for w, pw, gw, gp, et, lmax, typ in zad:
+            if STAN["stop"]: break
+            licznik += 1
+            STAN["procent"] = min(98, int((licznik / total) * 100))
+            STAN["postep"] = f"Skanuję {licznik}/{total} ({STAN['procent']}%): {st} | {w} ➔ {pw}"
+            kc = f"{st}_{w}_{pw}_{gw}_{gp}_{stops}_v5"
+            if kc in cache and (ts - cache[kc]["ts"]) < 604800:
+                zap = cache[kc]["oferty"]
+            else:
+                params = {"engine":"google_travel_explore","departure_id":st,"arrival_area_id":"/m/02j9z","outbound_date":w,"return_date":pw,"stops":stops,"currency":"PLN","hl":"pl","api_key":pobierz_aktywny_klucz()}
+                if gw: params["outbound_times"] = gw
+                if gp: params["return_times"] = gp
+                try:
+                    resp = requests.get(API_URL, params=params, timeout=25).json()
+                    kand = sorted([it for it in (resp.get("destinations") or []) if it.get("flight_price") is not None], key=lambda x: x.get("flight_price"))
+                    zap = []
+                    for item in kand[:(20 if cf_low!="all" else 5)]:
+                        prz = item.get("number_of_stops", 0)
+                        if (stops==1 and prz>0) or (stops==2 and prz>1): continue
+                        kod, miasto, kraj = item.get("destination_airport",{}).get("code",""), item.get("name","?"), item.get("country","")
+                        cena, linia, gt, gp_txt, t_arr, p_dep, p_arr = item.get("flight_price"), item.get("airline","?"), "", "", "", "", ""
+                        if kod and cena <= lmax and (cf_low=="all" or cf_low in f"{kod} {miasto} {kraj}".lower()):
+                            det = dociagnij_jeden_lot(st, kod, w, pw, gw, gp, stops)
+                            if det: cena, gt, gp_txt, linia, t_arr, p_dep, p_arr = det["cena"], det["gt"], det["gp"], det["linia"], det["t_arr"], det["p_dep"], det["p_arr"]
+                        zap.append({"kod":kod,"miasto":miasto,"kraj":kraj,"cena":cena,"linia":linia,"gt":gt,"gp":gp_txt,"t_arr":t_arr,"p_dep":p_dep,"p_arr":p_arr,"gw":gw,"gp_f":gp})
+                    cache[kc] = {"ts":ts,"oferty":zap}
+                    json.dump(cache, open(CACHE_FILE,"w",encoding="utf-8"), ensure_ascii=False)
+                except Exception: zap = []
+
+            for it in zap:
+                if cf_low != "all" and cf_low not in f"{it['kod']} {it['miasto']} {it.get('kraj','')}".lower(): continue
+                if min_c <= it["cena"] <= lmax:
+                    km, t_min, t_koszt, opcje_tr = TRANSFERY_MIASTA.get(it["kod"], (15, 25, 45, [("Autobus lotniskowy / Kolej miejska", "25 min", "ok. 45 zł (2 str.)", "https://google.com")]))
+                    fl = next((v for k,v in FLAGI.items() if k in f"{it.get('kraj','')} {it['miasto']}".lower()), "🌍")
+                    przed_r = "do 18:00" in et
+                    c_netto, c_kol, ostrz_pow = szacuj_czas_netto_i_powrot(w, pw, et, it.get("t_arr",""), it.get("p_dep",""), it.get("p_arr",""), t_min, doj_h, przed_r)
+                    kal = [f"{(date.fromisoformat(w)+timedelta(days=i)).isoformat()[5:]}: {wyd[(date.fromisoformat(w)+timedelta(days=i)).isoformat()]}" for i in range((date.fromisoformat(pw)-date.fromisoformat(w)).days+1) if (date.fromisoformat(w)+timedelta(days=i)).isoformat() in wyd]
+                    if ostrz_pow: kal.append(ostrz_pow)
+                    po_noc = "D1" in et
+                    ostrz_audyt, lk_utr, lk_str = audyt_podrozy(st, it["miasto"], it.get("kraj",""), w, pw, doj_h, "", po_noc)
+                    kal.extend(ostrz_audyt)
+                    razem = it["cena"] + t_koszt + (doj_k if st != "WRO" else 0)
+                    wyniki.append({"typ":typ,"start":st,"flaga":fl,"cel":f"{it['kod']} {it['miasto']}".strip(),"kod":it["kod"],"km":km,"t_min":t_min,"t_koszt":t_koszt,"opcje_tr":opcje_tr,"doj_h":doj_h,"doj_k":doj_k,"doj_op":doj_op,"doj_lk":doj_lk,"netto":c_netto,"n_kol":c_kol,"wylot":w,"powrot":pw,"et":et,"gt":it["gt"],"gp":it["gp"],"gw":it.get("gw",""),"gp_f":it.get("gp_f",""),"cena":it["cena"],"razem":razem,"linia":it["linia"],"kal":" | ".join(kal),"link":link_przewoznika(it["linia"],st,it["kod"] or it["miasto"],w,pw),"lk_utr":lk_utr,"lk_str":lk_str})
+
+    if p.get("ladowe", True) and tryb in ["1","3"]:
+        for w, pw, gw, gp, et in wd:
+            for cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, orig_m, dest_m in TRASY_LADOWE_WRO:
+                if cf_low != "all" and cf_low not in cel_l.lower(): continue
+                if min_c <= koszt_l <= max_w:
+                    ostrz_a, lk_utr, lk_str = audyt_podrozy("WRO", dest_m, cel_l, w, pw, 0)
+                    przew_nazwa = opis_l.split("(")[0].strip()
+                    wyniki.append({"typ":"DLUGIE","start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":f"~3 dni (podróż {czas_l}h)","n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":"wg rozkładu","gp":"wg rozkładu","gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"kal":" | ".join(ostrz_a),"link":link_l,"lk_utr":lk_utr,"lk_str":lk_str})
+
+    def sekcja(tytul, of, kod_sek="DLUGIE"):
+        if not of: return f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul}</h2><p style='color:#8b949e'>Brak ofert.</p></div>"
+        of.sort(key=lambda x: (DYSTANS_OD_WRO.get(x["start"],999), x["razem"]))
+        c = [o["razem"] for o in of]; cmin, cmax = min(c), max(c); kr = (cmax-cmin)/3 if cmax>cmin else 1; p1, p2 = cmin+kr, cmin+2*kr
+        gr = [(f"1. Najbardziej korzystne (do {int(p1)} zł)","#1b4332","#74c69d",[o for o in of if o["razem"]<=p1]),(f"2. Średnio korzystne ({int(p1)+1}–{int(p2)} zł)","#4a3b00","#ffd166",[o for o in of if p1<o["razem"]<=p2]),(f"3. Najdroższe (powyżej {int(p2)} zł)","#4a151b","#ff758f",[o for o in of if o["razem"]>p2])]
+        h = f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul} ({len(of)})</h2>"
+        for ng, bg, col, lst in gr:
+            h += f"<div class='card' style='border-left:5px solid {col};background:{bg}22'><h3 style='color:{col}'>{ng}</h3>"
+            if not lst: h += "<p>Brak ofert</p></div>"; continue
+            for idx, o in enumerate(lst):
+                uid = f"{o['typ']}_{o['start']}_{o['kod']}_{o['wylot']}_{idx}"
+                kb = f"<div class='warn'>⚠️ {o['kal']}</div>" if o['kal'] else ""
+                brak_g = not o['gt'] or o['gt'] == "link"
+                gt_txt = o['gt'] if not brak_g else "brak dokładnej godz."
+                gp_txt = o['gp'] if o['gp'] and o['gp'] != "link" else "brak dokładnej godz."
+                btn_g = f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">⚡ Dociągnij godziny (1 token)</button>" if (brak_g and len(o['kod'])==3) else ""
+                tr_h = "".join([f"<li><b>{n}</b> — czas: {cz}, koszt: <b>{ks}</b> • <a href='{lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład / Bilety ↗</a></li>" for n,cz,ks,lk in o['opcje_tr']])
+                doj_h = f"<li>Dojazd z/do WRO (<b>{o['start']}</b>): {o['doj_op']} (~{o['doj_h']}h w 1 str., ok. {o['doj_k']} zł w 2 str.) • <a href='{o['doj_lk']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład PKP/FlixBus ↗</a></li>" if o['start'] != "WRO" else ""
+                str_link = f" • <a href='{o['lk_str']}' target='_blank' rel='noopener noreferrer' style='color:#ffd166'>Strajki w kraju ↗</a>" if o.get("lk_str") else ""
+                h += f"<div class='row-box boarding-pass'><div class='row-main'><div>{generuj_herb_svg(o['start'])}<b>{o['start']}</b> ➔ {o['flaga']} <b>{o['cel']}</b>{kb}<div style='color:#8b949e;font-size:0.76rem;margin-top:3px'>{o['wylot']} / {o['powrot']} • {o['et']}</div></div><div style='text-align:right'><b style='color:{col};font-size:1.05rem'>{o['razem']} zł</b><div style='color:{o['n_kol']};font-size:0.78rem'>{o['netto']}</div></div></div><div style='margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px'><div>{odznaka(o['linia'])}</div><div><button type='button' class='sec' style='padding:5px 10px;font-size:0.75rem' onclick=\"toggleDet('{uid}')\">Rozwiń ▼</button> <a class='btn' href='{o['link']}' target='_blank' rel='noopener noreferrer'>Kup / Przewoźnik ↗</a></div></div><div id='det_{uid}' class='det-box' style='display:none'><div id='godz_{uid}'><b>✈️ TAM:</b> {gt_txt} &nbsp;|&nbsp; <b>POWRÓT:</b> {gp_txt} {btn_g}</div><div style='margin-top:6px'><b>💰 Koszt:</b> Bilet {o['cena']} zł + Transfer {o['t_koszt']} zł {f'+ Dojazd WRO {o["doj_k"]} zł' if o['start']!='WRO' else ''} = <b>{o['razem']} zł</b></div><div style='margin-top:6px'><b>🚌 Dojazd ({o['km']} km, ~{o['t_min']} min):</b><ul style='margin:4px 0 0 18px;padding:0'>{doj_h}{tr_h}</ul></div><div style='margin-top:6px'><b>🚦 Audyt utrudnień:</b> <a href='{o['lk_utr']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>📍 Nawigacja GPS & Trasa (Google Maps) ↗</a>{str_link}</div></div></div>"
+            h += "</div>"
+        return h + "</div>"
+
+    STAN["html"] = sekcja("I. WYJAZD 3-4 DNIOWY / POCIĄG / AUTOBUS",[o for o in wyniki if o["typ"]=="DLUGIE"],"DLUGIE") + sekcja("II. CITY BREAK BEZ NOCLEGU",[o for o in wyniki if o["typ"]=="CB"],"CB") + sekcja("III. DNI ROBOCZE (OKAZJE)",[o for o in wyniki if o["typ"]=="ROBOCZE"],"ROBOCZE")
+    STAN["procent"] = 100
+    STAN["postep"] = f"Zakończono! Znaleziono {len(wyniki)} połączeń."
+    STAN["wersja_wynikow"] += 1
+    STAN["szuka"] = False
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        if self.path == "/status":
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
+            self.wfile.write(json.dumps({"szuka":STAN["szuka"],"procent":STAN["procent"],"postep":STAN["postep"],"wersja":STAN["wersja_wynikow"],"html":STAN["html"]}).encode())
+        elif self.path == "/tokeny":
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
+            self.wfile.write(json.dumps(pobierz_saldo_tokenow()).encode())
+        else:
+            self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.end_headers()
+            self.wfile.write(STRONA_GLOWNA.encode())
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length",0))) or b"{}")
+        if self.path == "/szukaj" and not STAN["szuka"]:
+            threading.Thread(target=wykonaj_skan, args=(body,), daemon=True).start()
+            self.send_response(200); self.end_headers(); self.wfile.write(b"OK")
+        elif self.path == "/stop":
+            STAN["stop"] = True; self.send_response(200); self.end_headers(); self.wfile.write(b"OK")
+        elif self.path == "/tlumacz":
+            txt_in = body.get("txt", "").strip()
+            sl, tl = body.get("sl", "pl"), body.get("tl", "en")
+            map_mm = {"pl": "pl-PL", "en": "en-GB", "it": "it-IT", "es": "es-ES", "de": "de-DE"}
+            try:
+                wyn = MyMemoryTranslator(source=map_mm.get(sl, sl), target=map_mm.get(tl, tl), email="focus102@gmail.com").translate(txt_in)
+            except Exception:
+                try:
+                    wyn = GoogleTranslator(source=sl, target=tl).translate(txt_in)
+                except Exception as e:
+                    wyn = f"[Błąd: {e}]"
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
+            self.wfile.write(json.dumps({"wynik": wyn}).encode())
+        elif self.path == "/godz":
+            det = dociagnij_jeden_lot(body["st"],body["kod"],body["w"],body["p"],body["gw"],body["gp"],body["stops"])
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
+            self.wfile.write(json.dumps({"ok":bool(det), **(det or {})}).encode())
+
+if __name__ == "__main__":
+    print("OTWÓRZ W CHROME: http://127.0.0.1:8765")
+    os.system("am start -a android.intent.action.VIEW -d http://127.0.0.1:8765 com.android.chrome >/dev/null 2>&1 || true")
+    ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()

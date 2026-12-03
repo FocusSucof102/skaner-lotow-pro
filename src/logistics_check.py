@@ -1,0 +1,99 @@
+"""
+Moduł: logistics_check.py
+Opis: Audyt logistyczny podróży. Wykorzystuje darmowe API Nager.Date do wykrywania
+      świąt państwowych (wpływających na rozkłady komunikacji i otwarcie atrakcji),
+      weryfikuje realność przesiadek lotniczych (MCT) oraz bufor czasowy po zmianie nocnej.
+"""
+import urllib.parse
+from datetime import date, datetime, timedelta
+import requests
+
+KODY_KRAJOW = {
+    "włochy": "IT", "italy": "IT", "hiszpania": "ES", "spain": "ES",
+    "wielka brytania": "GB", "united kingdom": "GB", "portugalia": "PT", "portugal": "PT",
+    "grecja": "GR", "greece": "GR", "francja": "FR", "france": "FR",
+    "niemcy": "DE", "germany": "DE", "holandia": "NL", "netherlands": "NL",
+    "belgia": "BE", "belgium": "BE", "norwegia": "NO", "norway": "NO",
+    "szwecja": "SE", "sweden": "SE", "dania": "DK", "denmark": "DK",
+    "finlandia": "FI", "irlandia": "IE", "malta": "MT", "cypr": "CY",
+    "chorwacja": "HR", "albania": "AL", "bułgaria": "BG", "rumunia": "RO",
+    "węgry": "HU", "austria": "AT", "szwajcaria": "CH", "czechy": "CZ", "polska": "PL"
+}
+
+_CACHE_SWIAT = {}
+
+def pobierz_swieta_kraju(rok, kod_iso):
+    """Pobiera listę świąt państwowych dla danego kraju i roku z darmowego API Nager.Date."""
+    klucz = f"{rok}_{kod_iso}"
+    if klucz in _CACHE_SWIAT:
+        return _CACHE_SWIAT[klucz]
+    try:
+        url = f"https://nager.at{rok}/{kod_iso}"
+        dane = requests.get(url, timeout=6).json()
+        wynik = {item["date"]: item.get("localName") or item.get("name", "Święto") for item in dane}
+        _CACHE_SWIAT[klucz] = wynik
+        return wynik
+    except Exception:
+        _CACHE_SWIAT[klucz] = {}
+        return {}
+
+
+def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_nocce=False, przesiadka_min=None):
+    """
+    Przeprowadza pełny audyt przeszkód dla wybranej oferty i zwraca:
+    - ostrzezenia: lista komunikatów (święta, strajki, bufor po nocce, krótka przesiadka)
+    - link_utrudnienia: bezpośredni link do sprawdzenia utrudnień na trasie i strajków w danym kraju
+    """
+    ostrzezenia = []
+    d1, d2 = date.fromisoformat(wylot), date.fromisoformat(powrot)
+
+    # 1. Sprawdzenie świąt w Polsce (utrudnienia w dojeździe na lotnisko, rozkłady świąteczne PKP/MPK)
+    swieta_pl = pobierz_swieta_kraju(d1.year, "PL")
+    cur = d1
+    while cur <= d2:
+        ds = cur.isoformat()
+        if ds in swieta_pl:
+            ostrzezenia.append(f"🇵🇱 Święto w PL ({ds[5:]}: {swieta_pl[ds]}) — sprawdź świąteczny rozkład dojazdu!")
+        cur += timedelta(days=1)
+
+    # 2. Sprawdzenie świąt w kraju docelowym (zamknięte muzea/sklepy, rzadsze autobusy z lotniska)
+    kod_cel = next((v for k, v in KODY_KRAJOW.items() if k in f"{kraj} {cel_opis}".lower()), "")
+    if kod_cel:
+        swieta_cel = pobierz_swieta_kraju(d1.year, kod_cel)
+        cur = d1
+        while cur <= d2:
+            ds = cur.isoformat()
+            if ds in swieta_cel:
+                ostrzezenia.append(f"🎉 Święto na miejscu ({ds[5:]}: {swieta_cel[ds]}) — uwaga na rozkłady komunikacji i sklepy!")
+            cur += timedelta(days=1)
+
+    # 3. Realność dojazdu z Wrocławia na inne lotnisko po nocce (odlot musi dać czas na sen + dojazd + 90m odprawy)
+    if start != "WRO" and po_nocce and t_dep:
+        try:
+            dt_odl = datetime.strptime(t_dep, "%Y-%m-%d %H:%M")
+            potrzebne_h = doj_wro_h + 2.25  # czas przejazdu + 45m bufor + 90m lotnisko
+            najwczesniejszy_odlot = 7.0 + potrzebne_h  # zakłada wyjazd z WRO najwcześniej po odespaniu o 7:00
+            if (dt_odl.hour + dt_odl.minute / 60.0) < najwczesniejszy_odlot:
+                ostrzezenia.append(f"🔴 RYZYKO PO NOCCE: Odlot z {start} o {t_dep[-5:]} może być za wczesny na dojazd z WRO ({doj_wro_h}h)!")
+        except Exception:
+            pass
+
+    # 4. Realność przesiadki lotniczej (MCT)
+    if przesiadka_min is not None:
+        if przesiadka_min < 45:
+            ostrzezenia.append(f"🔴 RYZYKOWNA PRZESIADKA ({przesiadka_min} min) — bardzo wysokie ryzyko ucieczki kolejnego lotu!")
+        elif przesiadka_min < 75:
+            ostrzezenia.append(f"🟡 KRÓTKA PRZESIADKA ({przesiadka_min} min) — zalecany tylko bagaż podręczny.")
+
+    # 5. Pewne, działające linki do nawigacji GPS na żywo (Google Maps) oraz utrudnień kolejowych
+    dest_map = f"Lotnisko {start}" if len(start) == 3 and start != "WRO" else (cel_opis if start == "WRO" else start)
+    orig_q = urllib.parse.quote("Wrocław Główny")
+    dest_q = urllib.parse.quote(dest_map)
+    link_utrudnienia = f"https://google.com{orig_q}&destination={dest_q}&travelmode=transit"
+    if kod_cel in ["IT", "FR", "DE", "GB", "ES"]:
+        q_strajki = urllib.parse.quote(f"airport transport strike {kraj or kod_cel} {wylot[:7]}")
+        link_strajki = "https://google.com" + q_strajki
+    else:
+        link_strajki = ""
+
+    return ostrzezenia, link_utrudnienia, link_strajki
