@@ -214,6 +214,15 @@ setInterval(async()=>{
     }
 if(r.wersja !== ostatniaWersja){ostatniaWersja=r.wersja;document.getElementById('wyniki').innerHTML=r.html;document.getElementById('tabBar').style.display='flex';ladujTokeny();}
 },1500);
+
+window.filtrujSekcje = function(kat, btn){
+    document.querySelectorAll('#tabBar .pill').forEach(function(b){ b.classList.remove('active'); });
+    if(btn){ btn.classList.add('active'); }
+    document.querySelectorAll('.sekcja-box').forEach(function(s){
+        var ds = s.getAttribute('data-sek');
+        s.style.display = (kat === 'ALL' || ds === kat) ? 'block' : 'none';
+    });
+};
 </script></body></html>"""
 
 STRONA_GLOWNA = buduj_strone_glowna() + buduj_skrypt_js()
