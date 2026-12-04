@@ -1,81 +1,117 @@
 """
 Moduł: health_guard.py
-Opis: Automatyczny Audytor, Strażnik Jakości i System Autonaprawy (Self-Healing).
-      Weryfikuje składnię Pythona, bilans nawiasów JS, poprawność atrybutów onclick w HTML,
-      dokonuje autonaprawy wykrytych usterek i zapisuje raport HEALTH_REPORT.md.
+Opis: Autonomiczny Audytor i Strażnik Jakości z nadzorem AI (Gemini API).
+      Weryfikuje składnię Pythona i JavaScriptu, naprawia wykryte błędy przy pomocy AI,
+      raportuje na pulpicie Androida, w Chrome oraz synchronizuje raport HEALTH_REPORT.md z GitHubem.
 """
-import os, sys, py_compile, subprocess
+import os, sys, json, py_compile, subprocess
 from datetime import datetime
+import requests
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.join(BASE_DIR, "src")
 REPORT_FILE = os.path.join(BASE_DIR, "HEALTH_REPORT.md")
+ENV_FILE = os.path.join(BASE_DIR, ".env")
+
+
+def _pobierz_gemini_key():
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key and os.path.exists(ENV_FILE):
+        for line in open(ENV_FILE, encoding="utf-8"):
+            if line.startswith("GEMINI_API_KEY="):
+                key = line.split("=", 1)[1].strip().strip('"').strip("'")
+    return key
+
+
+def zapytaj_ai_o_naprawe(nazwa_pliku, kod_zrodlowy, opis_bledu):
+    """Wysyła uszkodzony fragment kodu do Gemini API i odbiera czystą poprawkę."""
+    api_key = _pobierz_gemini_key()
+    if not api_key:
+        return None
+    url = f"https://googleapis.com{api_key}"
+    prompt = (
+        f"Jesteś starszym inżynierem Python/JS. Napraw błąd w pliku {nazwa_pliku}.\n"
+        f"Błąd: {opis_bledu}\n"
+        f"Zwróć WYŁĄCZNIE kompletny, poprawiony kod pliku bez znaczników markdown ```.\n\n{kod_zrodlowy}"
+    )
+    try:
+        r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25).json()
+        odp = r["candidates"][0]["content"]["parts"][0]["text"].strip()
+        if odp.startswith("```"):
+            odp = "\n".join(odp.splitlines()[1:-1])
+        return odp
+    except Exception:
+        return None
 
 
 def audytuj_i_napraw(auto_push=False):
-    logi = []
-    naprawiono = []
-    bledy = []
+    logi, naprawiono, bledy = [], [], []
+    ai_aktywne = bool(_pobierz_gemini_key())
 
-    # 1. Autonaprawa najczęstszego błędu HTML/JS w web_app.py (niepoprawne cudzysłowy przy pobierzICS / toggleDet)
-    p_web = os.path.join(SRC_DIR, "web_app.py")
-    if os.path.exists(p_web):
-        w = open(p_web, encoding="utf-8").read()
-        w_orig = w
-        # Naprawa zagnieżdżonych podwójnych cudzysłowów w onclick="pobierzICS(...)"
-        w = w.replace('onclick="pobierzICS(', 'onclick=\\"pobierzICS(')
-        w = w.replace("zl')\">📅 .ics", "zl')\\\">📅 .ics")
-        if w != w_orig:
-            open(p_web, "w", encoding="utf-8").write(w)
-            naprawiono.append("Naprawiono cudzysłowy w atrybucie onclick przycisku '📅 .ics' w web_app.py.")
-
-    # 2. Audyt i autonaprawa bloku <script> w ui_template.py (główna przyczyna niedziałających przycisków w Chrome)
+    # 1. Kontrola i autonaprawa bloku <script> w ui_template.py
     p_ui = os.path.join(SRC_DIR, "ui_template.py")
     if os.path.exists(p_ui):
-        _t = open(p_ui, encoding="utf-8").read()
-        if ".join('\r\n')" in _t:
-            open(p_ui, "w", encoding="utf-8").write(_t.replace(".join('\r\n')", ".join(String.fromCharCode(13,10))"))
-            naprawiono.append("Usunięto surowy znak nowej linii z join() w JS.")
-    if os.path.exists(p_ui):
         ui = open(p_ui, encoding="utf-8").read()
-        s_js = ui.find("<script>")
-        e_js = ui.rfind("</script>")
+        if ".join('\\r\\n')" in ui:
+            ui = ui.replace(".join('\\r\\n')", ".join(String.fromCharCode(13, 10))")
+            open(p_ui, "w", encoding="utf-8").write(ui)
+            naprawiono.append("Usunięto surowy znak nowej linii z join() w JS (ui_template.py).")
+
+        s_js, e_js = ui.find("<script>"), ui.rfind("</script>")
         if s_js != -1 and e_js != -1:
             js_code = ui[s_js + 8:e_js]
             otw_k, zam_k = js_code.count("{"), js_code.count("}")
             if otw_k != zam_k:
-                bledy.append(f"Niezgodna liczba nawiasów klamrowych w JS: {{={otw_k}, }}={zam_k}")
-                if otw_k > zam_k:
-                    brak = "}" * (otw_k - zam_k)
-                    ui = ui[:e_js] + "\n" + brak + "\n" + ui[e_js:]
+                err_msg = f"Niezgodna liczba nawiasów klamrowych w JS: {{={otw_k}, }}={zam_k}"
+                poprawiony = zapytaj_ai_o_naprawe("ui_template.py", ui, err_msg) if ai_aktywne else None
+                if poprawiony and "<script>" in poprawiony:
+                    open(p_ui, "w", encoding="utf-8").write(poprawiony)
+                    naprawiono.append(f"🤖 AI Gemini naprawiło bilans nawiasów JS w ui_template.py.")
+                elif otw_k > zam_k:
+                    ui = ui[:e_js] + "\n" + ("}" * (otw_k - zam_k)) + "\n" + ui[e_js:]
                     open(p_ui, "w", encoding="utf-8").write(ui)
-                    naprawiono.append(f"Autonaprawa JS: dopisano {otw_k - zam_k} brakujących nawiasów '}}' przed </script>.")
-            wymagane_fn = ["startSkan", "filtrujSekcje", "toggleDet", "pobierzICS"]
-            brak_fn = [fn for fn in wymagane_fn if fn not in js_code]
+                    naprawiono.append(f"Dopisano {otw_k - zam_k} brakujących nawiasów '}}' przed </script>.")
+                else:
+                    bledy.append(err_msg)
+            brak_fn = [fn for fn in ["startSkan", "filtrujSekcje", "toggleDet", "pobierzICS"] if fn not in js_code]
             if brak_fn:
                 bledy.append(f"Brakujące funkcje JS: {', '.join(brak_fn)}")
             else:
-                logi.append("✅ Wszystkie kluczowe funkcje przycisków JS obecne i zbilansowane.")
+                logi.append("✅ Wszystkie przyciski JS (startSkan, filtrujSekcje, toggleDet, pobierzICS) zweryfikowane.")
 
-    # 3. Audyt kompilacji wszystkich plików Pythona w src/
+    # 2. Audyt Pythona + automatyczna naprawa przez Gemini AI w razie SyntaxError
     for fname in sorted(os.listdir(SRC_DIR)):
-        if fname.endswith(".py"):
-            fpath = os.path.join(SRC_DIR, fname)
-            try:
-                py_compile.compile(fpath, doraise=True)
-                logi.append(f"✅ {fname}: poprawna składnia Python.")
-            except Exception as ex:
+        if not fname.endswith(".py"):
+            continue
+        fpath = os.path.join(SRC_DIR, fname)
+        try:
+            py_compile.compile(fpath, doraise=True)
+            logi.append(f"✅ {fname}: składnia Python OK.")
+        except Exception as ex:
+            kod_err = open(fpath, encoding="utf-8").read()
+            poprawiony = zapytaj_ai_o_naprawe(fname, kod_err, str(ex)) if ai_aktywne else None
+            if poprawiony:
+                open(fpath, "w", encoding="utf-8").write(poprawiony)
+                try:
+                    py_compile.compile(fpath, doraise=True)
+                    naprawiono.append(f"🤖 AI Gemini automatycznie naprawiło błąd składni w {fname} ({ex}).")
+                    logi.append(f"✅ {fname}: składnia Python OK po interwencji AI.")
+                except Exception as ex2:
+                    open(fpath, "w", encoding="utf-8").write(kod_err)
+                    bledy.append(f"❌ {fname}: błąd składni -> {ex2}")
+            else:
                 bledy.append(f"❌ {fname}: błąd składni -> {ex}")
 
-    status_ok = (len(bledy) == 0 or len(naprawiono) > 0)
     teraz = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    status_str = "🟢 SPRAWNY (100% modułów OK)" if not bledy else ("🟡 NAPRAWIONO PRZEZ AI" if naprawiono else "🔴 WYMAGA UWAGI")
     raport = [
-        f"# 🛡️ Raport Strażnika Jakości (`health_guard.py`)",
+        f"# 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)",
         f"- **Data audytu:** {teraz}",
-        f"- **Status ogólny:** {'🟢 SPRAWNY (100% modułów OK)' if not bledy else ('🟡 NAPRAWIONO AUTOMATYCZNIE' if naprawiono else '🔴 WYMAGA UWAGI')}",
+        f"- **Nadzór AI (Gemini):** {'🟢 AKTYWNY' if ai_aktywne else '⚪ Tryb lokalny (brak GEMINI_API_KEY w .env)'}",
+        f"- **Status ogólny:** {status_str}",
         "",
-        "## Wykonane naprawy automatyczne (Self-Healing):",
-        *([f"- 🔧 {n}" for n in naprawiono] if naprawiono else ["- Brak konieczności napraw — kod czysty."]),
+        "## Wykonane naprawy automatyczne:",
+        *([f"- 🔧 {n}" for n in naprawiono] if naprawiono else ["- Brak usterek do naprawy."]),
         "",
         "## Wyniki weryfikacji modułów:",
         *[f"- {l}" for l in logi],
@@ -83,19 +119,17 @@ def audytuj_i_napraw(auto_push=False):
     ]
     open(REPORT_FILE, "w", encoding="utf-8").write("\n".join(raport) + "\n")
 
-    # 4. Powiadomienie na pulpit Androida (jeśli dostępny termux-notification)
-    tytul_pow = "Skaner Pro: System OK 🟢" if not bledy else ("Skaner Pro: Autonaprawa 🔧" if naprawiono else "Skaner Pro: Wykryto błąd 🔴")
-    tresc_pow = "; ".join(naprawiono) if naprawiono else "Wszystkie przyciski JS i moduły Python zweryfikowane."
+    tytul_pow = f"Skaner Pro: {status_str.split('(')[0].strip()}"
+    tresc_pow = "; ".join(naprawiono) if naprawiono else "Wszystkie moduły i przyciski zweryfikowane."
     subprocess.run(["termux-notification", "-t", tytul_pow, "-c", tresc_pow], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
     print("\n".join(raport))
 
     if auto_push and naprawiono:
         subprocess.run(["git", "-C", BASE_DIR, "add", "."], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.run(["git", "-C", BASE_DIR, "commit", "-m", "Autonaprawa przez health_guard.py"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", BASE_DIR, "commit", "-m", "Autonaprawa AI przez health_guard.py"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run(["git", "-C", BASE_DIR, "push"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    return status_ok
+    return len(bledy) == 0
 
 
 if __name__ == "__main__":

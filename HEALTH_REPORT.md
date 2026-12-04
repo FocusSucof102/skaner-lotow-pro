@@ -1,24 +1,25 @@
-# 🛡️ Raport Strażnika Jakości (`health_guard.py`)
-- **Data audytu:** 2026-12-04 13:11:29
+# 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)
+- **Data audytu:** 2026-12-04 13:18:13
+- **Nadzór AI (Gemini):** 🟢 AKTYWNY
 - **Status ogólny:** 🟢 SPRAWNY (100% modułów OK)
 
-## Wykonane naprawy automatyczne (Self-Healing):
-- Brak konieczności napraw — kod czysty.
+## Wykonane naprawy automatyczne:
+- Brak usterek do naprawy.
 
 ## Wyniki weryfikacji modułów:
-- ✅ Wszystkie kluczowe funkcje przycisków JS obecne i zbilansowane.
-- ✅ __init__.py: poprawna składnia Python.
-- ✅ api_client.py: poprawna składnia Python.
-- ✅ auto_weekly_scan.py: poprawna składnia Python.
-- ✅ calendar_sync.py: poprawna składnia Python.
-- ✅ config.py: poprawna składnia Python.
-- ✅ geo_data.py: poprawna składnia Python.
-- ✅ health_guard.py: poprawna składnia Python.
-- ✅ logistics_check.py: poprawna składnia Python.
-- ✅ offline_translator.py: poprawna składnia Python.
-- ✅ telegram_bot.py: poprawna składnia Python.
-- ✅ telegram_commands.py: poprawna składnia Python.
-- ✅ tg_commands.py: poprawna składnia Python.
-- ✅ travel_assistant.py: poprawna składnia Python.
-- ✅ ui_template.py: poprawna składnia Python.
-- ✅ web_app.py: poprawna składnia Python.
+- ✅ Wszystkie przyciski JS (startSkan, filtrujSekcje, toggleDet, pobierzICS) zweryfikowane.
+- ✅ __init__.py: składnia Python OK.
+- ✅ api_client.py: składnia Python OK.
+- ✅ auto_weekly_scan.py: składnia Python OK.
+- ✅ calendar_sync.py: składnia Python OK.
+- ✅ config.py: składnia Python OK.
+- ✅ geo_data.py: składnia Python OK.
+- ✅ health_guard.py: składnia Python OK.
+- ✅ logistics_check.py: składnia Python OK.
+- ✅ offline_translator.py: składnia Python OK.
+- ✅ telegram_bot.py: składnia Python OK.
+- ✅ telegram_commands.py: składnia Python OK.
+- ✅ tg_commands.py: składnia Python OK.
+- ✅ travel_assistant.py: składnia Python OK.
+- ✅ ui_template.py: składnia Python OK.
+- ✅ web_app.py: składnia Python OK.
