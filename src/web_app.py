@@ -101,13 +101,13 @@ def wykonaj_skan(p):
                     wyniki.append({"typ":typ,"start":st,"flaga":fl,"cel":f"{it['kod']} {it['miasto']}".strip(),"kod":it["kod"],"km":km,"t_min":t_min,"t_koszt":t_koszt,"opcje_tr":opcje_tr,"doj_h":doj_h,"doj_k":doj_k,"doj_op":doj_op,"doj_lk":doj_lk,"netto":c_netto,"n_kol":c_kol,"wylot":w,"powrot":pw,"et":et,"gt":it["gt"],"gp":it["gp"],"gw":it.get("gw",""),"gp_f":it.get("gp_f",""),"cena":it["cena"],"razem":razem,"linia":it["linia"],"kal":" | ".join(kal),"link":link_przewoznika(it["linia"],st,it["kod"] or it["miasto"],w,pw),"lk_utr":lk_utr,"lk_str":lk_str})
 
     if p.get("ladowe", True) and tryb in ["1","3"]:
-        for w, pw, gw, gp, et in wd:
+        for w, pw, typ_s, lim_s, et_s in ([(x[0],x[1],"DLUGIE",max_w,"~3 dni") for x in wd[:5]] + [(x[0],x[1],"CB",max_cb,"City Break") for x in wc[:4]] + [(x[0],x[1],"ROBOCZE",max_r,"Dni Robocze") for x in wr[:4]]):
             for cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, orig_m, dest_m in TRASY_LADOWE_WRO:
                 if cf_low != "all" and cf_low not in cel_l.lower(): continue
-                if min_c <= koszt_l <= max_w:
+                if min_c <= koszt_l <= lim_s:
                     ostrz_a, lk_utr, lk_str = audyt_podrozy("WRO", dest_m, cel_l, w, pw, 0)
                     przew_nazwa = opis_l.split("(")[0].strip()
-                    wyniki.append({"typ":"DLUGIE","start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":f"~3 dni (podróż {czas_l}h)","n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":"wg rozkładu","gp":"wg rozkładu","gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"kal":" | ".join(ostrz_a),"link":link_l,"lk_utr":lk_utr,"lk_str":lk_str})
+                    wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":f"{et_s} (podróż {czas_l}h)","n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":"wg rozkładu","gp":"wg rozkładu","gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"kal":" | ".join(ostrz_a),"link":link_l,"lk_utr":lk_utr,"lk_str":lk_str})
 
     def sekcja(tytul, of, kod_sek="DLUGIE"):
         if not of: return f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul}</h2><p style='color:#8b949e'>Brak ofert.</p></div>"
