@@ -89,13 +89,11 @@ def uruchom_automat_tygodniowy():
         "⚠️ <b>Tryb Awaryjny (osiągnięto rezerwę 90 tokenów):</b> Poniżej aktualne połączenia Pociąg/Autobus (0 tokenów) oraz ostatnie zapisane loty z pamięci (sprawdź aktualną cenę u przewoźnika).</div>"
     ) if tryb_awaryjny else ""
 
-    wiersze = "".join([
-        f"<tr><td>{generuj_herb_svg('WRO')}<b>WRO</b></td><td>{o['flaga']} {o['cel']}"
-        f"{' <span style="color:#ffd166;font-size:0.72rem">(🕒 archiwalne)</span>' if o.get('arch') else ''}</td>"
-        f"<td>{o['wylot']} / {o['powrot']}</td><td><b>{o['razem']} zł</b> ({o['cena']} zł)</td>"
-        f"<td>{o['linia']}</td><td><a href='{o['link']}' target='_blank'>Kup ↗</a></td></tr>"
-        for o in wyniki[:50]
-    ])
+    lista_tr = []
+    for o in wyniki[:50]:
+        badge = " <span style='color:#ffd166;font-size:0.72rem'>(🕒 archiwalne)</span>" if o.get("arch") else ""
+        lista_tr.append(f"<tr><td>{generuj_herb_svg('WRO')}<b>WRO</b></td><td>{o['flaga']} {o['cel']}{badge}</td><td>{o['wylot']} / {o['powrot']}</td><td><b>{o['razem']} zł</b> ({o['cena']} zł)</td><td>{o['linia']}</td><td><a href='{o['link']}' target='_blank'>Kup ↗</a></td></tr>")
+    wiersze = "".join(lista_tr)
     html = f"""<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
     <title>Raport Podróży - Zmiana A</title><style>body{{background:#05070a;color:#e0f7fa;font-family:system-ui;margin:12px}}
     table{{width:100%;border-collapse:collapse;font-size:0.85rem}}th,td{{padding:8px;border-bottom:1px solid #1e293b;text-align:left}}
