@@ -45,3 +45,10 @@ Cześć! Przejmujesz gotowy, działający system do szukania tanich lotów, poci
 - **Szacowany koszt noclegu na karcie okazji:** Doliczanie średniej ceny 2–3 nocy w danym mieście obok ceny biletu i transferu, żeby od razu widzieć pełny budżet wyjazdu.
 - **Porównywarka „Wrocław vs lotniska pobliskie (`BER`, `PRG`, `KTW`, `KRK`)”:** Z automatycznym doliczeniem kosztu i czasu dojazdu pociągiem/FlixBusem z Wrocławia na te lotniska.
 - **Skrót 1-klik na ekranie głównym S26 Ultra (`Termux:Widget`):** Podpięcie `~/start_skaner.sh` jako widżet na pulpicie telefonu.
+
+## 5. Żelazna Zasada Pracy (Auto-Git)
+- **Każda zmiana w kodzie** musi kończyć się automatycznym zapisem i wysłaniem na GitHuba (On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean).
+- **Krótkie bloki kodu:** Podajemy zwięzłe, kompletne komendy, aby uniknąć ucinania długich wiadomości przy kopiowaniu na telefonie.
