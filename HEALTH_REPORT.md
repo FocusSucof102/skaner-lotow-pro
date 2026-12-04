@@ -1,5 +1,5 @@
 # 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)
-- **Data audytu:** 2026-12-04 14:12:09
+- **Data audytu:** 2026-12-04 14:20:39
 - **Nadzór AI (Gemini):** 🟢 AKTYWNY
 - **Status ogólny:** 🔴 WYMAGA UWAGI
 
@@ -24,4 +24,4 @@
 - ✅ ui_template.py: składnia Python OK.
 - ✅ web_app.py: składnia Python OK.
 - ✅ logistics_check.py: link Nawigacji GPS & Trasy poprawny.
-- ❌ Test E2E API: 0 dostępnych kredytów SerpApi — skaner pokaże tylko pociągi/autobusy!
+- ❌ Test E2E API: błąd połączenia z SerpApi -> name 'zaladuj_klucze_serpapi' is not defined

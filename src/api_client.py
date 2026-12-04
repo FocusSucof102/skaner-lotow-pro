@@ -1,3 +1,4 @@
+from config import zaladuj_klucze_serpapi
 """
 Moduł: api_client.py
 Opis: Obsługuje komunikację z SerpApi (google_travel_explore oraz google_flights),
