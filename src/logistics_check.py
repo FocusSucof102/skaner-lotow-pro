@@ -89,10 +89,10 @@ def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_
     dest_map = f"Lotnisko {start}" if len(start) == 3 and start != "WRO" else (cel_opis if start == "WRO" else start)
     orig_q = urllib.parse.quote("Wrocław Główny")
     dest_q = urllib.parse.quote(str(dest_map or ''))
-    link_utrudnienia = f"https://google.com{orig_q}&destination={dest_q}&travelmode=transit"
+    link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
     if kod_cel in ["IT", "FR", "DE", "GB", "ES"]:
         q_strajki = urllib.parse.quote(f"airport transport strike {kraj or kod_cel} {wylot[:7]}")
-        link_strajki = "https://google.com" + q_strajki
+        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
     else:
         link_strajki = ""
 
