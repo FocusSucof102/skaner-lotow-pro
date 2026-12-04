@@ -243,6 +243,16 @@ window.onerror = function(msg, url, line){
     b.innerText = '⚠️ Błąd JS (linia ' + line + '): ' + msg;
     document.body.prepend(b);
 };
+
+window.odswiezBudzet = function(){
+    var unl = document.getElementById('odblokujRezerwe') && document.getElementById('odblokujRezerwe').checked ? 1 : 0;
+    fetch('/api/budzet?unlock=' + unl).then(r => r.json()).then(d => {
+        var el = document.getElementById('pulaEtykieta');
+        if(el) el.innerText = d.etykieta;
+        window._wolneTokeny = d.wolne;
+    });
+};
+setTimeout(window.odswiezBudzet, 400);
 </script></body></html>"""
 
 STRONA_GLOWNA = buduj_strone_glowna() + buduj_skrypt_js()

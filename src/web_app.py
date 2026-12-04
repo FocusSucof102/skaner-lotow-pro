@@ -162,6 +162,15 @@ def wykonaj_skan(p):
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
+        if self.path.startswith("/api/budzet"):
+            unl = "unlock=1" in self.path
+            b = oblicz_budzet_tokenow(unl)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(b).encode("utf-8"))
+            return
+
         if self.path == "/status":
             self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
             self.wfile.write(json.dumps({"szuka":STAN["szuka"],"procent":STAN["procent"],"postep":STAN["postep"],"wersja":STAN["wersja_wynikow"],"html":STAN["html"]}).encode())
