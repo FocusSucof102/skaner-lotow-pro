@@ -140,3 +140,17 @@ def zapisz_bezpieczny_cache(sciezka, dane):
     if os.path.exists(sciezka):
         shutil.copy2(sciezka, sciezka + ".bak")
     os.replace(tmp, sciezka)
+
+def oblicz_budzet_tokenow(odblokuj_rezerwe=False):
+    """Zwraca słownik podziału puli tokenów w formacie Wszystkie(Zablokowane)/Wolne."""
+    s = pobierz_saldo_tokenow()
+    wszystkie = int(s.get("pozostalo", 0))
+    zablokowane = 0 if odblokuj_rezerwe else min(160, wszystkie)
+    wolne = max(0, wszystkie - zablokowane)
+    etykieta = f"{wszystkie}({zablokowane})/{wolne}"
+    return {
+        "wszystkie": wszystkie,
+        "zablokowane": zablokowane,
+        "wolne": wolne,
+        "etykieta": etykieta,
+    }
