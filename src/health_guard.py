@@ -126,6 +126,18 @@ def audytuj_i_napraw(auto_push=False):
         else:
             logi.append("✅ logistics_check.py: link Nawigacji GPS & Trasy poprawny.")
 
+    # 4. Test End-to-End (E2E): weryfikacja salda API SerpApi oraz dostępności połączeń lotniczych
+    try:
+        sys.path.insert(0, SRC_DIR)
+        from api_client import pobierz_saldo_tokenow
+        saldo = pobierz_saldo_tokenow()
+        if saldo.get("pozostalo", 0) > 0:
+            logi.append(f"✅ Test E2E API: aktywna pula {saldo['pozostalo']} kredytów SerpApi (loty gotowe).")
+        else:
+            bledy.append("❌ Test E2E API: 0 dostępnych kredytów SerpApi — skaner pokaże tylko pociągi/autobusy!")
+    except Exception as ex_api:
+        bledy.append(f"❌ Test E2E API: błąd połączenia z SerpApi -> {ex_api}")
+
     teraz = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     status_str = "🟢 SPRAWNY (100% modułów OK)" if not bledy else ("🟡 NAPRAWIONO PRZEZ AI" if naprawiono else "🔴 WYMAGA UWAGI")
     raport = [

@@ -41,3 +41,18 @@ KIERUNKI_Z_LOTNISKA = {
     "BER": ["Hiszpania", "Włochy", "Portugalia", "Grecja", "Francja", "Islandia", "Turcja", "PMI Majorka", "TFS Teneryfa", "LIS Lizbona", "ATH Ateny", "KEF Islandia", "NCE Nicea"],
     "PRG": ["Hiszpania", "Włochy", "Francja", "Wielka Brytania", "Portugalia", "Holandia", "BCN Barcelona", "FCO Rzym", "ORY Paryż", "AMS Amsterdam", "LIS Lizbona"]
 }
+
+
+def zaladuj_klucze_serpapi():
+    env_path = "/data/data/com.termux/files/home/loty_pro/.env"
+    raw = os.environ.get("SERPAPI_KEYS") or os.environ.get("SERPAPI_KEY") or ""
+    if os.path.exists(env_path):
+        for ln in open(env_path, encoding="utf-8"):
+            if ln.startswith("SERPAPI_KEYS=") or ln.startswith("SERPAPI_KEY="):
+                val = ln.split("=", 1)[1].strip().strip('"').strip("'")
+                if val:
+                    raw = val
+                    break
+    return [k.strip() for k in raw.split(",") if k.strip()]
+
+SERPAPI_KEYS = zaladuj_klucze_serpapi()
