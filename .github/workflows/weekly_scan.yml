@@ -26,6 +26,13 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
+      - name: Audyt i autonaprawa (Health Guard)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          git config --local user.email "github-actions[bot]@://github.com"
+          git config --local user.name "github-actions[bot]"
+          python src/health_guard.py --push
       - name: Uruchomienie skanera
         env:
           SERPAPI_KEYS: ${{ secrets.SERPAPI_KEYS }}
@@ -38,7 +45,5 @@ jobs:
         run: python src/auto_weekly_scan.py
       - name: Zapisanie raportu
         run: |
-          git config --local user.email "github-actions[bot]@://github.com"
-          git config --local user.name "github-actions[bot]"
-          git add docs/index.html baza_lotow.json || true
+          git add docs/index.html baza_lotow.json HEALTH_REPORT.md || true
           git diff --quiet && git diff --staged --quiet || (git commit -m "Aktualizacja raportu [skip ci]" && git push)
