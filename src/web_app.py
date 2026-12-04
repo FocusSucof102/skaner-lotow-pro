@@ -101,7 +101,7 @@ def wykonaj_skan(p):
                     wyniki.append({"typ":typ,"start":st,"flaga":fl,"cel":f"{it['kod']} {it['miasto']}".strip(),"kod":it["kod"],"km":km,"t_min":t_min,"t_koszt":t_koszt,"opcje_tr":opcje_tr,"doj_h":doj_h,"doj_k":doj_k,"doj_op":doj_op,"doj_lk":doj_lk,"netto":c_netto,"n_kol":c_kol,"wylot":w,"powrot":pw,"et":et,"gt":it["gt"],"gp":it["gp"],"gw":it.get("gw",""),"gp_f":it.get("gp_f",""),"cena":it["cena"],"razem":razem,"linia":it["linia"],"kal":" | ".join(kal),"link":link_przewoznika(it["linia"],st,it["kod"] or it["miasto"],w,pw),"lk_utr":lk_utr,"lk_str":lk_str})
 
     if p.get("ladowe", True) and tryb in ["1","3"]:
-        for w, pw, typ_s, lim_s, et_s in ([(x[0],x[1],"DLUGIE",max_w,"~3 dni") for x in wd[:5]] + [(x[0],x[1],"CB",max_cb,"City Break") for x in wc[:4]] + [(x[0],x[1],"ROBOCZE",max_r,"Dni Robocze") for x in wr[:4]]):
+        for w, pw, typ_s, lim_s, et_s in ([(x[0],x[1],"DLUGIE",max_w,"~3 dni") for x in wd[:5]] + [(x[0],x[1],"CB",max_cb,"City Break") for x in wc[:4]] + [(x[0],x[0],"ROBOCZE",max_r,"Dni Robocze (1 dzień)") for x in wr[:5]]):
             for item_l in TRASY_LADOWE_WRO:
                 cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, orig_m, dest_m = item_l[:8]
                 godz_tam = item_l[8] if len(item_l) > 8 else 'wg rozkładu'
