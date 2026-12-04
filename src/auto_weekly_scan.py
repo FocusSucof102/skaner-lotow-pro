@@ -19,7 +19,10 @@ from telegram_bot import wyslij_powiadomienie_telegram
 
 def uruchom_automat_tygodniowy():
     saldo = pobierz_saldo_tokenow()
-    limit_teraz = min(40, saldo["pula_automat"])
+    cel_cmd = (os.environ.get("SCAN_TARGET") or "ALL").strip()
+    czy_reczny = (os.environ.get("SCAN_SOURCE") == "TELEGRAM")
+    # Przy wywołaniu ręcznym /skan z Telegrama korzystamy z rezerwy ręcznej (max 15 zapytań naraz)
+    limit_teraz = min(15, saldo["pozostalo"]) if czy_reczny else min(40, saldo["pula_automat"])
     tryb_awaryjny = (limit_teraz <= 0)
 
     wd, _, _, _ = generuj_okna(["ALL"])
@@ -73,7 +76,7 @@ def uruchom_automat_tygodniowy():
 
     # Zawsze dodajemy 6 najbliższych propozycji Pociąg / Autobus z Wrocławia (0 tokenów)
     for w, pw, _, _, _ in wd[:2]:
-        for cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, _, _ in TRASY_LADOWE_WRO[:3]:
+        for cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, _, _ in TRASY_LADOWE_WRO if (cel_cmd.lower()=="all" or cel_cmd.lower() in cel_l.lower()):
             przew = opis_l.split("(")[0].strip()
             wyniki.append({
                 "start": "WRO", "flaga": fl_l, "cel": cel_l, "wylot": w, "powrot": pw,

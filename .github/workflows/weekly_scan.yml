@@ -1,9 +1,18 @@
-name: Cotygodniowy Skaner Podróży (Zmiana A)
+name: Cotygodniowy Skaner Podróży
 
 on:
   schedule:
-    - cron: '0 7 * * 0'  # Co niedzielę o 07:00 UTC (08:00/09:00 czasu polskiego)
-  workflow_dispatch:      # Pozwala uruchomić skan ręcznie przyciskiem na GitHubie
+    - cron: '0 7 * * 0'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Kierunek (np. ALL, Włochy, ALC)'
+        required: false
+        default: 'ALL'
+      source:
+        description: 'Źródło uruchomienia'
+        required: false
+        default: 'MANUAL'
 
 permissions:
   contents: write
@@ -12,29 +21,24 @@ jobs:
   scan-and-notify:
     runs-on: ubuntu-latest
     steps:
-      - name: Pobranie kodu repozytorium
-        uses: actions/checkout@v4
-
-      - name: Konfiguracja Python 3.11
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Instalacja bibliotek
-        run: pip install -r requirements.txt
-
-      - name: Uruchomienie skanera tygodniowego
+      - run: pip install -r requirements.txt
+      - name: Uruchomienie skanera
         env:
           SERPAPI_KEYS: ${{ secrets.SERPAPI_KEYS }}
           GOOGLE_ICAL_URL: ${{ secrets.GOOGLE_ICAL_URL }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           GITHUB_PAGES_URL: ${{ secrets.GITHUB_PAGES_URL }}
+          SCAN_TARGET: ${{ github.event.inputs.target || 'ALL' }}
+          SCAN_SOURCE: ${{ github.event.inputs.source || 'AUTO' }}
         run: python src/auto_weekly_scan.py
-
-      - name: Zapisanie zaktualizowanego raportu HTML i cache
+      - name: Zapisanie raportu
         run: |
           git config --local user.email "github-actions[bot]@://github.com"
           git config --local user.name "github-actions[bot]"
           git add docs/index.html baza_lotow.json || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Aktualizacja raportu lotów [skip ci]" && git push)
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Aktualizacja raportu [skip ci]" && git push)
