@@ -52,3 +52,17 @@ Your branch is up to date with 'origin/main'.
 
 nothing to commit, working tree clean).
 - **Krótkie bloki kodu:** Podajemy zwięzłe, kompletne komendy, aby uniknąć ucinania długich wiadomości przy kopiowaniu na telefonie.
+
+---
+
+## 6. Zatwierdzone Nowe Funkcje do Wdrożenia (Priorytet na Kolejną Zmianę)
+1. **Budżet tokenów `Wszystkie(Zablokowane_Auto)/Wolne_Ręczne` (np. `750(160)/590`) + Przełącznik Awaryjny:**
+   - Sztywna blokada `160` kredytów na 4 niedzielne raporty automatyczne.
+   - Przycisk `🔓 Odblokuj rezerwę (tryb podróży)` pozwalający użyć zablokowanej puli w nagłej sytuacji.
+2. **Kalkulator kosztu przed skanem + Licznik kredytów na żywo:**
+   - Przed kliknięciem `Szukaj połączeń` pokazuje dokładny koszt skanu w tokenach (uwzględniając 7-dniowy cache!) i blokuje start, jeśli braknie kredytów z wolnej puli.
+   - Podczas skanowania pasek postępu na żywo aktualizuje stan pozostałych kredytów.
+3. **Zakładka `📚 Historia Skanów` + przycisk `🔄 Odśwież kurs (1 token)`:**
+   - Zapisywanie pełnych wyników każdego skanu z datą i godziną w `historia_skanow.json` (przeglądanie przez tydzień za `0` tokenów).
+   - Przycisk na pojedynczej karcie oferty odświeżający cenę tylko dla tej jednej trasy i daty (`1` kredyt zamiast ponownego skanu całości).
+4. **Bezpieczne opóźnienie zapytań API:** Ustawić `time.sleep(0.10)` zamiast `0.25` (szybko, ale bezpiecznie bez rate-limit).
