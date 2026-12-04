@@ -97,3 +97,5 @@ def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_
         link_strajki = ""
 
     return ostrzezenia, link_utrudnienia, link_strajki
+
+from api_client import oblicz_czas_netto_i_powrot

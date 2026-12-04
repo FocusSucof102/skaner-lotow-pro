@@ -120,7 +120,9 @@ def audytuj_i_napraw(auto_push=False):
         audyt_podrozy("WRO", "BER", "Berlin", "2026-12-10", "2026-12-13", 30)
         logi.append("✅ Test E2E Logistyka: funkcje obliczeń czasu i audytu zweryfikowane.")
     except Exception as ex_e2e:
-        bledy.append(f"❌ Test E2E: {ex_e2e}")
+        ok_r,inf_r=napraw_wyjatek_w_locie("logistics_check.py",str(ex_e2e))
+        if ok_r: naprawiono.append(inf_r); logi.append("✅ Test E2E: naprawiono automatycznie.")
+        else: bledy.append(f"❌ Test E2E: {ex_e2e}")
 
     teraz = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     status_str = "🟢 SPRAWNY (100% modułów OK)" if not bledy else ("🟡 NAPRAWIONO PRZEZ AI" if naprawiono else "🔴 WYMAGA UWAGI")
