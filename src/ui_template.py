@@ -227,23 +227,21 @@ window.filtrujSekcje = function(kat, btn){
 window.pobierzICS = function(tytul, startD, endD, opis){
     var s = startD.replace(/-/g, '');
     var e = endD.replace(/-/g, '');
-    var ics = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Skaner Podrozy Pro//PL',
-        'BEGIN:VEVENT',
-        'DTSTART;VALUE=DATE:' + s,
-        'DTEND;VALUE=DATE:' + e,
-        'SUMMARY:' + tytul,
-        'DESCRIPTION:' + opis,
-        'END:VEVENT',
-        'END:VCALENDAR'
-    ].join('\r\n');
+    var nl = String.fromCharCode(13, 10);
+    var ics = 'BEGIN:VCALENDAR' + nl + 'VERSION:2.0' + nl + 'PRODID:-//SkanerPro//PL' + nl +
+              'BEGIN:VEVENT' + nl + 'DTSTART;VALUE=DATE:' + s + nl + 'DTEND;VALUE=DATE:' + e + nl +
+              'SUMMARY:' + tytul + nl + 'DESCRIPTION:' + opis + nl + 'END:VEVENT' + nl + 'END:VCALENDAR';
     var blob = new Blob([ics], {type: 'text/calendar;charset=utf-8'});
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'wyjazd_' + startD + '.ics';
     a.click();
+};
+window.onerror = function(msg, url, line){
+    var b = document.createElement('div');
+    b.style = 'background:#da3633;color:#fff;padding:8px;font-weight:bold;position:fixed;top:0;left:0;right:0;z-index:9999';
+    b.innerText = '⚠️ Błąd JS (linia ' + line + '): ' + msg;
+    document.body.prepend(b);
 };
 </script></body></html>"""
 

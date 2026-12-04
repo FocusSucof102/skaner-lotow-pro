@@ -32,6 +32,11 @@ def audytuj_i_napraw(auto_push=False):
     # 2. Audyt i autonaprawa bloku <script> w ui_template.py (główna przyczyna niedziałających przycisków w Chrome)
     p_ui = os.path.join(SRC_DIR, "ui_template.py")
     if os.path.exists(p_ui):
+        _t = open(p_ui, encoding="utf-8").read()
+        if ".join('\r\n')" in _t:
+            open(p_ui, "w", encoding="utf-8").write(_t.replace(".join('\r\n')", ".join(String.fromCharCode(13,10))"))
+            naprawiono.append("Usunięto surowy znak nowej linii z join() w JS.")
+    if os.path.exists(p_ui):
         ui = open(p_ui, encoding="utf-8").read()
         s_js = ui.find("<script>")
         e_js = ui.rfind("</script>")
