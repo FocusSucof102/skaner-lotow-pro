@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import API_URL, CACHE_FILE, HTML_OUTPUT
 from geo_data import FLAGI, TRANSFERY_MIASTA, TRASY_LADOWE_WRO, generuj_herb_svg
 from calendar_sync import generuj_okna
-from api_client import pobierz_saldo_tokenow, pobierz_aktywny_klucz, link_przewoznika
+from api_client import pobierz_saldo_tokenow, wczytaj_bezpieczny_cache, zapisz_bezpieczny_cache, pobierz_aktywny_klucz, link_przewoznika
 from telegram_bot import wyslij_powiadomienie_telegram
 
 
@@ -18,7 +18,7 @@ def uruchom_automat_tygodniowy():
     tryb_awaryjny = (limit_teraz <= 0)
 
     wd, _, _, _ = generuj_okna(["ALL"])
-    cache = json.load(open(CACHE_FILE, encoding="utf-8")) if os.path.exists(CACHE_FILE) else {}
+    cache = wczytaj_bezpieczny_cache(CACHE_FILE)
     ts, wyniki, zuzyto = time.time(), [], 0
 
     for w, pw, gw, gp, et in wd:
@@ -56,7 +56,7 @@ def uruchom_automat_tygodniowy():
             przew = opis_l.split("(")[0].strip()
             wyniki.append({"start": "WRO", "flaga": fl_l, "cel": cel_l, "wylot": w, "powrot": pw, "et": f"{przew} (~{czas_l}h)", "cena": koszt_l, "razem": koszt_l, "linia": przew, "arch": False, "link": link_l})
 
-    json.dump(cache, open(CACHE_FILE, "w", encoding="utf-8"), ensure_ascii=False)
+    zapisz_bezpieczny_cache(CACHE_FILE, cache)
     wyniki.sort(key=lambda x: x["razem"])
     wiersze = "".join([f"<tr><td>{generuj_herb_svg('WRO')}<b>WRO</b></td><td>{o['flaga']} {o['cel']}</td><td>{o['wylot']} / {o['powrot']}</td><td><b>{o['razem']} zł</b></td><td>{o['linia']}</td><td><a href='{o['link']}' target='_blank'>Kup ↗</a></td></tr>" for o in wyniki[:50]])
     html = f"<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><title>Raport Podróży</title><style>body{{background:#05070a;color:#e0f7fa;font-family:system-ui;margin:12px}}table{{width:100%;border-collapse:collapse}}th,td{{padding:8px;border-bottom:1px solid #1e293b}}a{{color:#00b4d8}}</style></head><body><h2>✈️🚆 Raport Okazji ({datetime.now().strftime('%Y-%m-%d %H:%M')})</h2><table><tr><th>Z</th><th>DO</th><th>TERMIN</th><th>RAZEM</th><th>LINIA</th><th>LINK</th></tr>{wiersze}</table></body></html>"

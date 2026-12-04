@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import API_KEY, API_URL, CACHE_FILE, LOCAL_CALENDAR, KIERUNKI_Z_LOTNISKA
 from geo_data import DYSTANS_OD_WRO, LOTNISKA_LISTA, generuj_herb_svg, logo_przewoznika, FLAGI, DOJAZD_Z_WRO, TRANSFERY_MIASTA, TRASY_LADOWE_WRO
 from calendar_sync import generuj_okna, generuj_okna_wakacyjne
-from api_client import pobierz_saldo_tokenow, pobierz_aktywny_klucz, link_przewoznika, dociagnij_jeden_lot, oblicz_czas_netto_i_powrot
+from api_client import pobierz_saldo_tokenow, wczytaj_bezpieczny_cache, zapisz_bezpieczny_cache, pobierz_aktywny_klucz, link_przewoznika, dociagnij_jeden_lot, oblicz_czas_netto_i_powrot
 from logistics_check import audyt_podrozy
 from travel_assistant import UI_TLUMACZENIA, generuj_panel_asystenta_html
 
@@ -53,7 +53,7 @@ def wykonaj_skan(p):
     if max_r > 0 and tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_r,"ROBOCZE") for w,pw,gw,gp,et in wr]
 
     total = max(1, len(lotniska) * len(zad))
-    cache = json.load(open(CACHE_FILE, encoding="utf-8")) if os.path.exists(CACHE_FILE) else {}
+    cache = wczytaj_bezpieczny_cache(CACHE_FILE)
     ts, wyniki, licznik = time.time(), [], 0
 
     for st in lotniska:

@@ -115,3 +115,28 @@ def oblicz_czas_netto_i_powrot(w, pw, et, t_arr, p_dep, p_arr, tr_min, doj_wro_h
         if dni == 1 and "CB:" in et:
             return f"szac. ~{max(4, 15 - strata_doj)}h (noc)", "#74c69d", ostrzezenie_powrot
         return f"szac. ~{dni} dni (dojazd z WRO: {doj_wro_h}h)", "#74c69d", ostrzezenie_powrot
+
+
+def wczytaj_bezpieczny_cache(sciezka):
+    """Wczytuje bazę ofert z pliku JSON, a w razie uszkodzenia przywraca kopię zapasową .bak."""
+    import shutil
+    for f in [sciezka, sciezka + ".bak"]:
+        if os.path.exists(f):
+            try:
+                data = json.load(open(f, encoding="utf-8"))
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                continue
+    return {}
+
+
+def zapisz_bezpieczny_cache(sciezka, dane):
+    """Zapisuje bazę ofert atomowo i tworzy kopię zapasową .bak."""
+    import shutil
+    tmp = sciezka + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fp:
+        json.dump(dane, fp, ensure_ascii=False)
+    if os.path.exists(sciezka):
+        shutil.copy2(sciezka, sciezka + ".bak")
+    os.replace(tmp, sciezka)
