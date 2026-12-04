@@ -98,15 +98,15 @@ TRANSFERY_MIASTA = {
 
 # Rozdzielone połączenia kolejowe i autobusowe z Wrocławia (każdy przewoźnik osobno z własnym rozkładem i GPS)
 TRASY_LADOWE_WRO = [
-    ("Praga (CZ) — Pociąg", "🇨🇿", 4.5, 150, "Koleje Dolnośląskie + České dráhy (Wrocław Gł. -> Praha hl.n.)", "https://kolejedolnoslaskie.pl", "Praha hl.n.", "CZ"),
-    ("Praga (CZ) — Autobus", "🇨🇿", 4.5, 140, "FlixBus (bezpośrednio: Wrocław MDA -> Praha Florenc)", "https://flixbus.pl", "Praha Florenc", "CZ"),
-    ("Drezno (DE) — Autobus", "🇩🇪", 3.3, 120, "FlixBus (bezpośrednio: Wrocław MDA -> Dresden Hbf)", "https://flixbus.pl", "Dresden Hbf", "DE"),
-    ("Drezno (DE) — Pociąg", "🇩🇪", 3.4, 155, "Koleje Dolnośląskie + Trilex (Wrocław Gł. -> Zgorzelec -> Dresden Hbf)", "https://kolejedolnoslaskie.pl", "Dresden Hbf", "DE"),
-    ("Berlin (DE) — Pociąg", "🇩🇪", 4.0, 210, "PKP Intercity (bezpośrednio: Wrocław Gł. -> Berlin Hbf)", "https://intercity.pl", "Berlin Hbf", "DE"),
-    ("Berlin (DE) — Autobus", "🇩🇪", 4.2, 160, "FlixBus (bezpośrednio: Wrocław MDA -> Berlin ZOB / BER)", "https://flixbus.pl", "Berlin ZOB", "DE"),
-    ("Wiedeń (AT) — Autobus", "🇦🇹", 5.2, 150, "FlixBus (bezpośrednio: Wrocław MDA -> Wien Erdberg)", "https://flixbus.pl", "Wien Erdberg", "AT"),
-    ("Wiedeń (AT) — Pociąg", "🇦🇹", 5.5, 240, "PKP Intercity + ÖBB (Wrocław Gł. -> Bohumín -> Wien Hbf)", "https://intercity.pl", "Wien Hbf", "AT"),
-    ("Budapeszt (HU) — Pociąg", "🇭🇺", 7.5, 270, "PKP Intercity + MÁV (Wrocław Gł. -> Bohumín -> Budapest)", "https://intercity.pl", "Budapest-Nyugati", "HU"),
+    ("Praga (CZ) — Pociąg", "🇨🇿", 4.5, 150, "Koleje Dolnośląskie + České dráhy (Wrocław Gł. -> Praha hl.n.)", "https://kolejedolnoslaskie.pl", "Praha hl.n.", "CZ", "06:18 ➔ 10:48 (lub 14:18 ➔ 18:48)", "17:12 ➔ 21:42", "Wrocław Główny • Peron II / III (tory 3–6) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP na żywo (tor/peron) ↗</a>"),
+    ("Praga (CZ) — Autobus", "🇨🇿", 4.5, 140, "FlixBus (bezpośrednio: Wrocław MDA -> Praha Florenc)", "https://flixbus.pl", "Praha Florenc", "CZ", "07:30 ➔ 12:00 (lub 15:15 ➔ 19:45)", "17:30 ➔ 22:00", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Drezno (DE) — Autobus", "🇩🇪", 3.3, 120, "FlixBus (bezpośrednio: Wrocław MDA -> Dresden Hbf)", "https://flixbus.pl", "Dresden Hbf", "DE", "08:00 ➔ 11:15 (lub 15:30 ➔ 18:45)", "18:15 ➔ 21:30", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Drezno (DE) — Pociąg", "🇩🇪", 3.4, 155, "Koleje Dolnośląskie + Trilex (Wrocław Gł. -> Zgorzelec -> Dresden Hbf)", "https://kolejedolnoslaskie.pl", "Dresden Hbf", "DE", "06:45 ➔ 10:08 (lub 14:45 ➔ 18:08)", "17:50 ➔ 21:15", "Wrocław Główny • Peron I / II (tory 1–4) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP na żywo (tor/peron) ↗</a>"),
+    ("Berlin (DE) — Pociąg", "🇩🇪", 4.0, 210, "PKP Intercity (bezpośrednio: Wrocław Gł. -> Berlin Hbf)", "https://intercity.pl", "Berlin Hbf", "DE", "07:10 ➔ 11:12 (EC Wawel) / 15:10 ➔ 19:12", "16:48 ➔ 20:50 (EC Wawel)", "Wrocław Główny • Peron II / III (tory 3–6) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP na żywo (tor/peron) ↗</a>"),
+    ("Berlin (DE) — Autobus", "🇩🇪", 4.2, 160, "FlixBus (bezpośrednio: Wrocław MDA -> Berlin ZOB / BER)", "https://flixbus.pl", "Berlin ZOB", "DE", "07:45 ➔ 11:55 (lub 15:00 ➔ 19:10)", "17:40 ➔ 21:55", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Wiedeń (AT) — Autobus", "🇦🇹", 5.2, 150, "FlixBus (bezpośrednio: Wrocław MDA -> Wien Erdberg)", "https://flixbus.pl", "Wien Erdberg", "AT", "07:00 ➔ 12:15 (lub 14:30 ➔ 19:45)", "16:30 ➔ 21:45", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Wiedeń (AT) — Pociąg", "🇦🇹", 5.5, 240, "PKP Intercity + ÖBB (Wrocław Gł. -> Bohumín -> Wien Hbf)", "https://intercity.pl", "Wien Hbf", "AT", "06:25 ➔ 11:55 (przesiadka Bohumín)", "16:10 ➔ 21:40", "Wrocław Główny • Peron III / IV (tory 5–8) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP na żywo (tor/peron) ↗</a>"),
+    ("Budapeszt (HU) — Pociąg", "🇭🇺", 7.5, 270, "PKP Intercity + MÁV (Wrocław Gł. -> Bohumín -> Budapest)", "https://intercity.pl", "Budapest-Nyugati", "HU", "06:25 ➔ 13:55 (EC Bathory)", "14:05 ➔ 21:40", "Wrocław Główny • Peron III / IV (tory 5–8) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP na żywo (tor/peron) ↗</a>"),
 ]
 
 def logo_przewoznika(linia, cel=""):

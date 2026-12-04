@@ -102,12 +102,16 @@ def wykonaj_skan(p):
 
     if p.get("ladowe", True) and tryb in ["1","3"]:
         for w, pw, typ_s, lim_s, et_s in ([(x[0],x[1],"DLUGIE",max_w,"~3 dni") for x in wd[:5]] + [(x[0],x[1],"CB",max_cb,"City Break") for x in wc[:4]] + [(x[0],x[1],"ROBOCZE",max_r,"Dni Robocze") for x in wr[:4]]):
-            for cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, orig_m, dest_m in TRASY_LADOWE_WRO:
+            for item_l in TRASY_LADOWE_WRO:
+                cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, orig_m, dest_m = item_l[:8]
+                godz_tam = item_l[8] if len(item_l) > 8 else 'wg rozkładu'
+                godz_pow = item_l[9] if len(item_l) > 9 else 'wg rozkładu'
+                peron_info = item_l[10] if len(item_l) > 10 else ''
                 if cf_low != "all" and cf_low not in cel_l.lower(): continue
                 if min_c <= koszt_l <= lim_s:
                     ostrz_a, lk_utr, lk_str = audyt_podrozy("WRO", dest_m, cel_l, w, pw, 0)
                     przew_nazwa = opis_l.split("(")[0].strip()
-                    wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":f"{et_s} (podróż {czas_l}h)","n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":"wg rozkładu","gp":"wg rozkładu","gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"kal":" | ".join(ostrz_a),"link":link_l,"lk_utr":lk_utr,"lk_str":lk_str})
+                    wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"opcje_tr":([(peron_info, "odjazd", "0 zł", link_l)] if peron_info else []) + [(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":f"{et_s} (podróż {czas_l}h)","n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"kal":" | ".join(ostrz_a),"link":link_l,"lk_utr":lk_utr,"lk_str":lk_str})
 
     def sekcja(tytul, of, kod_sek="DLUGIE"):
         if not of: return f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul}</h2><p style='color:#8b949e'>Brak ofert.</p></div>"

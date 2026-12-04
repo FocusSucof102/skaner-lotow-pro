@@ -49,7 +49,8 @@ def uruchom_automat_tygodniowy():
                 wyniki.append({"start": "WRO", "flaga": fl, "cel": f"{it['kod']} {it['miasto']}".strip(), "wylot": w, "powrot": pw, "et": et, "cena": it["cena"], "razem": it["cena"] + t_koszt, "linia": it["linia"], "arch": czy_arch, "link": link_przewoznika(it["linia"], "WRO", it["kod"] or it["miasto"], w, pw)})
 
     for w, pw, _, _, _ in wd[:2]:
-        for cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, _, _ in TRASY_LADOWE_WRO:
+        for item_l in TRASY_LADOWE_WRO:
+            cel_l, fl_l, czas_l, koszt_l, opis_l, link_l = item_l[:6]
             if cel_cmd.lower() != "all" and cel_cmd.lower() not in cel_l.lower():
                 continue
             przew = opis_l.split("(")[0].strip()
