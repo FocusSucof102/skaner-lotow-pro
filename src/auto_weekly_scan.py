@@ -49,14 +49,14 @@ def uruchom_automat_tygodniowy():
             if gp: params["return_times"] = gp
             try:
                 resp = requests.get(API_URL, params=params, timeout=25).json()
-                zap = [
-                    {
-                        "kod": it.get("destination_airport", {}).get("code", ""),
-                        "miasto": it.get("name", "?"), "kraj": it.get("country", ""),
-                        "cena": it.get("flight_price"), "linia": it.get("airline", "?")
-                    }
-                    for it in (resp.get("destinations") or []) if it.get("flight_price") is not None
-                ]
+                zap = []
+                for it in (resp.get("destinations") or []):
+                    if it.get("flight_price") is None: continue
+                    kod = it.get("destination_airport", {}).get("code", "")
+                    miasto = it.get("name", "?")
+                    kraj = it.get("country", "")
+                    if cel_cmd.lower() == "all" or cel_cmd.lower() in f"{kod} {miasto} {kraj}".lower():
+                        zap.append({"kod": kod, "miasto": miasto, "kraj": kraj, "cena": it.get("flight_price"), "linia": it.get("airline", "?")})
                 cache[kc_list[0]] = {"ts": ts, "oferty": zap}
             except Exception:
                 zap = []
