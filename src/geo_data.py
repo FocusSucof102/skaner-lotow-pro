@@ -98,12 +98,44 @@ TRANSFERY_MIASTA = {
 
 # Rozdzielone połączenia kolejowe i autobusowe z Wrocławia (każdy przewoźnik osobno z własnym rozkładem i GPS)
 TRASY_LADOWE_WRO = [
-    ("Praga (CZ) — Autobus", "🇨🇿", 4.2, 130, "FlixBus (bezpośrednio: Wrocław MDA ➔ Praha Florenc)", "https://flixbus.pl", "Wrocław Główny", "Praha ÚAN Florenc"),
-    ("Praga (CZ) — Pociąg", "🇨🇿", 4.5, 150, "Koleje Dolnośląskie + České dráhy (przez Lichkov)", "https://cd.cz", "Wrocław Główny", "Praha hlavní nádraží"),
-    ("Drezno (DE) — Pociąg", "🇩🇪", 3.5, 145, "Koleje Dolnośląskie (pociąg bezpośredni z Wrocławia Gł.)", "https://kolejedolnoslaskie.pl", "Wrocław Główny", "Dresden Hauptbahnhof"),
-    ("Drezno (DE) — Autobus", "🇩🇪", 3.3, 120, "FlixBus (bezpośrednio: Wrocław MDA ➔ Dresden Hbf)", "https://flixbus.pl", "Wrocław Główny", "Dresden Hauptbahnhof"),
-    ("Berlin (DE) — Pociąg", "🇩🇪", 4.0, 170, "PKP Intercity / DB (pociąg bezpośredni z Wrocławia Gł.)", "https://intercity.pl", "Wrocław Główny", "Berlin Hauptbahnhof"),
-    ("Berlin (DE) — Autobus", "🇩🇪", 4.2, 130, "FlixBus (bezpośrednio: Wrocław MDA ➔ Berlin ZOB/Hbf)", "https://flixbus.pl", "Wrocław Główny", "Berlin Hauptbahnhof"),
-    ("Wiedeń (AT) — Pociąg", "🇦🇹", 4.8, 190, "PKP Intercity / ÖBB (pociąg bezpośredni z Wrocławia Gł.)", "https://intercity.pl", "Wrocław Główny", "Wien Hauptbahnhof"),
-    ("Wiedeń (AT) — Autobus", "🇦🇹", 5.2, 150, "FlixBus / RegioJet (Wrocław MDA ➔ Wien Erdberg)", "https://regiojet.pl", "Wrocław Główny", "Wien Hauptbahnhof")
+    ("Praga (CZ) — Pociąg", "🇨🇿", 4.5, 150, "Koleje Dolnośląskie + České dráhy (Wrocław Gł. ➔ Praha hl.n.)", "https://kolejedolnoslaskie.pl", 0, 15),
+    ("Praga (CZ) — Autobus", "🇨🇿", 4.5, 140, "FlixBus (bezpośrednio: Wrocław MDA ➔ Praha Florenc)", "https://flixbus.pl", 0, 15),
+    ("Drezno (DE) — Autobus", "🇩🇪", 3.3, 120, "FlixBus (bezpośrednio: Wrocław MDA ➔ Dresden Hbf)", "https://flixbus.pl", 0, 15),
+    ("Drezno (DE) — Pociąg", "🇩🇪", 3.4, 155, "Koleje Dolnośląskie + Trilex (Wrocław Gł. ➔ Zgorzelec ➔ Dresden Hbf)", "https://kolejedolnoslaskie.pl", 0, 15),
+    ("Berlin (DE) — Pociąg", "🇩🇪", 4.0, 210, "PKP Intercity (bezpośrednio: Wrocław Gł. ➔ Berlin Hbf)", "https://intercity.pl", 0, 15),
+    ("Berlin (DE) — Autobus", "🇩🇪", 4.2, 160, "FlixBus (bezpośrednio: Wrocław MDA ➔ Berlin ZOB / BER)", "https://flixbus.pl", 0, 15),
+    ("Wiedeń (AT) — Autobus", "🇦🇹", 5.2, 150, "FlixBus (bezpośrednio: Wrocław MDA ➔ Wien Erdberg)", "https://flixbus.pl", 0, 15),
+    ("Wiedeń (AT) — Pociąg", "🇦🇹", 5.5, 240, "PKP Intercity + ÖBB (Wrocław Gł. ➔ Bohumín ➔ Wien Hbf)", "https://intercity.pl", 0, 15),
+    ("Budapeszt (HU) — Pociąg", "🇭🇺", 7.5, 270, "PKP Intercity + MÁV (Wrocław Gł. ➔ Bohumín ➔ Budapest)", "https://intercity.pl", 0, 15),
 ]
+
+def logo_przewoznika(linia, cel=""):
+    s = (str(linia) + " " + str(cel)).lower()
+    if "flixbus" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#73d700'/><text x='16' y='10' font-size='7.5' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>FLIX</text><text x='16' y='18.5' font-size='7.5' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>BUS</text></svg>"
+        ico = "🚌"
+    elif "koleje dolnośląskie" in s:
+        svg = "<svg width='34' height='22' viewBox='0 0 34 22' style='border-radius:4px;border:1px solid #cbd5e1'><rect width='34' height='22' fill='#ffffff'/><text x='12' y='15' font-size='11' font-weight='900' fill='#111' text-anchor='middle' font-family='sans-serif'>KD</text><path d='M21 7 Q31 11 21 15' stroke='#e11d48' stroke-width='2.2' fill='none'/></svg>"
+        ico = "🚆"
+    elif "regiojet" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#ffcc00'/><text x='16' y='15' font-size='10' font-weight='900' fill='#111' text-anchor='middle' font-family='sans-serif'>RJ</text></svg>"
+        ico = "🚌"
+    elif "intercity" in s or "pkp" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#003399'/><text x='16' y='15' font-size='9.5' font-weight='900' fill='#ff8c00' text-anchor='middle' font-family='sans-serif'>PKP</text></svg>"
+        ico = "🚆"
+    elif "české" in s or "pociąg" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#008bd2'/><text x='16' y='15' font-size='10' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>ČD</text></svg>"
+        ico = "🚆"
+    elif "bus" in s or "autobus" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#2ea043'/><text x='16' y='15' font-size='9' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>BUS</text></svg>"
+        ico = "🚌"
+    elif "ryanair" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#073590'/><text x='16' y='15' font-size='10' font-weight='900' fill='#f1c933' text-anchor='middle' font-family='sans-serif'>FR</text></svg>"
+        ico = "✈️"
+    elif "wizz" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#c6007e'/><text x='16' y='15' font-size='10' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>W6</text></svg>"
+        ico = "✈️"
+    else:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#1f6feb'/><text x='16' y='15' font-size='9.5' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>AIR</text></svg>"
+        ico = "✈️"
+    return f"<span style='display:inline-flex;align-items:center;gap:5px;vertical-align:middle'>{svg}<span style='font-size:1.25rem;line-height:1'>{ico}</span></span>"

@@ -16,7 +16,7 @@ import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import API_KEY, API_URL, CACHE_FILE, LOCAL_CALENDAR, KIERUNKI_Z_LOTNISKA
-from geo_data import DYSTANS_OD_WRO, LOTNISKA_LISTA, generuj_herb_svg, FLAGI, DOJAZD_Z_WRO, TRANSFERY_MIASTA, TRASY_LADOWE_WRO
+from geo_data import DYSTANS_OD_WRO, LOTNISKA_LISTA, generuj_herb_svg, logo_przewoznika, FLAGI, DOJAZD_Z_WRO, TRANSFERY_MIASTA, TRASY_LADOWE_WRO
 from calendar_sync import generuj_okna
 from api_client import pobierz_saldo_tokenow, pobierz_aktywny_klucz, link_przewoznika, dociagnij_jeden_lot, oblicz_czas_netto_i_powrot
 from logistics_check import audyt_podrozy
@@ -119,7 +119,7 @@ def wykonaj_skan(p):
             h += f"<div class='card' style='border-left:5px solid {col};background:{bg}22'><h3 style='color:{col}'>{ng}</h3>"
             if not lst: h += "<p>Brak ofert</p></div>"; continue
             for idx, o in enumerate(lst):
-                uid = f"{o['typ']}_{o['start']}_{o['kod']}_{o['wylot']}_{idx}"
+                uid = f"{o['typ']}_{o['start']}_{o['kod']}_{o['wylot']}_{idx}_{id(o)}"
                 kb = f"<div class='warn'>⚠️ {o['kal']}</div>" if o['kal'] else ""
                 brak_g = not o['gt'] or o['gt'] == "link"
                 gt_txt = o['gt'] if not brak_g else "brak dokładnej godz."
@@ -128,7 +128,7 @@ def wykonaj_skan(p):
                 tr_h = "".join([f"<li><b>{n}</b> — czas: {cz}, koszt: <b>{ks}</b> • <a href='{lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład / Bilety ↗</a></li>" for n,cz,ks,lk in o['opcje_tr']])
                 doj_h = f"<li>Dojazd z/do WRO (<b>{o['start']}</b>): {o['doj_op']} (~{o['doj_h']}h w 1 str., ok. {o['doj_k']} zł w 2 str.) • <a href='{o['doj_lk']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład PKP/FlixBus ↗</a></li>" if o['start'] != "WRO" else ""
                 str_link = f" • <a href='{o['lk_str']}' target='_blank' rel='noopener noreferrer' style='color:#ffd166'>Strajki w kraju ↗</a>" if o.get("lk_str") else ""
-                h += f"<div class='row-box boarding-pass'><div class='row-main'><div>{generuj_herb_svg(o['start'])}<b>{o['start']}</b> ➔ {o['flaga']} <b>{o['cel']}</b>{kb}<div style='color:#8b949e;font-size:0.76rem;margin-top:3px'>{o['wylot']} / {o['powrot']} • {o['et']}</div></div><div style='text-align:right'><b style='color:{col};font-size:1.05rem'>{o['razem']} zł</b><div style='color:{o['n_kol']};font-size:0.78rem'>{o['netto']}</div></div></div><div style='margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px'><div>{odznaka(o['linia'])}</div><div><button type='button' class='sec' style='padding:5px 10px;font-size:0.75rem' onclick=\"toggleDet('{uid}')\">Rozwiń ▼</button> <a class='btn' href='{o['link']}' target='_blank' rel='noopener noreferrer'>Kup / Przewoźnik ↗</a></div></div><div id='det_{uid}' class='det-box' style='display:none'><div id='godz_{uid}'><b>✈️ TAM:</b> {gt_txt} &nbsp;|&nbsp; <b>POWRÓT:</b> {gp_txt} {btn_g}</div><div style='margin-top:6px'><b>💰 Koszt:</b> Bilet {o['cena']} zł + Transfer {o['t_koszt']} zł {f'+ Dojazd WRO {o["doj_k"]} zł' if o['start']!='WRO' else ''} = <b>{o['razem']} zł</b></div><div style='margin-top:6px'><b>🚌 Dojazd ({o['km']} km, ~{o['t_min']} min):</b><ul style='margin:4px 0 0 18px;padding:0'>{doj_h}{tr_h}</ul></div><div style='margin-top:6px'><b>🚦 Audyt utrudnień:</b> <a href='{o['lk_utr']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>📍 Nawigacja GPS & Trasa (Google Maps) ↗</a>{str_link}</div></div></div>"
+                h += f"<div class='row-box boarding-pass'><div class='row-main'><div>{generuj_herb_svg(o['start'])}<b>{o['start']}</b> ➔ {o['flaga']} <b>{o['cel']}</b>{kb}<div style='color:#8b949e;font-size:0.76rem;margin-top:3px'>{o['wylot']} / {o['powrot']} • {o['et']}</div></div><div style='text-align:right'><b style='color:{col};font-size:1.05rem'>{o['razem']} zł</b><div style='color:{o['n_kol']};font-size:0.78rem'>{o['netto']}</div></div></div><div style='margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px'><div>{logo_przewoznika(o['linia'], o['cel'])}</div><div><button type='button' class='sec' style='padding:5px 10px;font-size:0.75rem' onclick=\"toggleDet('{uid}')\">Rozwiń ▼</button> <a class='btn' href='{o['link']}' target='_blank' rel='noopener noreferrer'>Kup / Przewoźnik ↗</a></div></div><div id='det_{uid}' class='det-box' style='display:none'><div id='godz_{uid}'><b>{logo_przewoznika(o['linia'], o['cel'])} TAM:</b> {gt_txt} &nbsp;|&nbsp; <b>POWRÓT:</b> {gp_txt} {btn_g}</div><div style='margin-top:6px'><b>💰 Koszt:</b> Bilet {o['cena']} zł + Transfer {o['t_koszt']} zł {f'+ Dojazd WRO {o["doj_k"]} zł' if o['start']!='WRO' else ''} = <b>{o['razem']} zł</b></div><div style='margin-top:6px'><b>🚌 Dojazd ({o['km']} km, ~{o['t_min']} min):</b><ul style='margin:4px 0 0 18px;padding:0'>{doj_h}{tr_h}</ul></div><div style='margin-top:6px'><b>🚦 Audyt utrudnień:</b> <a href='{o['lk_utr']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>📍 Nawigacja GPS & Trasa (Google Maps) ↗</a>{str_link}</div></div></div>"
             h += "</div>"
         return h + "</div>"
 
