@@ -135,3 +135,31 @@ def generuj_okna(wybrane_miesiace=None):
         d += timedelta(days=1)
 
     return w_dlugie, w_cb, w_rob, wydarzenia
+
+def generuj_okna_wakacyjne(wybrane_miesiace=None):
+    """Wykrywa w Kalendarzu Google / grafiku dłuższe bloki wolnego (7–14 dni) pod wyjazdy wakacyjne."""
+    wd, _, _, _ = generuj_okna(wybrane_miesiace or ["ALL"])
+    okna_wak = []
+    from datetime import datetime, timedelta
+    dni_wolne = set()
+    for w, pw, _, _, _ in wd:
+        d1 = datetime.strptime(w, "%Y-%m-%d").date()
+        d2 = datetime.strptime(pw, "%Y-%m-%d").date()
+        cur = d1
+        while cur <= d2:
+            dni_wolne.add(cur)
+            cur += timedelta(days=1)
+    posortowane = sorted(dni_wolne)
+    if not posortowane:
+        return []
+    start_bloku = prev = posortowane[0]
+    for d in posortowane[1:] + [None]:
+        if d is not None and (d - prev).days == 1:
+            prev = d
+        else:
+            dlugosc = (prev - start_bloku).days + 1
+            if dlugosc >= 6:
+                okna_wak.append((start_bloku.strftime("%Y-%m-%d"), prev.strftime("%Y-%m-%d"), "", "", f"Urlop ({dlugosc} dni)"))
+            if d is not None:
+                start_bloku = prev = d
+    return okna_wak

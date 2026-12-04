@@ -223,6 +223,28 @@ window.filtrujSekcje = function(kat, btn){
         s.style.display = (kat === 'ALL' || ds === kat) ? 'block' : 'none';
     });
 };
+
+window.pobierzICS = function(tytul, startD, endD, opis){
+    var s = startD.replace(/-/g, '');
+    var e = endD.replace(/-/g, '');
+    var ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Skaner Podrozy Pro//PL',
+        'BEGIN:VEVENT',
+        'DTSTART;VALUE=DATE:' + s,
+        'DTEND;VALUE=DATE:' + e,
+        'SUMMARY:' + tytul,
+        'DESCRIPTION:' + opis,
+        'END:VEVENT',
+        'END:VCALENDAR'
+    ].join('\r\n');
+    var blob = new Blob([ics], {type: 'text/calendar;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'wyjazd_' + startD + '.ics';
+    a.click();
+};
 </script></body></html>"""
 
 STRONA_GLOWNA = buduj_strone_glowna() + buduj_skrypt_js()
