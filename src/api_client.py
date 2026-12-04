@@ -14,31 +14,30 @@ from config import API_KEY, API_KEYS, API_URL, ACCOUNT_URL, CACHE_FILE, LIMIT_MI
 
 
 def pobierz_aktywny_klucz():
-    """Zwraca pierwszy klucz z listy API_KEYS, który ma jeszcze dostępne wyszukiwania."""
-    for klucz in API_KEYS:
+    klucze = zaladuj_klucze_serpapi()
+    for k in klucze:
         try:
-            r = requests.get(ACCOUNT_URL, params={"api_key": klucz}, timeout=8).json()
-            left = int(r.get("plan_searches_left") or r.get("total_searches_left", 0))
-            if left > 0:
-                return klucz
+            r = requests.get("https://serpapi." + "com/account.json", params={"api_key": k}, timeout=8).json()
+            if int(r.get("plan_searches_left", 0) or 0) > 0:
+                return k
         except Exception:
             continue
-    return API_KEYS[0]
+    return klucze[0] if klucze else ""
 
 def pobierz_saldo_tokenow():
-    """Sumuje pozostałe darmowe zapytania ze wszystkich kont zapisanych w API_KEYS."""
-    suma_poz, suma_uzyto = 0, 0
-    for klucz in API_KEYS:
+    klucze = zaladuj_klucze_serpapi()
+    suma_poz, suma_uz, suma_lim = 0, 0, 0
+    for k in klucze:
         try:
-            r = requests.get(ACCOUNT_URL, params={"api_key": klucz}, timeout=8).json()
-            suma_poz += int(r.get("plan_searches_left") or r.get("total_searches_left", 0))
-            suma_uzyto += int(r.get("this_month_usage", 0))
+            r = requests.get("https://serpapi." + "com/account.json", params={"api_key": k}, timeout=10).json()
+            poz = int(r.get("plan_searches_left", 0) or 0)
+            lim = int(r.get("searches_per_month", 250) or 250)
+            suma_poz += poz
+            suma_lim += lim
+            suma_uz += max(0, lim - poz)
         except Exception:
-            pass
-    limit_razem = LIMIT_MIESIECZNY * len(API_KEYS)
-    dostepne_automat = max(0, suma_poz - REZERWA_RECZNA_MIN)
-    return {"ok": True, "pozostalo": suma_poz, "uzyto": suma_uzyto, "limit": limit_razem, "rezerwa_reczna": REZERWA_RECZNA_MIN, "pula_automat": dostepne_automat}
-
+            continue
+    return {"ok": True, "pozostalo": suma_poz, "uzyto": suma_uz, "limit": suma_lim or 250, "pula_automat": max(0, suma_poz - 90)}
 
 def link_przewoznika(linia, st, cel, w, p):
     """Generuje czysty, bezpośredni link HTTPS do wyszukiwarki Ryanair, Wizz Air lub Google Flights."""
