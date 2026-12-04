@@ -98,15 +98,15 @@ TRANSFERY_MIASTA = {
 
 # Rozdzielone połączenia kolejowe i autobusowe z Wrocławia (każdy przewoźnik osobno z własnym rozkładem i GPS)
 TRASY_LADOWE_WRO = [
-    ("Praga (CZ) — Pociąg", "🇨🇿", 4.5, 150, "Koleje Dolnośląskie + České dráhy (Wrocław Gł. ➔ Praha hl.n.)", "https://kolejedolnoslaskie.pl", 0, 15),
-    ("Praga (CZ) — Autobus", "🇨🇿", 4.5, 140, "FlixBus (bezpośrednio: Wrocław MDA ➔ Praha Florenc)", "https://flixbus.pl", 0, 15),
-    ("Drezno (DE) — Autobus", "🇩🇪", 3.3, 120, "FlixBus (bezpośrednio: Wrocław MDA ➔ Dresden Hbf)", "https://flixbus.pl", 0, 15),
-    ("Drezno (DE) — Pociąg", "🇩🇪", 3.4, 155, "Koleje Dolnośląskie + Trilex (Wrocław Gł. ➔ Zgorzelec ➔ Dresden Hbf)", "https://kolejedolnoslaskie.pl", 0, 15),
-    ("Berlin (DE) — Pociąg", "🇩🇪", 4.0, 210, "PKP Intercity (bezpośrednio: Wrocław Gł. ➔ Berlin Hbf)", "https://intercity.pl", 0, 15),
-    ("Berlin (DE) — Autobus", "🇩🇪", 4.2, 160, "FlixBus (bezpośrednio: Wrocław MDA ➔ Berlin ZOB / BER)", "https://flixbus.pl", 0, 15),
-    ("Wiedeń (AT) — Autobus", "🇦🇹", 5.2, 150, "FlixBus (bezpośrednio: Wrocław MDA ➔ Wien Erdberg)", "https://flixbus.pl", 0, 15),
-    ("Wiedeń (AT) — Pociąg", "🇦🇹", 5.5, 240, "PKP Intercity + ÖBB (Wrocław Gł. ➔ Bohumín ➔ Wien Hbf)", "https://intercity.pl", 0, 15),
-    ("Budapeszt (HU) — Pociąg", "🇭🇺", 7.5, 270, "PKP Intercity + MÁV (Wrocław Gł. ➔ Bohumín ➔ Budapest)", "https://intercity.pl", 0, 15),
+    ("Praga (CZ) — Pociąg", "🇨🇿", 4.5, 150, "Koleje Dolnośląskie + České dráhy (Wrocław Gł. -> Praha hl.n.)", "https://kolejedolnoslaskie.pl", "Praha hl.n.", "CZ"),
+    ("Praga (CZ) — Autobus", "🇨🇿", 4.5, 140, "FlixBus (bezpośrednio: Wrocław MDA -> Praha Florenc)", "https://flixbus.pl", "Praha Florenc", "CZ"),
+    ("Drezno (DE) — Autobus", "🇩🇪", 3.3, 120, "FlixBus (bezpośrednio: Wrocław MDA -> Dresden Hbf)", "https://flixbus.pl", "Dresden Hbf", "DE"),
+    ("Drezno (DE) — Pociąg", "🇩🇪", 3.4, 155, "Koleje Dolnośląskie + Trilex (Wrocław Gł. -> Zgorzelec -> Dresden Hbf)", "https://kolejedolnoslaskie.pl", "Dresden Hbf", "DE"),
+    ("Berlin (DE) — Pociąg", "🇩🇪", 4.0, 210, "PKP Intercity (bezpośrednio: Wrocław Gł. -> Berlin Hbf)", "https://intercity.pl", "Berlin Hbf", "DE"),
+    ("Berlin (DE) — Autobus", "🇩🇪", 4.2, 160, "FlixBus (bezpośrednio: Wrocław MDA -> Berlin ZOB / BER)", "https://flixbus.pl", "Berlin ZOB", "DE"),
+    ("Wiedeń (AT) — Autobus", "🇦🇹", 5.2, 150, "FlixBus (bezpośrednio: Wrocław MDA -> Wien Erdberg)", "https://flixbus.pl", "Wien Erdberg", "AT"),
+    ("Wiedeń (AT) — Pociąg", "🇦🇹", 5.5, 240, "PKP Intercity + ÖBB (Wrocław Gł. -> Bohumín -> Wien Hbf)", "https://intercity.pl", "Wien Hbf", "AT"),
+    ("Budapeszt (HU) — Pociąg", "🇭🇺", 7.5, 270, "PKP Intercity + MÁV (Wrocław Gł. -> Bohumín -> Budapest)", "https://intercity.pl", "Budapest-Nyugati", "HU"),
 ]
 
 def logo_przewoznika(linia, cel=""):

@@ -88,7 +88,7 @@ def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_
     # 5. Pewne, działające linki do nawigacji GPS na żywo (Google Maps) oraz utrudnień kolejowych
     dest_map = f"Lotnisko {start}" if len(start) == 3 and start != "WRO" else (cel_opis if start == "WRO" else start)
     orig_q = urllib.parse.quote("Wrocław Główny")
-    dest_q = urllib.parse.quote(dest_map)
+    dest_q = urllib.parse.quote(str(dest_map or ''))
     link_utrudnienia = f"https://google.com{orig_q}&destination={dest_q}&travelmode=transit"
     if kod_cel in ["IT", "FR", "DE", "GB", "ES"]:
         q_strajki = urllib.parse.quote(f"airport transport strike {kraj or kod_cel} {wylot[:7]}")
