@@ -114,7 +114,7 @@ def wykonaj_skan(p):
                         peron_info = item_l[10] if len(item_l) > 10 else ''
                         if cf_low != "all" and cf_low not in cel_l.lower(): continue
                         if min_c <= koszt_l <= lim_s:
-                            ostrz_a, lk_utr, lk_str = audyt_podrozy("WRO", dest_m, cel_l, w, pw, 0)
+                            ostrz_a, lk_utr, lk_str = audyt_podrozy(dest_m, dest_m, cel_l, w, pw, 0)
                             przew_nazwa = opis_l.split("(")[0].strip()
                             wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"peron":peron_info,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":f"{et_s} (podróż {czas_l}h)","n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"kal":" | ".join(ostrz_a),"link":link_l,"lk_utr":lk_utr,"lk_str":lk_str})
 
@@ -199,4 +199,6 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     print("OTWÓRZ W CHROME: http://127.0.0.1:8765")
     os.system("am start -a android.intent.action.VIEW -d http://127.0.0.1:8765 com.android.chrome >/dev/null 2>&1 || true")
-    ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
+    srv=ThreadingHTTPServer(("127.0.0.1",8765),Handler)
+    try: srv.serve_forever()
+    except KeyboardInterrupt: srv.server_close(); print("\nZatrzymano serwer WWW.")
