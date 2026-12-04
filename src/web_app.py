@@ -1,3 +1,5 @@
+from health_guard import audytuj_i_napraw
+audytuj_i_napraw(auto_push=False)
 from offline_translator import tlumacz_tekst
 from deep_translator import MyMemoryTranslator, GoogleTranslator
 import urllib.parse, urllib.request
