@@ -91,7 +91,7 @@ def uruchom_automat_tygodniowy():
 
     wiersze = "".join([
         f"<tr><td>{generuj_herb_svg('WRO')}<b>WRO</b></td><td>{o['flaga']} {o['cel']}"
-        f"{' <span style=\"color:#ffd166;font-size:0.72rem\">(🕒 archiwalne)</span>' if o.get('arch') else ''}</td>"
+        f"{' <span style="color:#ffd166;font-size:0.72rem">(🕒 archiwalne)</span>' if o.get('arch') else ''}</td>"
         f"<td>{o['wylot']} / {o['powrot']}</td><td><b>{o['razem']} zł</b> ({o['cena']} zł)</td>"
         f"<td>{o['linia']}</td><td><a href='{o['link']}' target='_blank'>Kup ↗</a></td></tr>"
         for o in wyniki[:50]
