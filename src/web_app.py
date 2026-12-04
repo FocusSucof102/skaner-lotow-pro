@@ -17,10 +17,11 @@ from datetime import date, timedelta
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import API_KEY, API_URL, CACHE_FILE, LOCAL_CALENDAR, KIERUNKI_Z_LOTNISKA
+from config import API_KEY, API_URL, CACHE_FILE, LOCAL_CALENDAR, KIERUNKI_Z_LOTNISKA, BASE_DIR
+HISTORIA_FILE = os.path.join(BASE_DIR, 'historia_skanow.json')
 from geo_data import DYSTANS_OD_WRO, LOTNISKA_LISTA, generuj_herb_svg, logo_przewoznika, FLAGI, DOJAZD_Z_WRO, TRANSFERY_MIASTA, TRASY_LADOWE_WRO
 from calendar_sync import generuj_okna, generuj_okna_wakacyjne
-from api_client import pobierz_saldo_tokenow, oblicz_budzet_tokenow, wczytaj_bezpieczny_cache, zapisz_bezpieczny_cache, pobierz_aktywny_klucz, link_przewoznika, dociagnij_jeden_lot, oblicz_czas_netto_i_powrot
+from api_client import pobierz_saldo_tokenow, oblicz_budzet_tokenow, oszacuj_koszt_skanu, wczytaj_bezpieczny_cache, zapisz_bezpieczny_cache, pobierz_aktywny_klucz, link_przewoznika, dociagnij_jeden_lot, oblicz_czas_netto_i_powrot
 from logistics_check import audyt_podrozy
 from travel_assistant import UI_TLUMACZENIA, generuj_panel_asystenta_html
 
@@ -29,6 +30,22 @@ STAN = {
     "postep": "Gotowy do wyszukiwania.", "wersja_wynikow": 0,
     "html": "<p style='color:#8b949e;text-align:center;padding:20px'>Wybierz opcje powyżej i kliknij <b>Szukaj połączeń</b>.</p>"
 }
+
+
+def zapisz_historie_skanu(p, html_w, ile):
+    from datetime import datetime
+    lst = json.load(open(HISTORIA_FILE, encoding="utf-8")) if os.path.exists(HISTORIA_FILE) else []
+    now = time.time()
+    lst = [x for x in lst if isinstance(x, dict) and (now - float(x.get("ts", 0))) < 604800]
+    et = f"{datetime.now().strftime('%d.%m %H:%M')} | {','.join(p.get('lotniska') or ['WRO'])} | {(p.get('cel') or 'ALL').strip()} ({ile} ofert)"
+    lst.insert(0, {"id": str(int(now * 1000)), "ts": now, "etykieta": et, "html": html_w})
+    open(HISTORIA_FILE + ".tmp", "w", encoding="utf-8").write(json.dumps(lst[:15], ensure_ascii=False))
+    os.replace(HISTORIA_FILE + ".tmp", HISTORIA_FILE)
+
+def pobierz_liste_historii():
+    if not os.path.exists(HISTORIA_FILE): return []
+    now = time.time()
+    return [{"id": x["id"], "etykieta": x["etykieta"]} for x in json.load(open(HISTORIA_FILE, encoding="utf-8")) if (now - float(x.get("ts", 0))) < 604800]
 
 def odznaka(linia):
     l = linia.lower()
@@ -57,7 +74,7 @@ def wykonaj_skan(p):
 
             total = max(1, len(lotniska) * len(zad))
             cache = wczytaj_bezpieczny_cache(CACHE_FILE)
-            ts, wyniki, licznik = time.time(), [], 0
+            ts, wyniki, licznik, zuzyto_live = time.time(), [], 0, 0
 
             for st in lotniska:
                 doj_h, doj_k, doj_op, doj_lk = DOJAZD_Z_WRO.get(st, (3.0, 120, "Dojazd PKP / FlixBus z Wrocławia", "https://rozklad-pkp.pl"))
@@ -65,7 +82,7 @@ def wykonaj_skan(p):
                     if STAN["stop"]: break
                     licznik += 1
                     STAN["procent"] = min(98, int((licznik / total) * 100))
-                    STAN["postep"] = f"Skanuję {licznik}/{total} ({STAN['procent']}%): {st} | {w} ➔ {pw}"
+                    STAN["postep"] = f"Skanuję {licznik}/{total} ({STAN['procent']}%) | API: ~{zuzyto_live} | {st}: {w} ➔ {pw}"
                     kc = f"{st}_{w}_{pw}_{gw}_{gp}_{stops}_v5"
                     if kc in cache and (ts - cache[kc]["ts"]) < 604800:
                         zap = cache[kc]["oferty"]
@@ -74,6 +91,8 @@ def wykonaj_skan(p):
                         if gw: params["outbound_times"] = gw
                         if gp: params["return_times"] = gp
                         try:
+                            zuzyto_live += 1
+                            time.sleep(0.10)
                             resp = requests.get(API_URL, params=params, timeout=25).json()
                             kand = sorted([it for it in (resp.get("destinations") or []) if it.get("flight_price") is not None], key=lambda x: x.get("flight_price"))
                             zap = []
@@ -87,7 +106,7 @@ def wykonaj_skan(p):
                                     if det: cena, gt, gp_txt, linia, t_arr, p_dep, p_arr = det["cena"], det["gt"], det["gp"], det["linia"], det["t_arr"], det["p_dep"], det["p_arr"]
                                 zap.append({"kod":kod,"miasto":miasto,"kraj":kraj,"cena":cena,"linia":linia,"gt":gt,"gp":gp_txt,"t_arr":t_arr,"p_dep":p_dep,"p_arr":p_arr,"gw":gw,"gp_f":gp})
                             cache[kc] = {"ts":ts,"oferty":zap}
-                            json.dump(cache, open(CACHE_FILE,"w",encoding="utf-8"), ensure_ascii=False)
+                            zapisz_bezpieczny_cache(CACHE_FILE, cache)
                         except Exception: zap = []
 
                     for it in zap:
@@ -133,7 +152,7 @@ def wykonaj_skan(p):
                         brak_g = not o['gt'] or o['gt'] == "link"
                         gt_txt = o['gt'] if not brak_g else "brak dokładnej godz."
                         gp_txt = o['gp'] if o['gp'] and o['gp'] != "link" else "brak dokładnej godz."
-                        btn_g = f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">⚡ Dociągnij godziny (1 token)</button>" if (brak_g and len(o['kod'])==3) else ""
+                        btn_g = f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">⚡ Dociągnij godziny (1 token)</button>" if (brak_g and len(o['kod'])==3) else (f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem;background:#d97706' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">🔄 Odśwież kurs (1 token)</button>" if len(o['kod'])==3 else "")
                         tr_h = "".join([f"<li><b>{n}</b> — czas: {cz}, koszt: <b>{ks}</b> • <a href='{lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład / Bilety ↗</a></li>" for n,cz,ks,lk in o['opcje_tr']])
                         doj_h = f"<li>Dojazd z/do WRO (<b>{o['start']}</b>): {o['doj_op']} (~{o['doj_h']}h w 1 str., ok. {o['doj_k']} zł w 2 str.) • <a href='{o['doj_lk']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład PKP/FlixBus ↗</a></li>" if o['start'] != "WRO" else ""
                         str_link = f" • <a href='{o['lk_str']}' target='_blank' rel='noopener noreferrer' style='color:#ffd166'>Strajki w kraju ↗</a>" if o.get("lk_str") else ""
@@ -144,7 +163,8 @@ def wykonaj_skan(p):
 
             STAN["html"] = sekcja("I. WYJAZD 3-4 DNIOWY / POCIĄG / AUTOBUS",[o for o in wyniki if o["typ"]=="DLUGIE"],"DLUGIE") + sekcja("II. CITY BREAK BEZ NOCLEGU",[o for o in wyniki if o["typ"]=="CB"],"CB") + sekcja("III. DNI ROBOCZE (OKAZJE)",[o for o in wyniki if o["typ"]=="ROBOCZE"],"ROBOCZE")
             STAN["procent"] = 100
-            STAN["postep"] = f"Zakończono! Znaleziono {len(wyniki)} połączeń."
+            zapisz_historie_skanu(p, STAN["html"], len(wyniki))
+            STAN["postep"] = f"Zakończono! Znaleziono {len(wyniki)} połączeń (API: ~{zuzyto_live})."
             STAN["wersja_wynikow"] += 1
             STAN["szuka"] = False
             break
@@ -162,6 +182,8 @@ def wykonaj_skan(p):
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
+        if self.path == "/api/historia":
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(json.dumps(pobierz_liste_historii()).encode()); return
         if self.path.startswith("/api/budzet"):
             unl = "unlock=1" in self.path
             b = oblicz_budzet_tokenow(unl)
@@ -187,6 +209,14 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200); self.end_headers(); self.wfile.write(b"OK")
         elif self.path == "/stop":
             STAN["stop"] = True; self.send_response(200); self.end_headers(); self.wfile.write(b"OK")
+        elif self.path == "/api/historia/wczytaj":
+            hid = str(body.get("id",""))
+            it = next((x for x in (json.load(open(HISTORIA_FILE, encoding="utf-8")) if os.path.exists(HISTORIA_FILE) else []) if str(x.get("id"))==hid), None)
+            if it: STAN["html"] = it["html"]; STAN["wersja_wynikow"] += 1; STAN["postep"] = "📚 Wczytano: " + it["etykieta"]
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(json.dumps({"ok":bool(it)}).encode())
+        elif self.path == "/api/koszt":
+            wyn = oszacuj_koszt_skanu(body.get("lotniska"), body.get("miesiace"), body.get("tryb","3"), body.get("stops",1), body.get("max_r",150), body.get("cel","ALL"), bool(body.get("odblokuj")))
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(json.dumps(wyn).encode("utf-8"))
         elif self.path == "/tlumacz":
             txt_in = body.get("txt", "").strip()
             sl, tl = body.get("sl", "pl"), body.get("tl", "en")

@@ -77,7 +77,13 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
   <div style='margin-top:8px'>""" + generuj_tlumacz_na_zywo_html() + generuj_panel_asystenta_html() + """</div>
 </details>
 <div class='panel'>
-  <div class='token-bar' id='tokenBar'>⏳ Sprawdzam saldo tokenów SerpApi...</div>
+  <div class='token-bar' id='tokenBar' style='align-items:center'>
+    <span>📊 <b>Pula API [Wszystkie(Auto)/Wolne]:</b> <b id='pulaEtykieta' style='color:#74c69d'>...</b></span>
+    <label style='display:inline-flex;align-items:center;gap:5px;margin:0;color:#ffd166;cursor:pointer;font-weight:bold'>
+      <input type='checkbox' id='odblokujRezerwe' style='width:auto;margin:0' onchange='odswiezBudzet();policzKosztSkanu()'> 🔓 Odblokuj rezerwę (tryb podróży)
+    </label>
+  </div>
+  <div id='kosztBox' style='background:#161b22;border:1px solid #30363d;border-radius:8px;padding:6px 10px;margin-bottom:10px;font-size:0.76rem;color:#8b949e'>🧮 Szacowany koszt skanu: przeliczam...</div>
   <label id='lblAir'><b>1. Lotniska wylotu (Wrocław pierwszy):</b></label>
   <div class='pill-row' id='airPills'>
     <button type='button' id='pWro' class='pill active' onclick='setAirPreset("WRO",this)'>Tylko Wrocław (WRO)</button>
@@ -109,7 +115,8 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
   <button type='button' class='pill' onclick='filtrujSekcje("DLUGIE",this)'>✈️ Wyjazd 3-4 dni</button>
   <button type='button' class='pill' onclick='filtrujSekcje("CB",this)'>⚡ City Break</button>
   <button type='button' class='pill' onclick='filtrujSekcje("ROBOCZE",this)'>🔥 Dni Robocze</button>
-</div><div id='wyniki'></div>"""
+  <button type='button' class='pill' onclick='pokazHistorie(this)'>📚 Historia (0 tokenów)</button>
+</div><div id='histBox' class='panel' style='display:none;border-color:#58a6ff'></div><div id='wyniki'></div>"""
 
 def buduj_skrypt_js():
     return """<script>
@@ -171,9 +178,9 @@ function setAirPreset(mode, btn){
   if(btn){document.querySelectorAll('#airPills .pill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
   if(mode==="CUSTOM"){document.querySelectorAll('#airPills .pill').forEach(b=>b.classList.remove('active'));return;}
   document.querySelectorAll('#lbox input').forEach((e,i)=>e.checked=(mode==="WRO"?e.value==="WRO":(mode==="NEAR"?["WRO","BER","PRG"].includes(e.value):i<15)));
-  odswiezKierunki();
+  odswiezKierunki();if(typeof policzKosztSkanu==='function')policzKosztSkanu();
 }
-function setMPreset(mode, btn){
+function setMPreset(mode, btn){setTimeout(()=>{if(typeof policzKosztSkanu==='function')policzKosztSkanu();},50);
   mTryb = mode; document.querySelectorAll('#mPills .pill').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active');
   document.querySelectorAll('.m-item').forEach((el,idx)=>el.checked=(mode==="3M"?idx<3:(mode==="6M"?idx<6:false)));
 }
@@ -187,24 +194,53 @@ function toggleDet(id){let el=document.getElementById('det_'+id);el.style.displa
 async function dociagnijGodz(uid,st,kod,w,p,gw,gp,stops){
   document.getElementById('godz_'+uid).innerHTML='⏳ Pobieram godziny z API...';
   let r=await(await fetch('/godz',{method:'POST',body:JSON.stringify({st,kod,w,p,gw,gp,stops})})).json();
-  document.getElementById('godz_'+uid).innerHTML=r.ok?`<b>✈️ TAM:</b> ${r.gt} &nbsp;|&nbsp; <b>POWRÓT:</b> ${r.gp} (bilet: ${r.cena} zł)`:'⚠️ Brak szczegółów w API.';
+  document.getElementById('godz_'+uid).innerHTML=r.ok?`<b>✈️ TAM:</b> ${r.gt} &nbsp;|&nbsp; <b>POWRÓT:</b> ${r.gp} | <b style='color:#74c69d'>Bilet: ${r.cena} zł</b>`:'⚠️ Brak szczegółów.';window.odswiezBudzet();
 }
 async function startSkan(){
+  await policzKosztSkanu();
+  if(window._ostatniKoszt && !window._ostatniKoszt.wystarczy){
+    alert('Za mało wolnych tokenów na ten skan (' + window._ostatniKoszt.szac_koszt + ' > ' + window._ostatniKoszt.wolne + '). Zawęź miesiące/lotniska lub zaznacz Odblokuj rezerwę.');
+    return;
+  }
   let lotniska=[...document.querySelectorAll('#lbox input:checked')].map(e=>e.value);
   let miesiace=(mTryb==="ALL")?["ALL"]:[...document.querySelectorAll('.m-item:checked')].map(e=>e.value);
   let celVal=document.getElementById('cel').value.trim() || 'ALL';
-  let dane={lotniska,miesiace,tryb:document.getElementById('tryb').value,cel:celVal,stops:document.getElementById('stops').value,max_w:document.getElementById('max_w').value,max_cb:document.getElementById('max_cb').value,max_r:document.getElementById('max_r').value,ladowe:document.getElementById('ladowe').checked};
+  let unl=document.getElementById('odblokujRezerwe')&&document.getElementById('odblokujRezerwe').checked;
+  let dane={lotniska,miesiace,tryb:document.getElementById('tryb').value,cel:celVal,stops:document.getElementById('stops').value,max_w:document.getElementById('max_w').value,max_cb:document.getElementById('max_cb').value,max_r:document.getElementById('max_r').value,ladowe:document.getElementById('ladowe').checked,odblokuj:unl};
   await fetch('/szukaj',{method:'POST',body:JSON.stringify(dane)});
 }
 async function stopSkan(){await fetch('/stop',{method:'POST'});}
-async function ladujTokeny(){
-  let t=await(await fetch('/tokeny')).json();
-  document.getElementById('tokenBar').innerHTML=t.ok?`<span>📊 <b>Kredyty API:</b> pozostało <b>${t.pozostalo}</b> / ${t.limit}</span><span>🤖 Automat: <b>${t.pula_automat}</b> | 🙋 Rezerwa ręczna: <b>${t.rezerwa_reczna}</b></span>`:'⚠️ Brak połączenia z API';
+async function pokazHistorie(btn){
+  document.querySelectorAll('#tabBar .pill').forEach(b=>b.classList.remove('active')); if(btn)btn.classList.add('active');
+  let hb=document.getElementById('histBox'); hb.style.display='block'; hb.innerHTML='⏳ Ładuję zapisane skany...';
+  let lst=await(await fetch('/api/historia')).json();
+  hb.innerHTML=lst.length?'<b>📚 Zapisane raporty (7 dni — 0 tokenów):</b><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">'+lst.map(x=>`<button type='button' class='pill' style='text-align:left' onclick="wczytajHist('${x.id}')">📄 ${x.etykieta}</button>`).join('')+'</div>':'📭 Brak zapisanych skanów z ostatnich 7 dni.';
 }
-setMPreset("3M", document.querySelector('#mPills .pill')); odswiezKierunki(); ladujTokeny();
+async function wczytajHist(id){await fetch('/api/historia/wczytaj',{method:'POST',body:JSON.stringify({id})});document.getElementById('histBox').style.display='none';}
+async function ladujTokeny(){
+  window.odswiezBudzet();
+}
+async function policzKosztSkanu(){
+  let lotniska=[...document.querySelectorAll('#lbox input:checked')].map(e=>e.value);
+  let miesiace=(mTryb==="ALL")?["ALL"]:[...document.querySelectorAll('.m-item:checked')].map(e=>e.value);
+  let unl=document.getElementById('odblokujRezerwe')&&document.getElementById('odblokujRezerwe').checked;
+  let dane={lotniska,miesiace,tryb:document.getElementById('tryb').value,stops:document.getElementById('stops').value,max_r:document.getElementById('max_r').value,cel:document.getElementById('cel').value,odblokuj:unl};
+  let k=await(await fetch('/api/koszt',{method:'POST',body:JSON.stringify(dane)})).json();
+  let box=document.getElementById('kosztBox');
+  if(!box||!k.ok) return;
+  window._ostatniKoszt=k;
+  if(k.wystarczy){
+    box.style.borderColor='#2ea043';
+    box.innerHTML=`🧮 Koszt skanu: <b style='color:#74c69d'>~${k.szac_koszt} tokenów</b> (z cache za 0: <b>${k.z_cache}</b>, nowe okna: <b>${k.nowe_zapytania}</b>) | Dostępne: <b>${k.wolne}</b>`;
+  }else{
+    box.style.borderColor='#da3633';
+    box.innerHTML=`🛑 <b>Brak wystarczających tokenów!</b> Koszt: <b>~${k.szac_koszt}</b>, wolne: <b>${k.wolne}</b>. Zawęź zakres lub zaznacz <b>🔓 Odblokuj rezerwę</b>.`;
+  }
+}
+setMPreset("3M", document.querySelector('#mPills .pill')); odswiezKierunki();if(typeof policzKosztSkanu==='function')policzKosztSkanu(); ladujTokeny();
 setInterval(async()=>{
   let r=await(await fetch('/status')).json();
-  document.getElementById('stat').innerText=r.postep; document.getElementById('pFill').style.width=r.procent+'%';
+  document.getElementById('stat').innerText=r.postep; document.getElementById('pFill').style.width=r.procent+'%';if(r.szuka&&Math.random()<0.3)window.odswiezBudzet();
   function filtrujSekcje(kat, btn){
         document.querySelectorAll('#tabBar .pill').forEach(b => b.classList.remove('active'));
         if(btn) btn.classList.add('active');
@@ -215,7 +251,7 @@ setInterval(async()=>{
 if(r.wersja !== ostatniaWersja){ostatniaWersja=r.wersja;document.getElementById('wyniki').innerHTML=r.html;document.getElementById('tabBar').style.display='flex';ladujTokeny();}
 },1500);
 
-window.filtrujSekcje = function(kat, btn){
+window.filtrujSekcje = function(kat, btn){let hb=document.getElementById('histBox');if(hb)hb.style.display='none';
     document.querySelectorAll('#tabBar .pill').forEach(function(b){ b.classList.remove('active'); });
     if(btn){ btn.classList.add('active'); }
     document.querySelectorAll('.sekcja-box').forEach(function(s){
@@ -252,7 +288,7 @@ window.odswiezBudzet = function(){
         window._wolneTokeny = d.wolne;
     });
 };
-setTimeout(window.odswiezBudzet, 400);
+setTimeout(()=>{window.odswiezBudzet();policzKosztSkanu();}, 400);['tryb','stops','max_r','cel'].forEach(id=>{let el=document.getElementById(id);if(el)el.addEventListener('change',policzKosztSkanu);});
 </script></body></html>"""
 
 STRONA_GLOWNA = buduj_strone_glowna() + buduj_skrypt_js()

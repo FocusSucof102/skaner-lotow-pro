@@ -38,7 +38,13 @@ def pobierz_saldo_tokenow():
             suma_uz += max(0, lim - poz)
         except Exception:
             continue
-    return {"ok": True, "pozostalo": suma_poz, "uzyto": suma_uz, "limit": suma_lim or 250, "pula_automat": max(0, suma_poz - 90)}
+    rezerwa = min(160, suma_poz)
+    return {
+        "ok": True, "pozostalo": suma_poz, "uzyto": suma_uz,
+        "limit": suma_lim or 250, "pula_automat": max(0, suma_poz - 160),
+        "rezerwa_reczna": max(0, suma_poz - rezerwa),
+        "zablokowane_auto": rezerwa
+    }
 
 def link_przewoznika(linia, st, cel, w, p):
     """Generuje czysty, bezpośredni link HTTPS do wyszukiwarki Ryanair, Wizz Air lub Google Flights."""
@@ -153,4 +159,36 @@ def oblicz_budzet_tokenow(odblokuj_rezerwe=False):
         "zablokowane": zablokowane,
         "wolne": wolne,
         "etykieta": etykieta,
+    }
+
+
+def oszacuj_koszt_skanu(lotniska, miesiace, tryb="3", stops=1, max_r=150, cel="ALL", odblokuj=False):
+    """Wylicza ile zapytan nie ma w 7-dniowym cache i porownuje z dostepna pula."""
+    import time
+    from calendar_sync import generuj_okna
+    wd, wc, wr, _ = generuj_okna(miesiace or ["ALL"])
+    zad = []
+    if tryb in ["1", "3"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in wd]
+    if tryb in ["2", "3"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in wc]
+    if int(max_r or 0) > 0 and tryb in ["1", "3"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in wr]
+    cache = wczytaj_bezpieczny_cache(CACHE_FILE)
+    ts = time.time()
+    brakujace = 0
+    for st in (lotniska or ["WRO"]):
+        for w, pw, gw, gp in zad:
+            kc = f"{st}_{w}_{pw}_{gw}_{gp}_{stops}_v5"
+            if kc not in cache or (ts - cache[kc].get("ts", 0)) >= 604800:
+                brakujace += 1
+    mnoznik = 3 if (cel or "ALL").strip().lower() != "all" else 2
+    szac_koszt = brakujace * mnoznik
+    budzet = oblicz_budzet_tokenow(odblokuj)
+    return {
+        "ok": True,
+        "okna_razem": len(lotniska or ["WRO"]) * len(zad),
+        "z_cache": max(0, len(lotniska or ["WRO"]) * len(zad) - brakujace),
+        "nowe_zapytania": brakujace,
+        "szac_koszt": szac_koszt,
+        "wolne": budzet["wolne"],
+        "etykieta": budzet["etykieta"],
+        "wystarczy": budzet["wolne"] >= szac_koszt
     }
