@@ -9,7 +9,7 @@ import requests
 
 TG_TOKEN = os.environ.get("TELEGRAM_TOKEN") or ""
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID") or ""
-PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or "https://github.com"
+PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or "https://focussucof102.github.io/skaner-lotow-pro/"
 
 
 def wyslij_powiadomienie_telegram(oferty, saldo_info):
@@ -18,7 +18,7 @@ def wyslij_powiadomienie_telegram(oferty, saldo_info):
         print("[Telegram] Brak TELEGRAM_TOKEN lub TELEGRAM_CHAT_ID - pomijam wysyłkę.")
         return
 
-    linie = ["✈️ <b>Cotygodniowy Raport Podróży (Zmiana A)</b>\n"]
+    linie = ["✈️ <b>Cotygodniowy Raport Podróży</b>\n"]
     if not oferty:
         linie.append("Brak nowych ofert poniżej założonego budżetu w tym tygodniu.")
     else:
