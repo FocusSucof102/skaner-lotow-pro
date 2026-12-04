@@ -1,19 +1,17 @@
 """
 Moduł: auto_weekly_scan.py
-Opis: Skrypt uruchamiany automatycznie raz w tygodniu przez GitHub Actions.
-      Skanuje kolejne przerwy wolne (pilnując, aby nigdy nie naruszyć rezerwy ręcznej 90 kredytów),
-      zapisuje statyczny raport HTML w docs/index.html (dla GitHub Pages) oraz wysyła alert na Telegrama.
+Opis: Automatyczny skaner tygodniowy (GitHub Actions).
+      Pilnuje twardego progu rezerwy ręcznej (90 kredytów). W przypadku wyczerpania
+      puli automatu przechodzi w Tryb Awaryjny: zawsze dołącza aktualne połączenia
+      kolejowo-autobusowe z Wrocławia (0 tokenów) oraz ostatnie loty z cache (z ostrzeżeniem).
 """
-import os
-import sys
-import json
-import time
+import os, sys, json, time
 from datetime import datetime
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from config import API_URL, CACHE_FILE, HTML_OUTPUT, REZERWA_RECZNA_MIN
-from geo_data import DYSTANS_OD_WRO, FLAGI, TRANSFERY_MIASTA, generuj_herb_svg
+from config import API_URL, CACHE_FILE, HTML_OUTPUT
+from geo_data import FLAGI, TRANSFERY_MIASTA, TRASY_LADOWE_WRO, generuj_herb_svg
 from calendar_sync import generuj_okna
 from api_client import pobierz_saldo_tokenow, pobierz_aktywny_klucz, link_przewoznika
 from telegram_bot import wyslij_powiadomienie_telegram
@@ -21,28 +19,24 @@ from telegram_bot import wyslij_powiadomienie_telegram
 
 def uruchom_automat_tygodniowy():
     saldo = pobierz_saldo_tokenow()
-    print(f"[AutoScan] Start. Dostępne kredyty: {saldo['pozostalo']}, pula dla automatu: {saldo['pula_automat']}")
-
-    # Maksymalnie 40 zapytań na tydzień, ale nigdy nie schodzimy poniżej rezerwy ręcznej (90)
     limit_teraz = min(40, saldo["pula_automat"])
-    if limit_teraz <= 0:
-        print("[AutoScan] Osiągnięto próg rezerwy ręcznej (90 kredytów). Przerywam automat.")
-        wyslij_powiadomienie_telegram([], saldo)
-        return
+    tryb_awaryjny = (limit_teraz <= 0)
 
-    wd, wc, _, _ = generuj_okna(["ALL"])
-    zadania = [(w, p, gw, gp, et, 450, "DLUGIE") for w, p, gw, gp, et in wd]
+    wd, _, _, _ = generuj_okna(["ALL"])
+    zadania = [(w, p, gw, gp, et, 450) for w, p, gw, gp, et in wd]
     cache = json.load(open(CACHE_FILE, encoding="utf-8")) if os.path.exists(CACHE_FILE) else {}
     ts, wyniki, zuzyto_teraz = time.time(), [], 0
 
-    for w, pw, gw, gp, et, lmax, typ in zadania:
-        kc = f"WRO_{w}_{pw}_{gw}_{gp}_1_v5"
-        if kc in cache and (ts - cache[kc]["ts"]) < 604800:
-            zap = cache[kc]["oferty"]
-        else:
-            if zuzyto_teraz >= limit_teraz:
-                break
+    for w, pw, gw, gp, et, lmax in zadania:
+        kc_list = [f"WRO_{w}_{pw}_{gw}_{gp}_1_v5", f"WRO_{w}_{pw}_{gw}_{gp}_1_v4", f"WRO_{w}_{pw}_{gw}_{gp}_1_v3"]
+        znaleziony_kc = next((k for k in kc_list if k in cache), None)
+
+        if znaleziony_kc and (tryb_awaryjny or (ts - cache[znaleziony_kc]["ts"]) < 604800):
+            zap = cache[znaleziony_kc]["oferty"]
+            czy_arch = tryb_awaryjny
+        elif not tryb_awaryjny and zuzyto_teraz < limit_teraz:
             zuzyto_teraz += 1
+            czy_arch = False
             params = {
                 "engine": "google_travel_explore", "departure_id": "WRO",
                 "arrival_area_id": "/m/02j9z", "outbound_date": w, "return_date": pw,
@@ -60,9 +54,11 @@ def uruchom_automat_tygodniowy():
                     }
                     for it in (resp.get("destinations") or []) if it.get("flight_price") is not None
                 ]
-                cache[kc] = {"ts": ts, "oferty": zap}
+                cache[kc_list[0]] = {"ts": ts, "oferty": zap}
             except Exception:
                 zap = []
+        else:
+            continue
 
         for it in zap:
             if it["cena"] <= lmax:
@@ -71,26 +67,41 @@ def uruchom_automat_tygodniowy():
                 wyniki.append({
                     "start": "WRO", "flaga": fl, "cel": f"{it['kod']} {it['miasto']}".strip(),
                     "wylot": w, "powrot": pw, "et": et, "cena": it["cena"],
-                    "razem": it["cena"] + t_koszt, "linia": it["linia"],
+                    "razem": it["cena"] + t_koszt, "linia": it["linia"], "arch": czy_arch,
                     "link": link_przewoznika(it["linia"], "WRO", it["kod"] or it["miasto"], w, pw)
                 })
+
+    # Zawsze dodajemy 6 najbliższych propozycji Pociąg / Autobus z Wrocławia (0 tokenów)
+    for w, pw, _, _, _ in wd[:2]:
+        for cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, _, _ in TRASY_LADOWE_WRO[:3]:
+            przew = opis_l.split("(")[0].strip()
+            wyniki.append({
+                "start": "WRO", "flaga": fl_l, "cel": cel_l, "wylot": w, "powrot": pw,
+                "et": f"{przew} (~{czas_l}h)", "cena": koszt_l, "razem": koszt_l,
+                "linia": przew, "arch": False, "link": link_l
+            })
 
     json.dump(cache, open(CACHE_FILE, "w", encoding="utf-8"), ensure_ascii=False)
     wyniki.sort(key=lambda x: x["razem"])
 
-    # Generowanie statycznej strony dla GitHub Pages (docs/index.html)
+    baner_awaryjny = (
+        "<div style='background:#ffd16622;border:1px solid #ffd166;color:#ffd166;padding:10px;border-radius:8px;margin-bottom:12px'>"
+        "⚠️ <b>Tryb Awaryjny (osiągnięto rezerwę 90 tokenów):</b> Poniżej aktualne połączenia Pociąg/Autobus (0 tokenów) oraz ostatnie zapisane loty z pamięci (sprawdź aktualną cenę u przewoźnika).</div>"
+    ) if tryb_awaryjny else ""
+
     wiersze = "".join([
-        f"<tr><td>{generuj_herb_svg('WRO')}<b>WRO</b></td><td>{o['flaga']} {o['cel']}</td>"
+        f"<tr><td>{generuj_herb_svg('WRO')}<b>WRO</b></td><td>{o['flaga']} {o['cel']}"
+        f"{' <span style=\"color:#ffd166;font-size:0.72rem\">(🕒 archiwalne)</span>' if o.get('arch') else ''}</td>"
         f"<td>{o['wylot']} / {o['powrot']}</td><td><b>{o['razem']} zł</b> ({o['cena']} zł)</td>"
         f"<td>{o['linia']}</td><td><a href='{o['link']}' target='_blank'>Kup ↗</a></td></tr>"
         for o in wyniki[:50]
     ])
     html = f"""<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
-    <title>Raport Lotów - Zmiana A</title><style>body{{background:#05070a;color:#e0f7fa;font-family:system-ui;margin:12px}}
+    <title>Raport Podróży - Zmiana A</title><style>body{{background:#05070a;color:#e0f7fa;font-family:system-ui;margin:12px}}
     table{{width:100%;border-collapse:collapse;font-size:0.85rem}}th,td{{padding:8px;border-bottom:1px solid #1e293b;text-align:left}}
     a{{background:#00b4d8;color:#000;padding:4px 8px;border-radius:5px;text-decoration:none;font-weight:bold}}</style></head>
-    <body><h2>✈️ Cotygodniowy Raport Okazji (Zmiana A)</h2><p>Aktualizacja: {datetime.now().strftime('%Y-%m-%d %H:%M')} UTC | Znaleziono: {len(wyniki)}</p>
-    <div style='overflow-x:auto'><table><tr><th>Z</th><th>DO</th><th>TERMIN</th><th>RAZEM (BILET)</th><th>LINIA</th><th>LINK</th></tr>{wiersze}</table></div></body></html>"""
+    <body><h2>✈️🚆 Cotygodniowy Raport Okazji (Zmiana A)</h2><p>Aktualizacja: {datetime.now().strftime('%Y-%m-%d %H:%M')} UTC | Pozycji: {len(wyniki)}</p>
+    {baner_awaryjny}<div style='overflow-x:auto'><table><tr><th>Z</th><th>DO</th><th>TERMIN</th><th>RAZEM (BILET)</th><th>PRZEWOŹNIK</th><th>LINK</th></tr>{wiersze}</table></div></body></html>"""
     os.makedirs(os.path.dirname(HTML_OUTPUT), exist_ok=True)
     open(HTML_OUTPUT, "w", encoding="utf-8").write(html)
 
