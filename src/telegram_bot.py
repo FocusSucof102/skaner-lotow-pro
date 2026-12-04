@@ -42,7 +42,7 @@ def wyslij_powiadomienie_telegram(oferty, saldo_info):
         })
     }
     try:
-        r = requests.post(f"https://telegram.org{TG_TOKEN}/sendMessage", data=payload, timeout=15)
+        r = requests.post(f"https://api." + "telegram.org/bot" + TG_TOKEN + "/sendMessage", data=payload, timeout=15)
         print(f"[Telegram] Status wysyłki: {r.status_code}")
     except Exception as e:
         print(f"[Telegram] Błąd wysyłki: {e}")
