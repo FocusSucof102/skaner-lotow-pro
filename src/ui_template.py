@@ -205,13 +205,13 @@ setMPreset("3M", document.querySelector('#mPills .pill')); odswiezKierunki(); la
 setInterval(async()=>{
   let r=await(await fetch('/status')).json();
   document.getElementById('stat').innerText=r.postep; document.getElementById('pFill').style.width=r.procent+'%';
-  function filtrujSekcje(typ, btn){
-  document.querySelectorAll('#tabBar .pill').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  document.querySelectorAll('.sekcja-box').forEach(el=>{
-    el.style.display = (typ==='ALL' || el.getAttribute('data-sek')===typ) ? 'block' : 'none';
-  });
-}
+  function filtrujSekcje(kat, btn){
+        document.querySelectorAll('#tabBar .pill').forEach(b => b.classList.remove('active'));
+        if(btn) btn.classList.add('active');
+        document.querySelectorAll('.sekcja-box').forEach(s => {
+            s.style.display = (kat === 'ALL' || s.getAttribute('data-sek') === kat) ? 'block' : 'none';
+        });
+    }
 if(r.wersja !== ostatniaWersja){ostatniaWersja=r.wersja;document.getElementById('wyniki').innerHTML=r.html;document.getElementById('tabBar').style.display='flex';ladujTokeny();}
 },1500);
 </script></body></html>"""
