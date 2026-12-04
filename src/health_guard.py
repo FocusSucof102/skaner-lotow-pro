@@ -49,6 +49,11 @@ def audytuj_i_napraw(auto_push=False):
     ai_aktywne = bool(_pobierz_gemini_key())
 
     # 1. Kontrola i autonaprawa bloku <script> w ui_template.py
+    if os.path.exists(os.path.join(SRC_DIR, "web_app.py")):
+        _wb = open(os.path.join(SRC_DIR, "web_app.py"), encoding="utf-8").read()
+        if "szacuj_czas_netto_i_powrot" in _wb:
+            open(os.path.join(SRC_DIR, "web_app.py"), "w", encoding="utf-8").write(_wb.replace("szacuj_czas_netto_i_powrot", "oblicz_czas_netto_i_powrot"))
+            naprawiono.append("Naprawiono nazwę funkcji oblicz_czas_netto_i_powrot w web_app.py.")
     p_ui = os.path.join(SRC_DIR, "ui_template.py")
     if os.path.exists(p_ui):
         ui = open(p_ui, encoding="utf-8").read()

@@ -93,7 +93,7 @@ def wykonaj_skan(p):
                     km, t_min, t_koszt, opcje_tr = TRANSFERY_MIASTA.get(it["kod"], (15, 25, 45, [("Autobus lotniskowy / Kolej miejska", "25 min", "ok. 45 zł (2 str.)", "https://google.com")]))
                     fl = next((v for k,v in FLAGI.items() if k in f"{it.get('kraj','')} {it['miasto']}".lower()), "🌍")
                     przed_r = "do 18:00" in et
-                    c_netto, c_kol, ostrz_pow = szacuj_czas_netto_i_powrot(w, pw, et, it.get("t_arr",""), it.get("p_dep",""), it.get("p_arr",""), t_min, doj_h, przed_r)
+                    c_netto, c_kol, ostrz_pow = oblicz_czas_netto_i_powrot(w, pw, et, it.get("t_arr",""), it.get("p_dep",""), it.get("p_arr",""), t_min, doj_h, przed_r)
                     kal = [f"{(date.fromisoformat(w)+timedelta(days=i)).isoformat()[5:]}: {wyd[(date.fromisoformat(w)+timedelta(days=i)).isoformat()]}" for i in range((date.fromisoformat(pw)-date.fromisoformat(w)).days+1) if (date.fromisoformat(w)+timedelta(days=i)).isoformat() in wyd]
                     if ostrz_pow: kal.append(ostrz_pow)
                     po_noc = "D1" in et
