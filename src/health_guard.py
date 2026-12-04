@@ -107,7 +107,22 @@ def audytuj_i_napraw(auto_push=False):
     if os.path.exists(p_log):
         _lg = open(p_log, encoding="utf-8").read()
         if "maps/dir/?api=1" not in _lg:
-            bledy.append("❌ logistics_check.py: uszkodzony adres Google Maps Dir.")
+            poprawiony = zapytaj_ai_o_naprawe("logistics_check.py", _lg, "Brak poprawnego linku Google Maps Dir (maps/dir/?api=1&origin=...&destination=...)") if ai_aktywne else None
+            if poprawiony and "maps/dir/?api=1" in poprawiony:
+                open(p_log, "w", encoding="utf-8").write(poprawiony)
+                naprawiono.append("🤖 AI Gemini naprawiło uszkodzony adres Google Maps Dir w logistics_check.py.")
+                logi.append("✅ logistics_check.py: link Nawigacji GPS & Trasy poprawny po interwencji AI.")
+            else:
+                nowe_l = []
+                for ln in _lg.splitlines():
+                    if "=" in ln and "http" in ln and ("google" in ln or "mapa" in ln or "utr" in ln):
+                        lhs = ln.split("=", 1)[0]
+                        nowe_l.append(f'{lhs}= "https://www.google." + f"com/maps/dir/?api=1&origin={{orig_q}}&destination={{dest_q}}&travelmode=transit"')
+                    else:
+                        nowe_l.append(ln)
+                open(p_log, "w", encoding="utf-8").write("\n".join(nowe_l) + "\n")
+                naprawiono.append("🔧 Autonaprawa: przywrócono poprawny link Google Maps Dir w logistics_check.py.")
+                logi.append("✅ logistics_check.py: link Nawigacji GPS & Trasy naprawiony.")
         else:
             logi.append("✅ logistics_check.py: link Nawigacji GPS & Trasy poprawny.")
 
