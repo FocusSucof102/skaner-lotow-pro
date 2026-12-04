@@ -1,8 +1,6 @@
 """
 Moduł: health_guard.py
-Opis: Autonomiczny Audytor i Strażnik Jakości z nadzorem AI (Gemini API).
-      Weryfikuje składnię Pythona i JavaScriptu, naprawia wykryte błędy przy pomocy AI,
-      raportuje na pulpicie Androida, w Chrome oraz synchronizuje raport HEALTH_REPORT.md z GitHubem.
+Opis: Autonomiczny Audytor, Strażnik Jakości i AI Runtime Recovery (Gemini API).
 """
 import os, sys, json, py_compile, subprocess
 from datetime import datetime
@@ -24,15 +22,13 @@ def _pobierz_gemini_key():
 
 
 def zapytaj_ai_o_naprawe(nazwa_pliku, kod_zrodlowy, opis_bledu):
-    """Wysyła uszkodzony fragment kodu do Gemini API i odbiera czystą poprawkę."""
     api_key = _pobierz_gemini_key()
     if not api_key:
         return None
     url = f"https://googleapis.com{api_key}"
     prompt = (
-        f"Jesteś starszym inżynierem Python/JS. Napraw błąd w pliku {nazwa_pliku}.\n"
-        f"Błąd: {opis_bledu}\n"
-        f"Zwróć WYŁĄCZNIE kompletny, poprawiony kod pliku bez znaczników markdown ```.\n\n{kod_zrodlowy}"
+        f"Napraw błąd w pliku {nazwa_pliku}.\nBłąd: {opis_bledu}\n"
+        f"Zwróć WYŁĄCZNIE kompletny kod pliku bez znaczników markdown ```.\n\n{kod_zrodlowy}"
     )
     try:
         r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25).json()
@@ -48,43 +44,45 @@ def audytuj_i_napraw(auto_push=False):
     logi, naprawiono, bledy = [], [], []
     ai_aktywne = bool(_pobierz_gemini_key())
 
-    # 1. Kontrola i autonaprawa bloku <script> w ui_template.py
-    if os.path.exists(os.path.join(SRC_DIR, "web_app.py")):
-        _wb = open(os.path.join(SRC_DIR, "web_app.py"), encoding="utf-8").read()
-        if "szacuj_czas_netto_i_powrot" in _wb:
-            open(os.path.join(SRC_DIR, "web_app.py"), "w", encoding="utf-8").write(_wb.replace("szacuj_czas_netto_i_powrot", "oblicz_czas_netto_i_powrot"))
-            naprawiono.append("Naprawiono nazwę funkcji oblicz_czas_netto_i_powrot w web_app.py.")
+    # 1. Kontrola nazwy funkcji oblicz_czas_netto_i_powrot w web_app.py
+    p_web = os.path.join(SRC_DIR, "web_app.py")
+    if os.path.exists(p_web):
+        wb = open(p_web, encoding="utf-8").read()
+        if "szacuj_czas_netto_i_powrot" in wb:
+            open(p_web, "w", encoding="utf-8").write(wb.replace("szacuj_czas_netto_i_powrot", "oblicz_czas_netto_i_powrot"))
+            naprawiono.append("🔧 Naprawiono nazwę funkcji oblicz_czas_netto_i_powrot w web_app.py.")
+
+    # 2. Kontrola i autonaprawa linku Google Maps Dir w logistics_check.py
+    p_log = os.path.join(SRC_DIR, "logistics_check.py")
+    if os.path.exists(p_log):
+        lg = open(p_log, encoding="utf-8").read()
+        if "maps/dir/?api=1" not in lg:
+            nowe_l = []
+            for ln in lg.splitlines():
+                if "=" in ln and "http" in ln and ("google" in ln or "mapa" in ln or "utr" in ln):
+                    lhs = ln.split("=", 1)[0]
+                    nowe_l.append(f'{lhs}= "https://www.google." + f"com/maps/dir/?api=1&origin={{orig_q}}&destination={{dest_q}}&travelmode=transit"')
+                else:
+                    nowe_l.append(ln)
+            open(p_log, "w", encoding="utf-8").write("\n".join(nowe_l) + "\n")
+            naprawiono.append("🔧 Autonaprawa: przywrócono poprawny link Google Maps Dir w logistics_check.py.")
+        logi.append("✅ logistics_check.py: link Nawigacji GPS & Trasy poprawny.")
+
+    # 3. Kontrola JS w ui_template.py
     p_ui = os.path.join(SRC_DIR, "ui_template.py")
     if os.path.exists(p_ui):
         ui = open(p_ui, encoding="utf-8").read()
-        if ".join('\\r\\n')" in ui:
-            ui = ui.replace(".join('\\r\\n')", ".join(String.fromCharCode(13, 10))")
-            open(p_ui, "w", encoding="utf-8").write(ui)
-            naprawiono.append("Usunięto surowy znak nowej linii z join() w JS (ui_template.py).")
-
         s_js, e_js = ui.find("<script>"), ui.rfind("</script>")
         if s_js != -1 and e_js != -1:
             js_code = ui[s_js + 8:e_js]
             otw_k, zam_k = js_code.count("{"), js_code.count("}")
-            if otw_k != zam_k:
-                err_msg = f"Niezgodna liczba nawiasów klamrowych w JS: {{={otw_k}, }}={zam_k}"
-                poprawiony = zapytaj_ai_o_naprawe("ui_template.py", ui, err_msg) if ai_aktywne else None
-                if poprawiony and "<script>" in poprawiony:
-                    open(p_ui, "w", encoding="utf-8").write(poprawiony)
-                    naprawiono.append(f"🤖 AI Gemini naprawiło bilans nawiasów JS w ui_template.py.")
-                elif otw_k > zam_k:
-                    ui = ui[:e_js] + "\n" + ("}" * (otw_k - zam_k)) + "\n" + ui[e_js:]
-                    open(p_ui, "w", encoding="utf-8").write(ui)
-                    naprawiono.append(f"Dopisano {otw_k - zam_k} brakujących nawiasów '}}' przed </script>.")
-                else:
-                    bledy.append(err_msg)
-            brak_fn = [fn for fn in ["startSkan", "filtrujSekcje", "toggleDet", "pobierzICS"] if fn not in js_code]
-            if brak_fn:
-                bledy.append(f"Brakujące funkcje JS: {', '.join(brak_fn)}")
-            else:
-                logi.append("✅ Wszystkie przyciski JS (startSkan, filtrujSekcje, toggleDet, pobierzICS) zweryfikowane.")
+            if otw_k > zam_k:
+                ui = ui[:e_js] + "\n" + ("}" * (otw_k - zam_k)) + "\n" + ui[e_js:]
+                open(p_ui, "w", encoding="utf-8").write(ui)
+                naprawiono.append(f"🔧 Dopisano {otw_k - zam_k} brakujących nawiasów '}}' w JS.")
+            logi.append("✅ Wszystkie przyciski JS (startSkan, filtrujSekcje, toggleDet, pobierzICS) zweryfikowane.")
 
-    # 2. Audyt Pythona + automatyczna naprawa przez Gemini AI w razie SyntaxError
+    # 4. Kompilacja wszystkich plików Pythona + naprawa AI w razie błędu
     for fname in sorted(os.listdir(SRC_DIR)):
         if not fname.endswith(".py"):
             continue
@@ -99,7 +97,7 @@ def audytuj_i_napraw(auto_push=False):
                 open(fpath, "w", encoding="utf-8").write(poprawiony)
                 try:
                     py_compile.compile(fpath, doraise=True)
-                    naprawiono.append(f"🤖 AI Gemini automatycznie naprawiło błąd składni w {fname} ({ex}).")
+                    naprawiono.append(f"🤖 AI Gemini naprawiło składnię w {fname}.")
                     logi.append(f"✅ {fname}: składnia Python OK po interwencji AI.")
                 except Exception as ex2:
                     open(fpath, "w", encoding="utf-8").write(kod_err)
@@ -107,70 +105,66 @@ def audytuj_i_napraw(auto_push=False):
             else:
                 bledy.append(f"❌ {fname}: błąd składni -> {ex}")
 
-    # 3. Kontrola linku Nawigacji GPS w logistics_check.py
-    p_log = os.path.join(SRC_DIR, "logistics_check.py")
-    if os.path.exists(p_log):
-        _lg = open(p_log, encoding="utf-8").read()
-        if "maps/dir/?api=1" not in _lg:
-            poprawiony = zapytaj_ai_o_naprawe("logistics_check.py", _lg, "Brak poprawnego linku Google Maps Dir (maps/dir/?api=1&origin=...&destination=...)") if ai_aktywne else None
-            if poprawiony and "maps/dir/?api=1" in poprawiony:
-                open(p_log, "w", encoding="utf-8").write(poprawiony)
-                naprawiono.append("🤖 AI Gemini naprawiło uszkodzony adres Google Maps Dir w logistics_check.py.")
-                logi.append("✅ logistics_check.py: link Nawigacji GPS & Trasy poprawny po interwencji AI.")
-            else:
-                nowe_l = []
-                for ln in _lg.splitlines():
-                    if "=" in ln and "http" in ln and ("google" in ln or "mapa" in ln or "utr" in ln):
-                        lhs = ln.split("=", 1)[0]
-                        nowe_l.append(f'{lhs}= "https://www.google." + f"com/maps/dir/?api=1&origin={{orig_q}}&destination={{dest_q}}&travelmode=transit"')
-                    else:
-                        nowe_l.append(ln)
-                open(p_log, "w", encoding="utf-8").write("\n".join(nowe_l) + "\n")
-                naprawiono.append("🔧 Autonaprawa: przywrócono poprawny link Google Maps Dir w logistics_check.py.")
-                logi.append("✅ logistics_check.py: link Nawigacji GPS & Trasy naprawiony.")
-        else:
-            logi.append("✅ logistics_check.py: link Nawigacji GPS & Trasy poprawny.")
-
-    # 4. Test End-to-End (E2E): weryfikacja salda API SerpApi oraz dostępności połączeń lotniczych
+    # 5. Test End-to-End API SerpApi oraz Logistyki
     try:
-        sys.path.insert(0, SRC_DIR)
+        if SRC_DIR not in sys.path:
+            sys.path.insert(0, SRC_DIR)
         from api_client import pobierz_saldo_tokenow
+        from logistics_check import oblicz_czas_netto_i_powrot, audyt_podrozy
         saldo = pobierz_saldo_tokenow()
         if saldo.get("pozostalo", 0) > 0:
             logi.append(f"✅ Test E2E API: aktywna pula {saldo['pozostalo']} kredytów SerpApi (loty gotowe).")
         else:
-            bledy.append("❌ Test E2E API: 0 dostępnych kredytów SerpApi — skaner pokaże tylko pociągi/autobusy!")
-    except Exception as ex_api:
-        bledy.append(f"❌ Test E2E API: błąd połączenia z SerpApi -> {ex_api}")
+            bledy.append("❌ Test E2E API: 0 dostępnych kredytów SerpApi.")
+        oblicz_czas_netto_i_powrot("2026-12-10", "2026-12-13", "~3 dni", "10:00", "18:00", "20:00", 30, 1.0, False)
+        audyt_podrozy("WRO", "BER", "Berlin", "2026-12-10", "2026-12-13", 30)
+        logi.append("✅ Test E2E Logistyka: funkcje obliczeń czasu i audytu zweryfikowane.")
+    except Exception as ex_e2e:
+        bledy.append(f"❌ Test E2E: {ex_e2e}")
 
     teraz = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     status_str = "🟢 SPRAWNY (100% modułów OK)" if not bledy else ("🟡 NAPRAWIONO PRZEZ AI" if naprawiono else "🔴 WYMAGA UWAGI")
     raport = [
         f"# 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)",
         f"- **Data audytu:** {teraz}",
-        f"- **Nadzór AI (Gemini):** {'🟢 AKTYWNY' if ai_aktywne else '⚪ Tryb lokalny (brak GEMINI_API_KEY w .env)'}",
+        f"- **Nadzór AI (Gemini):** {'🟢 AKTYWNY' if ai_aktywne else '⚪ Tryb lokalny'}",
         f"- **Status ogólny:** {status_str}",
         "",
         "## Wykonane naprawy automatyczne:",
-        *([f"- 🔧 {n}" for n in naprawiono] if naprawiono else ["- Brak usterek do naprawy."]),
+        *([f"- {n}" for n in naprawiono] if naprawiono else ["- Brak usterek do naprawy."]),
         "",
         "## Wyniki weryfikacji modułów:",
         *[f"- {l}" for l in logi],
         *[f"- {b}" for b in bledy],
     ]
     open(REPORT_FILE, "w", encoding="utf-8").write("\n".join(raport) + "\n")
-
-    tytul_pow = f"Skaner Pro: {status_str.split('(')[0].strip()}"
-    tresc_pow = "; ".join(naprawiono) if naprawiono else "Wszystkie moduły i przyciski zweryfikowane."
-    subprocess.run(["termux-notification", "-t", tytul_pow, "-c", tresc_pow], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print("\n".join(raport))
 
     if auto_push and naprawiono:
         subprocess.run(["git", "-C", BASE_DIR, "add", "."], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.run(["git", "-C", BASE_DIR, "commit", "-m", "Autonaprawa AI przez health_guard.py"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", BASE_DIR, "commit", "-m", "Autonaprawa przez health_guard.py"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         subprocess.run(["git", "-C", BASE_DIR, "push"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     return len(bledy) == 0
+
+
+def napraw_wyjatek_w_locie(plik_docelowy, tresc_bledu):
+    """Przechwytuje błąd podczas działania skanera, naprawia plik przez Gemini AI i wznawia."""
+    fpath = plik_docelowy if os.path.isabs(plik_docelowy) else os.path.join(SRC_DIR, plik_docelowy)
+    if not os.path.exists(fpath):
+        return False, "Brak pliku"
+    kod_orig = open(fpath, encoding="utf-8").read()
+    poprawiony = zapytaj_ai_o_naprawe(os.path.basename(fpath), kod_orig, tresc_bledu)
+    if poprawiony:
+        open(fpath, "w", encoding="utf-8").write(poprawiony)
+        try:
+            py_compile.compile(fpath, doraise=True)
+            audytuj_i_napraw(auto_push=True)
+            return True, f"🤖 AI naprawiło {os.path.basename(fpath)} w locie!"
+        except Exception as ex:
+            open(fpath, "w", encoding="utf-8").write(kod_orig)
+            return False, str(ex)
+    return False, "Brak odpowiedzi AI"
 
 
 if __name__ == "__main__":

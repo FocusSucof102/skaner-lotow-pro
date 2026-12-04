@@ -1,4 +1,4 @@
-from health_guard import audytuj_i_napraw
+from health_guard import audytuj_i_napraw, napraw_wyjatek_w_locie
 audytuj_i_napraw(auto_push=False)
 from offline_translator import tlumacz_tekst
 from deep_translator import MyMemoryTranslator, GoogleTranslator
@@ -38,112 +38,126 @@ def odznaka(linia):
     return f"✈️ {linia}"
 
 def wykonaj_skan(p):
-    STAN["szuka"], STAN["stop"], STAN["procent"] = True, False, 2
-    wyb_m = p.get("miesiace", ["ALL"])
-    wd, wc, wr, wyd = generuj_okna(wyb_m)
-    tryb = p.get("tryb", "3")
-    lotniska = sorted(p.get("lotniska", ["WRO"]), key=lambda x: DYSTANS_OD_WRO.get(x, 999))
-    stops, min_c = int(p.get("stops", 1)), int(p.get("min_c", 0))
-    max_w, max_cb, max_r = int(p.get("max_w", 450)), int(p.get("max_cb", 250)), int(p.get("max_r", 150))
-    cf_low = (p.get("cel") or "ALL").strip().lower()
+    import traceback
+    for _proba in range(2):
+        try:
+            STAN["szuka"], STAN["stop"], STAN["procent"] = True, False, 2
+            wyb_m = p.get("miesiace", ["ALL"])
+            wd, wc, wr, wyd = generuj_okna(wyb_m)
+            tryb = p.get("tryb", "3")
+            lotniska = sorted(p.get("lotniska", ["WRO"]), key=lambda x: DYSTANS_OD_WRO.get(x, 999))
+            stops, min_c = int(p.get("stops", 1)), int(p.get("min_c", 0))
+            max_w, max_cb, max_r = int(p.get("max_w", 450)), int(p.get("max_cb", 250)), int(p.get("max_r", 150))
+            cf_low = (p.get("cel") or "ALL").strip().lower()
 
-    zad = []
-    if tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_w,"DLUGIE") for w,pw,gw,gp,et in wd]
-    if tryb in ["2","3"]: zad += [(w,pw,gw,gp,et,max_cb,"CB") for w,pw,gw,gp,et in wc]
-    if max_r > 0 and tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_r,"ROBOCZE") for w,pw,gw,gp,et in wr]
+            zad = []
+            if tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_w,"DLUGIE") for w,pw,gw,gp,et in wd]
+            if tryb in ["2","3"]: zad += [(w,pw,gw,gp,et,max_cb,"CB") for w,pw,gw,gp,et in wc]
+            if max_r > 0 and tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_r,"ROBOCZE") for w,pw,gw,gp,et in wr]
 
-    total = max(1, len(lotniska) * len(zad))
-    cache = wczytaj_bezpieczny_cache(CACHE_FILE)
-    ts, wyniki, licznik = time.time(), [], 0
+            total = max(1, len(lotniska) * len(zad))
+            cache = wczytaj_bezpieczny_cache(CACHE_FILE)
+            ts, wyniki, licznik = time.time(), [], 0
 
-    for st in lotniska:
-        doj_h, doj_k, doj_op, doj_lk = DOJAZD_Z_WRO.get(st, (3.0, 120, "Dojazd PKP / FlixBus z Wrocławia", "https://rozklad-pkp.pl"))
-        for w, pw, gw, gp, et, lmax, typ in zad:
-            if STAN["stop"]: break
-            licznik += 1
-            STAN["procent"] = min(98, int((licznik / total) * 100))
-            STAN["postep"] = f"Skanuję {licznik}/{total} ({STAN['procent']}%): {st} | {w} ➔ {pw}"
-            kc = f"{st}_{w}_{pw}_{gw}_{gp}_{stops}_v5"
-            if kc in cache and (ts - cache[kc]["ts"]) < 604800:
-                zap = cache[kc]["oferty"]
-            else:
-                params = {"engine":"google_travel_explore","departure_id":st,"arrival_area_id":"/m/02j9z","outbound_date":w,"return_date":pw,"stops":stops,"currency":"PLN","hl":"pl","api_key":pobierz_aktywny_klucz()}
-                if gw: params["outbound_times"] = gw
-                if gp: params["return_times"] = gp
-                try:
-                    resp = requests.get(API_URL, params=params, timeout=25).json()
-                    kand = sorted([it for it in (resp.get("destinations") or []) if it.get("flight_price") is not None], key=lambda x: x.get("flight_price"))
-                    zap = []
-                    for item in kand[:(20 if cf_low!="all" else 5)]:
-                        prz = item.get("number_of_stops", 0)
-                        if (stops==1 and prz>0) or (stops==2 and prz>1): continue
-                        kod, miasto, kraj = item.get("destination_airport",{}).get("code",""), item.get("name","?"), item.get("country","")
-                        cena, linia, gt, gp_txt, t_arr, p_dep, p_arr = item.get("flight_price"), item.get("airline","?"), "", "", "", "", ""
-                        if kod and cena <= lmax and (cf_low=="all" or cf_low in f"{kod} {miasto} {kraj}".lower()):
-                            det = dociagnij_jeden_lot(st, kod, w, pw, gw, gp, stops)
-                            if det: cena, gt, gp_txt, linia, t_arr, p_dep, p_arr = det["cena"], det["gt"], det["gp"], det["linia"], det["t_arr"], det["p_dep"], det["p_arr"]
-                        zap.append({"kod":kod,"miasto":miasto,"kraj":kraj,"cena":cena,"linia":linia,"gt":gt,"gp":gp_txt,"t_arr":t_arr,"p_dep":p_dep,"p_arr":p_arr,"gw":gw,"gp_f":gp})
-                    cache[kc] = {"ts":ts,"oferty":zap}
-                    json.dump(cache, open(CACHE_FILE,"w",encoding="utf-8"), ensure_ascii=False)
-                except Exception: zap = []
+            for st in lotniska:
+                doj_h, doj_k, doj_op, doj_lk = DOJAZD_Z_WRO.get(st, (3.0, 120, "Dojazd PKP / FlixBus z Wrocławia", "https://rozklad-pkp.pl"))
+                for w, pw, gw, gp, et, lmax, typ in zad:
+                    if STAN["stop"]: break
+                    licznik += 1
+                    STAN["procent"] = min(98, int((licznik / total) * 100))
+                    STAN["postep"] = f"Skanuję {licznik}/{total} ({STAN['procent']}%): {st} | {w} ➔ {pw}"
+                    kc = f"{st}_{w}_{pw}_{gw}_{gp}_{stops}_v5"
+                    if kc in cache and (ts - cache[kc]["ts"]) < 604800:
+                        zap = cache[kc]["oferty"]
+                    else:
+                        params = {"engine":"google_travel_explore","departure_id":st,"arrival_area_id":"/m/02j9z","outbound_date":w,"return_date":pw,"stops":stops,"currency":"PLN","hl":"pl","api_key":pobierz_aktywny_klucz()}
+                        if gw: params["outbound_times"] = gw
+                        if gp: params["return_times"] = gp
+                        try:
+                            resp = requests.get(API_URL, params=params, timeout=25).json()
+                            kand = sorted([it for it in (resp.get("destinations") or []) if it.get("flight_price") is not None], key=lambda x: x.get("flight_price"))
+                            zap = []
+                            for item in kand[:(20 if cf_low!="all" else 5)]:
+                                prz = item.get("number_of_stops", 0)
+                                if (stops==1 and prz>0) or (stops==2 and prz>1): continue
+                                kod, miasto, kraj = item.get("destination_airport",{}).get("code",""), item.get("name","?"), item.get("country","")
+                                cena, linia, gt, gp_txt, t_arr, p_dep, p_arr = item.get("flight_price"), item.get("airline","?"), "", "", "", "", ""
+                                if kod and cena <= lmax and (cf_low=="all" or cf_low in f"{kod} {miasto} {kraj}".lower()):
+                                    det = dociagnij_jeden_lot(st, kod, w, pw, gw, gp, stops)
+                                    if det: cena, gt, gp_txt, linia, t_arr, p_dep, p_arr = det["cena"], det["gt"], det["gp"], det["linia"], det["t_arr"], det["p_dep"], det["p_arr"]
+                                zap.append({"kod":kod,"miasto":miasto,"kraj":kraj,"cena":cena,"linia":linia,"gt":gt,"gp":gp_txt,"t_arr":t_arr,"p_dep":p_dep,"p_arr":p_arr,"gw":gw,"gp_f":gp})
+                            cache[kc] = {"ts":ts,"oferty":zap}
+                            json.dump(cache, open(CACHE_FILE,"w",encoding="utf-8"), ensure_ascii=False)
+                        except Exception: zap = []
 
-            for it in zap:
-                if cf_low != "all" and cf_low not in f"{it['kod']} {it['miasto']} {it.get('kraj','')}".lower(): continue
-                if min_c <= it["cena"] <= lmax:
-                    km, t_min, t_koszt, opcje_tr = TRANSFERY_MIASTA.get(it["kod"], (15, 25, 45, [("Autobus lotniskowy / Kolej miejska", "25 min", "ok. 45 zł (2 str.)", "https://google.com")]))
-                    fl = next((v for k,v in FLAGI.items() if k in f"{it.get('kraj','')} {it['miasto']}".lower()), "🌍")
-                    przed_r = "do 18:00" in et
-                    c_netto, c_kol, ostrz_pow = oblicz_czas_netto_i_powrot(w, pw, et, it.get("t_arr",""), it.get("p_dep",""), it.get("p_arr",""), t_min, doj_h, przed_r)
-                    kal = [f"{(date.fromisoformat(w)+timedelta(days=i)).isoformat()[5:]}: {wyd[(date.fromisoformat(w)+timedelta(days=i)).isoformat()]}" for i in range((date.fromisoformat(pw)-date.fromisoformat(w)).days+1) if (date.fromisoformat(w)+timedelta(days=i)).isoformat() in wyd]
-                    if ostrz_pow: kal.append(ostrz_pow)
-                    po_noc = "D1" in et
-                    ostrz_audyt, lk_utr, lk_str = audyt_podrozy(st, it["miasto"], it.get("kraj",""), w, pw, doj_h, "", po_noc)
-                    kal.extend(ostrz_audyt)
-                    razem = it["cena"] + t_koszt + (doj_k if st != "WRO" else 0)
-                    wyniki.append({"typ":typ,"start":st,"flaga":fl,"cel":f"{it['kod']} {it['miasto']}".strip(),"kod":it["kod"],"km":km,"t_min":t_min,"t_koszt":t_koszt,"opcje_tr":opcje_tr,"doj_h":doj_h,"doj_k":doj_k,"doj_op":doj_op,"doj_lk":doj_lk,"netto":c_netto,"n_kol":c_kol,"wylot":w,"powrot":pw,"et":et,"gt":it["gt"],"gp":it["gp"],"gw":it.get("gw",""),"gp_f":it.get("gp_f",""),"cena":it["cena"],"razem":razem,"linia":it["linia"],"kal":" | ".join(kal),"link":link_przewoznika(it["linia"],st,it["kod"] or it["miasto"],w,pw),"lk_utr":lk_utr,"lk_str":lk_str})
+                    for it in zap:
+                        if cf_low != "all" and cf_low not in f"{it['kod']} {it['miasto']} {it.get('kraj','')}".lower(): continue
+                        if min_c <= it["cena"] <= lmax:
+                            km, t_min, t_koszt, opcje_tr = TRANSFERY_MIASTA.get(it["kod"], (15, 25, 45, [("Autobus lotniskowy / Kolej miejska", "25 min", "ok. 45 zł (2 str.)", "https://google.com")]))
+                            fl = next((v for k,v in FLAGI.items() if k in f"{it.get('kraj','')} {it['miasto']}".lower()), "🌍")
+                            przed_r = "do 18:00" in et
+                            c_netto, c_kol, ostrz_pow = oblicz_czas_netto_i_powrot(w, pw, et, it.get("t_arr",""), it.get("p_dep",""), it.get("p_arr",""), t_min, doj_h, przed_r)
+                            kal = [f"{(date.fromisoformat(w)+timedelta(days=i)).isoformat()[5:]}: {wyd[(date.fromisoformat(w)+timedelta(days=i)).isoformat()]}" for i in range((date.fromisoformat(pw)-date.fromisoformat(w)).days+1) if (date.fromisoformat(w)+timedelta(days=i)).isoformat() in wyd]
+                            if ostrz_pow: kal.append(ostrz_pow)
+                            po_noc = "D1" in et
+                            ostrz_audyt, lk_utr, lk_str = audyt_podrozy(st, it["miasto"], it.get("kraj",""), w, pw, doj_h, "", po_noc)
+                            kal.extend(ostrz_audyt)
+                            razem = it["cena"] + t_koszt + (doj_k if st != "WRO" else 0)
+                            wyniki.append({"typ":typ,"start":st,"flaga":fl,"cel":f"{it['kod']} {it['miasto']}".strip(),"kod":it["kod"],"km":km,"t_min":t_min,"t_koszt":t_koszt,"opcje_tr":opcje_tr,"doj_h":doj_h,"doj_k":doj_k,"doj_op":doj_op,"doj_lk":doj_lk,"netto":c_netto,"n_kol":c_kol,"wylot":w,"powrot":pw,"et":et,"gt":it["gt"],"gp":it["gp"],"gw":it.get("gw",""),"gp_f":it.get("gp_f",""),"cena":it["cena"],"razem":razem,"linia":it["linia"],"kal":" | ".join(kal),"link":link_przewoznika(it["linia"],st,it["kod"] or it["miasto"],w,pw),"lk_utr":lk_utr,"lk_str":lk_str})
 
-    if p.get("ladowe", True) and tryb in ["1","3"]:
-        for w, pw, typ_s, lim_s, et_s in ([(x[0],x[1],"DLUGIE",max_w,"~3 dni") for x in wd[:5]] + [(x[0],x[1],"CB",max_cb,"City Break") for x in wc[:4]] + [(x[0],x[0],"ROBOCZE",max_r,"Dni Robocze (1 dzień)") for x in wr[:5]]):
-            for item_l in TRASY_LADOWE_WRO:
-                cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, orig_m, dest_m = item_l[:8]
-                godz_tam = item_l[8] if len(item_l) > 8 else 'wg rozkładu'
-                godz_pow = item_l[9] if len(item_l) > 9 else 'wg rozkładu'
-                peron_info = item_l[10] if len(item_l) > 10 else ''
-                if cf_low != "all" and cf_low not in cel_l.lower(): continue
-                if min_c <= koszt_l <= lim_s:
-                    ostrz_a, lk_utr, lk_str = audyt_podrozy("WRO", dest_m, cel_l, w, pw, 0)
-                    przew_nazwa = opis_l.split("(")[0].strip()
-                    wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"peron":peron_info,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":f"{et_s} (podróż {czas_l}h)","n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"kal":" | ".join(ostrz_a),"link":link_l,"lk_utr":lk_utr,"lk_str":lk_str})
+            if p.get("ladowe", True) and tryb in ["1","3"]:
+                for w, pw, typ_s, lim_s, et_s in ([(x[0],x[1],"DLUGIE",max_w,"~3 dni") for x in wd[:5]] + [(x[0],x[1],"CB",max_cb,"City Break") for x in wc[:4]] + [(x[0],x[0],"ROBOCZE",max_r,"Dni Robocze (1 dzień)") for x in wr[:5]]):
+                    for item_l in TRASY_LADOWE_WRO:
+                        cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, orig_m, dest_m = item_l[:8]
+                        godz_tam = item_l[8] if len(item_l) > 8 else 'wg rozkładu'
+                        godz_pow = item_l[9] if len(item_l) > 9 else 'wg rozkładu'
+                        peron_info = item_l[10] if len(item_l) > 10 else ''
+                        if cf_low != "all" and cf_low not in cel_l.lower(): continue
+                        if min_c <= koszt_l <= lim_s:
+                            ostrz_a, lk_utr, lk_str = audyt_podrozy("WRO", dest_m, cel_l, w, pw, 0)
+                            przew_nazwa = opis_l.split("(")[0].strip()
+                            wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"peron":peron_info,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":f"{et_s} (podróż {czas_l}h)","n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"kal":" | ".join(ostrz_a),"link":link_l,"lk_utr":lk_utr,"lk_str":lk_str})
 
-    def sekcja(tytul, of, kod_sek="DLUGIE"):
-        if not of: return f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul}</h2><p style='color:#8b949e'>Brak ofert.</p></div>"
-        of.sort(key=lambda x: (DYSTANS_OD_WRO.get(x["start"],999), x["razem"]))
-        c = [o["razem"] for o in of]; cmin, cmax = min(c), max(c); kr = (cmax-cmin)/3 if cmax>cmin else 1; p1, p2 = cmin+kr, cmin+2*kr
-        gr = [(f"1. Najbardziej korzystne (do {int(p1)} zł)","#1b4332","#74c69d",[o for o in of if o["razem"]<=p1]),(f"2. Średnio korzystne ({int(p1)+1}–{int(p2)} zł)","#4a3b00","#ffd166",[o for o in of if p1<o["razem"]<=p2]),(f"3. Najdroższe (powyżej {int(p2)} zł)","#4a151b","#ff758f",[o for o in of if o["razem"]>p2])]
-        h = f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul} ({len(of)})</h2>"
-        for ng, bg, col, lst in gr:
-            h += f"<div class='card' style='border-left:5px solid {col};background:{bg}22'><h3 style='color:{col}'>{ng}</h3>"
-            if not lst: h += "<p>Brak ofert</p></div>"; continue
-            for idx, o in enumerate(lst):
-                uid = f"{o['typ']}_{o['start']}_{o['kod']}_{o['wylot']}_{idx}_{id(o)}"
-                kb = f"<div class='warn'>⚠️ {o['kal']}</div>" if o['kal'] else ""
-                brak_g = not o['gt'] or o['gt'] == "link"
-                gt_txt = o['gt'] if not brak_g else "brak dokładnej godz."
-                gp_txt = o['gp'] if o['gp'] and o['gp'] != "link" else "brak dokładnej godz."
-                btn_g = f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">⚡ Dociągnij godziny (1 token)</button>" if (brak_g and len(o['kod'])==3) else ""
-                tr_h = "".join([f"<li><b>{n}</b> — czas: {cz}, koszt: <b>{ks}</b> • <a href='{lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład / Bilety ↗</a></li>" for n,cz,ks,lk in o['opcje_tr']])
-                doj_h = f"<li>Dojazd z/do WRO (<b>{o['start']}</b>): {o['doj_op']} (~{o['doj_h']}h w 1 str., ok. {o['doj_k']} zł w 2 str.) • <a href='{o['doj_lk']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład PKP/FlixBus ↗</a></li>" if o['start'] != "WRO" else ""
-                str_link = f" • <a href='{o['lk_str']}' target='_blank' rel='noopener noreferrer' style='color:#ffd166'>Strajki w kraju ↗</a>" if o.get("lk_str") else ""
-                peron_html = f"<div style='margin-top:4px'>🚏 <b>Miejsce odjazdu / Peron:</b> {o['peron']}</div>" if o.get('peron') else ""
-            h += f"<div class='row-box boarding-pass'><div class='row-main'><div>{generuj_herb_svg(o['start'])}<b>{o['start']}</b> ➔ {o['flaga']} <b>{o['cel']}</b>{kb}<div style='color:#8b949e;font-size:0.76rem;margin-top:3px'>{o['wylot']} / {o['powrot']} • {o['et']}</div></div><div style='text-align:right'><b style='color:{col};font-size:1.05rem'>{o['razem']} zł</b><div style='color:{o['n_kol']};font-size:0.78rem'>{o['netto']}</div></div></div><div style='margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px'><div>{logo_przewoznika(o['linia'], o['cel'])}</div><div><button type='button' class='sec' style='padding:5px 10px;font-size:0.75rem' onclick=\"toggleDet('{uid}')\">Rozwiń ▼</button> <a class='btn' href='{o['link']}' target='_blank' rel='noopener noreferrer'>Kup / Przewoźnik ↗</a><button type='button' class='pill' style='background:#238636;color:#fff;border:none;margin-left:4px' onclick=\"pobierzICS('Wyjazd: {o['cel']}', '{o['wylot']}', '{o['powrot']}', '{o['linia']} | Koszt: {o['razem']} zl')\">📅 .ics</button></div></div><div id='det_{uid}' class='det-box' style='display:none'><div id='godz_{uid}'><b>{logo_przewoznika(o['linia'], o['cel'])} TAM:</b> {gt_txt} &nbsp;|&nbsp; <b>POWRÓT:</b> {gp_txt} {btn_g}</div>{peron_html}<div style='margin-top:6px'><b>💰 Koszt:</b> Bilet {o['cena']} zł + Transfer {o['t_koszt']} zł {f'+ Dojazd WRO {o["doj_k"]} zł' if o['start']!='WRO' else ''} = <b>{o['razem']} zł</b></div><div style='margin-top:6px'><b>🚌 Dojazd ({o['km']} km, ~{o['t_min']} min):</b><ul style='margin:4px 0 0 18px;padding:0'>{doj_h}{tr_h}</ul></div><div style='margin-top:6px'><b>🚦 Audyt utrudnień:</b> <a href='{o['lk_utr']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>📍 Nawigacja GPS & Trasa (Google Maps) ↗</a>{str_link}</div></div></div>"
-            h += "</div>"
-        return h + "</div>"
+            def sekcja(tytul, of, kod_sek="DLUGIE"):
+                if not of: return f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul}</h2><p style='color:#8b949e'>Brak ofert.</p></div>"
+                of.sort(key=lambda x: (DYSTANS_OD_WRO.get(x["start"],999), x["razem"]))
+                c = [o["razem"] for o in of]; cmin, cmax = min(c), max(c); kr = (cmax-cmin)/3 if cmax>cmin else 1; p1, p2 = cmin+kr, cmin+2*kr
+                gr = [(f"1. Najbardziej korzystne (do {int(p1)} zł)","#1b4332","#74c69d",[o for o in of if o["razem"]<=p1]),(f"2. Średnio korzystne ({int(p1)+1}–{int(p2)} zł)","#4a3b00","#ffd166",[o for o in of if p1<o["razem"]<=p2]),(f"3. Najdroższe (powyżej {int(p2)} zł)","#4a151b","#ff758f",[o for o in of if o["razem"]>p2])]
+                h = f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul} ({len(of)})</h2>"
+                for ng, bg, col, lst in gr:
+                    h += f"<div class='card' style='border-left:5px solid {col};background:{bg}22'><h3 style='color:{col}'>{ng}</h3>"
+                    if not lst: h += "<p>Brak ofert</p></div>"; continue
+                    for idx, o in enumerate(lst):
+                        uid = f"{o['typ']}_{o['start']}_{o['kod']}_{o['wylot']}_{idx}_{id(o)}"
+                        kb = f"<div class='warn'>⚠️ {o['kal']}</div>" if o['kal'] else ""
+                        brak_g = not o['gt'] or o['gt'] == "link"
+                        gt_txt = o['gt'] if not brak_g else "brak dokładnej godz."
+                        gp_txt = o['gp'] if o['gp'] and o['gp'] != "link" else "brak dokładnej godz."
+                        btn_g = f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">⚡ Dociągnij godziny (1 token)</button>" if (brak_g and len(o['kod'])==3) else ""
+                        tr_h = "".join([f"<li><b>{n}</b> — czas: {cz}, koszt: <b>{ks}</b> • <a href='{lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład / Bilety ↗</a></li>" for n,cz,ks,lk in o['opcje_tr']])
+                        doj_h = f"<li>Dojazd z/do WRO (<b>{o['start']}</b>): {o['doj_op']} (~{o['doj_h']}h w 1 str., ok. {o['doj_k']} zł w 2 str.) • <a href='{o['doj_lk']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład PKP/FlixBus ↗</a></li>" if o['start'] != "WRO" else ""
+                        str_link = f" • <a href='{o['lk_str']}' target='_blank' rel='noopener noreferrer' style='color:#ffd166'>Strajki w kraju ↗</a>" if o.get("lk_str") else ""
+                        peron_html = f"<div style='margin-top:4px'>🚏 <b>Miejsce odjazdu / Peron:</b> {o['peron']}</div>" if o.get('peron') else ""
+                    h += f"<div class='row-box boarding-pass'><div class='row-main'><div>{generuj_herb_svg(o['start'])}<b>{o['start']}</b> ➔ {o['flaga']} <b>{o['cel']}</b>{kb}<div style='color:#8b949e;font-size:0.76rem;margin-top:3px'>{o['wylot']} / {o['powrot']} • {o['et']}</div></div><div style='text-align:right'><b style='color:{col};font-size:1.05rem'>{o['razem']} zł</b><div style='color:{o['n_kol']};font-size:0.78rem'>{o['netto']}</div></div></div><div style='margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px'><div>{logo_przewoznika(o['linia'], o['cel'])}</div><div><button type='button' class='sec' style='padding:5px 10px;font-size:0.75rem' onclick=\"toggleDet('{uid}')\">Rozwiń ▼</button> <a class='btn' href='{o['link']}' target='_blank' rel='noopener noreferrer'>Kup / Przewoźnik ↗</a><button type='button' class='pill' style='background:#238636;color:#fff;border:none;margin-left:4px' onclick=\"pobierzICS('Wyjazd: {o['cel']}', '{o['wylot']}', '{o['powrot']}', '{o['linia']} | Koszt: {o['razem']} zl')\">📅 .ics</button></div></div><div id='det_{uid}' class='det-box' style='display:none'><div id='godz_{uid}'><b>{logo_przewoznika(o['linia'], o['cel'])} TAM:</b> {gt_txt} &nbsp;|&nbsp; <b>POWRÓT:</b> {gp_txt} {btn_g}</div>{peron_html}<div style='margin-top:6px'><b>💰 Koszt:</b> Bilet {o['cena']} zł + Transfer {o['t_koszt']} zł {f'+ Dojazd WRO {o["doj_k"]} zł' if o['start']!='WRO' else ''} = <b>{o['razem']} zł</b></div><div style='margin-top:6px'><b>🚌 Dojazd ({o['km']} km, ~{o['t_min']} min):</b><ul style='margin:4px 0 0 18px;padding:0'>{doj_h}{tr_h}</ul></div><div style='margin-top:6px'><b>🚦 Audyt utrudnień:</b> <a href='{o['lk_utr']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>📍 Nawigacja GPS & Trasa (Google Maps) ↗</a>{str_link}</div></div></div>"
+                    h += "</div>"
+                return h + "</div>"
 
-    STAN["html"] = sekcja("I. WYJAZD 3-4 DNIOWY / POCIĄG / AUTOBUS",[o for o in wyniki if o["typ"]=="DLUGIE"],"DLUGIE") + sekcja("II. CITY BREAK BEZ NOCLEGU",[o for o in wyniki if o["typ"]=="CB"],"CB") + sekcja("III. DNI ROBOCZE (OKAZJE)",[o for o in wyniki if o["typ"]=="ROBOCZE"],"ROBOCZE")
-    STAN["procent"] = 100
-    STAN["postep"] = f"Zakończono! Znaleziono {len(wyniki)} połączeń."
-    STAN["wersja_wynikow"] += 1
-    STAN["szuka"] = False
+            STAN["html"] = sekcja("I. WYJAZD 3-4 DNIOWY / POCIĄG / AUTOBUS",[o for o in wyniki if o["typ"]=="DLUGIE"],"DLUGIE") + sekcja("II. CITY BREAK BEZ NOCLEGU",[o for o in wyniki if o["typ"]=="CB"],"CB") + sekcja("III. DNI ROBOCZE (OKAZJE)",[o for o in wyniki if o["typ"]=="ROBOCZE"],"ROBOCZE")
+            STAN["procent"] = 100
+            STAN["postep"] = f"Zakończono! Znaleziono {len(wyniki)} połączeń."
+            STAN["wersja_wynikow"] += 1
+            STAN["szuka"] = False
+            break
+        except Exception as _skan_err:
+            _tb = traceback.format_exc()
+            STAN["msg"] = "🤖 Wykryto błąd podczas skanu — AI naprawia kod w locie..."
+            _ok, _info = napraw_wyjatek_w_locie("web_app.py", _tb)
+            if _ok and _proba == 0:
+                STAN["msg"] = "✅ Naprawiono kod! Wznawiam skanowanie..."
+                continue
+            STAN["msg"] = f"❌ Błąd skanowania: {_skan_err}"
+            STAN["dziala"] = False
+            break
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
