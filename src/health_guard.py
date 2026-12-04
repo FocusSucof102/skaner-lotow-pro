@@ -102,6 +102,15 @@ def audytuj_i_napraw(auto_push=False):
             else:
                 bledy.append(f"❌ {fname}: błąd składni -> {ex}")
 
+    # 3. Kontrola linku Nawigacji GPS w logistics_check.py
+    p_log = os.path.join(SRC_DIR, "logistics_check.py")
+    if os.path.exists(p_log):
+        _lg = open(p_log, encoding="utf-8").read()
+        if "maps/dir/?api=1" not in _lg:
+            bledy.append("❌ logistics_check.py: uszkodzony adres Google Maps Dir.")
+        else:
+            logi.append("✅ logistics_check.py: link Nawigacji GPS & Trasy poprawny.")
+
     teraz = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     status_str = "🟢 SPRAWNY (100% modułów OK)" if not bledy else ("🟡 NAPRAWIONO PRZEZ AI" if naprawiono else "🔴 WYMAGA UWAGI")
     raport = [

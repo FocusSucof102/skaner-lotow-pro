@@ -1,7 +1,7 @@
 # 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)
-- **Data audytu:** 2026-12-04 13:18:16
+- **Data audytu:** 2026-12-04 13:23:16
 - **Nadzór AI (Gemini):** 🟢 AKTYWNY
-- **Status ogólny:** 🟢 SPRAWNY (100% modułów OK)
+- **Status ogólny:** 🔴 WYMAGA UWAGI
 
 ## Wykonane naprawy automatyczne:
 - Brak usterek do naprawy.
@@ -23,3 +23,4 @@
 - ✅ travel_assistant.py: składnia Python OK.
 - ✅ ui_template.py: składnia Python OK.
 - ✅ web_app.py: składnia Python OK.
+- ❌ logistics_check.py: uszkodzony adres Google Maps Dir.
