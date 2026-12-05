@@ -99,6 +99,7 @@ def wykonaj_skan(p):
 
             zad = []
             if tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_w,"DLUGIE") for w,pw,gw,gp,et in wd]
+            if tryb in ["3","4"]: zad += [(w,pw,gw,gp,et,int(max_w*2.2),"WAK") for w,pw,gw,gp,et in generuj_okna_wakacyjne(wyb_m)]
             if tryb in ["2","3"]: zad += [(w,pw,gw,gp,et,max_cb,"CB") for w,pw,gw,gp,et in wc]
             if max_r > 0 and tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_r,"ROBOCZE") for w,pw,gw,gp,et in wr]
 
@@ -198,7 +199,7 @@ def wykonaj_skan(p):
                     h += "</div>"
                 return h + "</div>"
 
-            STAN["html"] = sekcja("I. WYJAZD 3-4 DNIOWY / POCIĄG / AUTOBUS",[o for o in wyniki if o["typ"]=="DLUGIE"],"DLUGIE") + sekcja("II. CITY BREAK BEZ NOCLEGU",[o for o in wyniki if o["typ"]=="CB"],"CB") + sekcja("III. DNI ROBOCZE (OKAZJE)",[o for o in wyniki if o["typ"]=="ROBOCZE"],"ROBOCZE")
+            STAN["html"] = sekcja("I. WYJAZD 3-4 DNIOWY / POCIĄG / AUTOBUS",[o for o in wyniki if o["typ"]=="DLUGIE"],"DLUGIE") + sekcja("II. CITY BREAK BEZ NOCLEGU",[o for o in wyniki if o["typ"]=="CB"],"CB") + sekcja("III. DNI ROBOCZE (OKAZJE)",[o for o in wyniki if o["typ"]=="ROBOCZE"],"ROBOCZE") + sekcja("IV. URLOP / WAKACJE (6–14 DNI)",[o for o in wyniki if o["typ"]=="WAK"],"WAK")
             STAN["procent"] = 100
             zapisz_historie_skanu(p, STAN["html"], len(wyniki))
             STAN["postep"] = f"Zakończono! Znaleziono {len(wyniki)} połączeń (API: ~{zuzyto_live})."
