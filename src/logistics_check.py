@@ -86,11 +86,23 @@ def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_
             ostrzezenia.append(f"🟡 KRÓTKA PRZESIADKA ({przesiadka_min} min) — zalecany tylko bagaż podręczny.")
 
     # 5. Nawigacja GPS komunikacją miejską: Lotnisko <-> Centrum miasta docelowego
+    PUNKTY_GPS = {
+        "LTN": ("London Luton Airport", "London St Pancras International"),
+        "STN": ("London Stansted Airport", "London Liverpool Street Station"),
+        "LGW": ("London Gatwick Airport", "London Victoria Station"),
+        "LHR": ("London Heathrow Airport", "London Paddington Station"),
+        "MAN": ("Manchester Airport", "Manchester Piccadilly Station"),
+        "BVA": ("Paris Beauvais Airport", "Porte Maillot, Paris"),
+        "BGY": ("Milan Bergamo Airport", "Milano Centrale"),
+        "CIA": ("Rome Ciampino Airport", "Roma Termini"),
+        "FCO": ("Rome Fiumicino Airport", "Roma Termini"),
+    }
     miasto_czyste = str(cel_opis or "").split("—")[0].strip()
     if len(miasto_czyste) > 4 and miasto_czyste[3] == " " and miasto_czyste[:3].isupper():
         lot_kod, miasto_cel = miasto_czyste[:3], miasto_czyste[4:].strip()
-        orig_q = urllib.parse.quote(f"{lot_kod} Airport")
-        dest_q = urllib.parse.quote(f"{miasto_cel} Centrum")
+        p_lot, p_cen = PUNKTY_GPS.get(lot_kod, (f"{lot_kod} Airport", f"{miasto_cel} Central Station"))
+        orig_q = urllib.parse.quote(p_lot)
+        dest_q = urllib.parse.quote(p_cen)
         link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
         link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=transit"
     else:

@@ -72,16 +72,35 @@ DOJAZD_Z_WRO = {
 # Transfer z lotniska docelowego do centrum miasta:
 # (km, czas_1_str_min, najtanszy_koszt_2_str_PLN, lista_opcji_dojazdu)
 TRANSFERY_MIASTA = {
+    "LTN": (55, 40, 110, [
+        ("Kolejka Luton DART + Pociąg Thameslink (St Pancras / Farringdon / Blackfriars)", "35–45 min", "ok. 135 zł (2 str.)", "https://thameslinkrailway.com"),
+        ("Kolejka Luton DART + Pociąg EMR Express (London St Pancras)", "32 min", "ok. 150 zł (2 str.)", "https://eastmidlandsrailway.co.uk"),
+        ("Autobus National Express A1 / A2 (Victoria / Paddington / Baker St)", "55–75 min", "ok. 110 zł (2 str.)", "https://nationalexpress.com"),
+        ("Autobus Green Line 757 (London Victoria)", "75 min", "ok. 115 zł (2 str.)", "https://greenline.co.uk")
+    ]),
+    "STN": (55, 50, 125, [
+        ("Pociąg Stansted Express (London Liverpool Street / Tottenham Hale)", "47 min", "ok. 190 zł (2 str.)", "https://stanstedexpress.com"),
+        ("Autobus National Express A6 / A7 / A8 / A9 (Victoria / Liverpool St / Stratford)", "60–90 min", "ok. 130 zł (2 str.)", "https://nationalexpress.com"),
+        ("Autobus Flibco / Airport Bus Express (Stratford / Liverpool Street)", "55–75 min", "ok. 125 zł (2 str.)", "https://flibco.com")
+    ]),
+    "LGW": (45, 35, 110, [
+        ("Pociąg Thameslink / Southern (London Bridge / St Pancras / Victoria)", "30–40 min", "ok. 110 zł (2 str.)", "https://thameslinkrailway.com"),
+        ("Pociąg ekspresowy Gatwick Express (London Victoria)", "30 min", "ok. 195 zł (2 str.)", "https://gatwickexpress.com"),
+        ("Autobus National Express A3 (London Victoria)", "80 min", "ok. 100 zł (2 str.)", "https://nationalexpress.com")
+    ]),
+    "MAN": (14, 20, 45, [
+        ("Pociąg TransPennine Express / Northern (Manchester Piccadilly)", "15–20 min", "ok. 45 zł (2 str.)", "https://tpexpress.co.uk"),
+        ("Tramwaj miejski Metrolink (Linia Navy do centrum)", "35 min", "ok. 45 zł (2 str.)", "https://tfgm.com"),
+        ("Autobus miejski Stagecoach 43 / 103 (całodobowy do centrum)", "45 min", "ok. 22 zł (2 str.)", "https://stagecoachbus.com")
+    ]),
     "BVA": (85, 80, 140, [
         ("Autobus Aerobus / Terravision (do Porte Maillot / La Défense)", "75–90 min", "ok. 140 zł (2 str.)", "https://aerobus.fr"),
         ("Autobus miejski + Pociąg TER z dworca Beauvais (Gare du Nord)", "95 min", "ok. 150 zł (2 str.)", "https://sncf-connect.com")
     ]),
-    "LTN": (55, 50, 110, [("Pociąg Luton Airport Express / Thameslink (do St Pancras)", "35–45 min", "ok. 110 zł (2 str.)", "https://thameslinkrailway.com")]),
     "DUB": (12, 30, 65, [("Autobus Dublin Express / Aircoach do centrum", "30 min", "ok. 65 zł (2 str.)", "https://dublinexpress.ie")]),
     "EIN": (8, 20, 40, [("Autobus miejski Bravo 400 / 401 do Eindhoven Centraal", "20 min", "ok. 40 zł (2 str.)", "https://9292.nl")]),
     "TRF": (110, 105, 220, [("Autobus Torp Ekspressen / Pociąg Vy do Oslo S", "105 min", "ok. 220 zł (2 str.)", "https://torpekspressen.no")]),
     "OSL": (47, 20, 100, [("Pociąg regionalny Vy / Flytoget do Oslo S", "20–23 min", "ok. 100 zł (2 str.)", "https://vy.no")]),
-    "MAD": (16, 30, 45, [("Metro Linia 8 (Nuevos Ministerios) / Express Bus 203", "30 min", "ok. 45 zł (2 str.)", "https://metromadrid.es")]),
     "ATH": (33, 40, 75, [("Metro Linia 3 (Niebieska) / Autobus X95 do Syntagma", "40–55 min", "ok. 75 zł (2 str.)", "https://stasy.gr")]),
     "LCA": (8, 15, 25, [("Autobus miejski 425 do centrum Larnaki", "15 min", "ok. 25 zł (2 str.)", "https://publictransport.com.cy")]),
     "CTA": (6, 15, 20, [("Autobus ALIBUS do Catania Centrale / Piazza Stesicoro", "15 min", "ok. 20 zł (2 str.)", "https://amts.ct.it")]),
@@ -97,15 +116,23 @@ TRANSFERY_MIASTA = {
         ("Autobus TAM / SIT (do Roma Termini)", "45 min", "ok. 65 zł (2 str.)", "https://tambus.it"),
         ("Pociąg ekspresowy Leonardo Express", "32 min", "ok. 120 zł (2 str.)", "https://trenitalia.com")
     ]),
-    "STN": (55, 50, 140, [
-        ("Autobus National Express (do London Liverpool St / Victoria)", "60 min", "ok. 140 zł (2 str.)", "https://nationalexpress.com"),
-        ("Pociąg Stansted Express", "47 min", "ok. 190 zł (2 str.)", "https://stanstedexpress.com")
+    "BCN": (14, 30, 26, [
+        ("Metro L9 Sud (z przesiadką na L1/L3/L5 do centrum)", "35 min", "ok. 48 zł (2 str.)", "https://tmb.cat"),
+        ("Autobus ekspresowy Aerobús A1/A2 (Plaça Catalunya)", "30 min", "ok. 55 zł (2 str.)", "https://aerobusbarcelona.es"),
+        ("Pociąg podmiejski Rodalies R2 Nord (z Terminala T2 do Passeig de Gràcia) + autobus R2", "26 min", "ok. 26 zł (2 str.)", "https://gencat.cat")
     ]),
-    "ALC": (9, 20, 35, [("Autobus miejski C-6 (co 20 min do centrum)", "20 min", "ok. 35 zł (2 str.)", "https://vectalia.es")]),
-    "AGP": (8, 12, 20, [("Pociąg podmiejski Renfe Cercanías C1 (co 20 min)", "12 min", "ok. 20 zł (2 str.)", "https://renfe.com")]),
-    "BCN": (14, 30, 50, [("Metro L9 Sud / Autobus Aerobús do centrum", "30 min", "ok. 50 zł (2 str.)", "https://aerobusbarcelona.es")]),
-    "LIS": (7, 20, 20, [("Metro Lizbona (Linia Czerwona bezpośrednio z terminala)", "20 min", "ok. 20 zł (2 str.)", "https://metrolisboa.pt")]),
-    "MLA": (8, 25, 20, [("Autobus ekspresowy TD2 / X4 do Valletty", "25 min", "ok. 20 zł (2 str.)", "https://publictransport.com.mt")]),
+    "MAD": (16, 30, 45, [
+        ("Metro Linia 8 (do Nuevos Ministerios)", "25–30 min", "ok. 45 zł (2 str.)", "https://metromadrid.es"),
+        ("Pociąg podmiejski Cercanías C1 / C10 (Atocha / Chamartín)", "25 min", "ok. 25 zł (2 str.)", "https://renfe.com"),
+        ("Autobus ekspresowy Línea Exprés 203 (24h do Atocha / Cibeles)", "40 min", "ok. 45 zł (2 str.)", "https://emtmadrid.es")
+    ]),
+    "LIS": (7, 20, 18, [
+        ("Metro Lizbona (Linia Czerwona bezpośrednio z terminala)", "20 min", "ok. 18 zł (2 str.)", "https://metrolisboa.pt"),
+        ("Autobusy miejskie Carris 705 / 722 / 744 / 783", "30 min", "ok. 18 zł (2 str.)", "https://carris.pt")
+    ]),
+    "ALC": (9, 20, 35, [("Autobus miejski C-6 (co 20 min do centrum i dworca Renfe)", "20 min", "ok. 35 zł (2 str.)", "https://vectalia.es"), ("Taxi / Cabify do centrum Alicante", "15 min", "ok. 180 zł (2 str.)", "https://cabify.com")]),
+    "AGP": (8, 12, 20, [("Pociąg podmiejski Renfe Cercanías C1 (co 20 min do Málaga Centro)", "12 min", "ok. 20 zł (2 str.)", "https://renfe.com"), ("Autobus ekspresowy Línea A Express (do Paseo del Parque)", "20 min", "ok. 35 zł (2 str.)", "https://emtmalaga.es")]),
+    "MLA": (8, 25, 20, [("Autobus ekspresowy TD2 / TD3 / X4 do Valletty i Sliemy", "25 min", "ok. 20 zł (2 str.)", "https://publictransport.com.mt"), ("Bolt / eCabs (szybki przejazd z terminala)", "15 min", "ok. 110 zł (2 str.)", "https://bolt.eu")]),
     "NAP": (7, 15, 45, [("Autobus ekspresowy Alibus (Stazione Centrale / Port)", "15 min", "ok. 45 zł (2 str.)", "https://anm.it")])
 }
 
