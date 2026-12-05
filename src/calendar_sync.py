@@ -162,4 +162,14 @@ def generuj_okna_wakacyjne(wybrane_miesiace=None):
                 okna_wak.append((start_bloku.strftime("%Y-%m-%d"), prev.strftime("%Y-%m-%d"), "", "", f"Urlop ({dlugosc} dni)"))
             if d is not None:
                 start_bloku = prev = d
+    mies_done = set()
+    for w, _, _, _, _ in wd:
+        ym = w[:7]
+        if ym in mies_done: continue
+        d_start = datetime.strptime(w, "%Y-%m-%d").date()
+        if d_start.day < 8: continue
+        mies_done.add(ym)
+        for dni_u in (7, 10):
+            d_end = d_start + timedelta(days=dni_u)
+            okna_wak.append((d_start.strftime("%Y-%m-%d"), d_end.strftime("%Y-%m-%d"), "", "", f"Urlop ({dni_u} dni)"))
     return okna_wak
