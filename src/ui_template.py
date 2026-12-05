@@ -234,7 +234,7 @@ async function policzKosztSkanu(){
   let lotniska=[...document.querySelectorAll('#lbox input:checked')].map(e=>e.value);
   let miesiace=(mTryb==="ALL")?["ALL"]:[...document.querySelectorAll('.m-item:checked')].map(e=>e.value);
   let unl=document.getElementById('odblokujRezerwe')&&document.getElementById('odblokujRezerwe').checked;
-  let dane={lotniska,miesiace,tryb:document.getElementById('tryb').value,stops:document.getElementById('stops').value,max_r:document.getElementById('max_r').value,cel:document.getElementById('cel').value,odblokuj:unl};
+  let sam=document.getElementById('samoloty')?document.getElementById('samoloty').checked:true;let dane={lotniska,miesiace,tryb:document.getElementById('tryb').value,stops:document.getElementById('stops').value,max_r:document.getElementById('max_r').value,cel:document.getElementById('cel').value,odblokuj:unl,samoloty:sam};
   let k=await(await fetch('/api/koszt',{method:'POST',body:JSON.stringify(dane)})).json();
   let box=document.getElementById('kosztBox');
   if(!box||!k.ok) return;
