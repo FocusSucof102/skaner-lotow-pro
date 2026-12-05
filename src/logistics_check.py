@@ -87,6 +87,20 @@ def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_
 
     # 5. Nawigacja GPS komunikacją miejską: Lotnisko <-> Centrum miasta docelowego
     PUNKTY_GPS = {
+        "BCN": ("Barcelona Airport Terminal T2", "Plaça de Catalunya, Barcelona"),
+        "MAD": ("Madrid Barajas Airport Terminal 4", "Madrid Atocha"),
+        "ALC": ("Alicante-Elche Airport", "Alicante Terminal"),
+        "AGP": ("Málaga-Costa del Sol Airport", "Málaga Centro Alameda"),
+        "LIS": ("Lisbon Humberto Delgado Airport", "Praça do Comércio, Lisbon"),
+        "MLA": ("Malta International Airport", "Valletta Bus Terminal"),
+        "NAP": ("Naples International Airport", "Napoli Centrale"),
+        "CTA": ("Catania-Fontanarossa Airport", "Catania Centrale"),
+        "ATH": ("Athens International Airport", "Syntagma Square, Athens"),
+        "LCA": ("Larnaca International Airport", "Finikoudes, Larnaca"),
+        "DUB": ("Dublin Airport Terminal 1", "O'Connell Street, Dublin"),
+        "EIN": ("Eindhoven Airport", "Eindhoven Centraal"),
+        "OSL": ("Oslo Airport Gardermoen", "Oslo Central Station"),
+        "TRF": ("Sandefjord Airport Torp", "Oslo Bussterminal"),
         "LTN": ("London Luton Airport", "London St Pancras International"),
         "STN": ("London Stansted Airport", "London Liverpool Street Station"),
         "LGW": ("London Gatwick Airport", "London Victoria Station"),
