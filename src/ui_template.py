@@ -115,7 +115,7 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
   <button type='button' class='pill' onclick='filtrujSekcje("DLUGIE",this)'>✈️ Wyjazd 3-4 dni</button>
   <button type='button' class='pill' onclick='filtrujSekcje("CB",this)'>⚡ City Break</button>
   <button type='button' class='pill' onclick='filtrujSekcje("ROBOCZE",this)'>🔥 Dni Robocze</button><button type='button' class='pill' onclick='filtrujSekcje("WAK",this)'>🌴 Urlop (6–14d)</button>
-  <button type='button' class='pill' onclick='pokazHistorie(this)'>📚 Historia (0 tokenów)</button>
+  <button type='button' class='pill' onclick='pokazHistorie(this)'>📚 Historia (0 tokenów)</button><select id='sortSelect' onchange='sortujKarty(this.value)' style='width:auto;margin:0;padding:5px 8px;font-size:0.75rem;border-radius:14px'><option value='cena'>💰 Sortuj: Najtańsze</option><option value='data'>📅 Sortuj: Najbliższe datą</option><option value='miasto'>🌍 Sortuj: Miasto A-Z</option></select>
 </div><div id='histBox' class='panel' style='display:none;border-color:#58a6ff'></div><div id='wyniki'></div>"""
 
 def buduj_skrypt_js():
@@ -266,6 +266,29 @@ setInterval(async()=>{
 if(r.wersja !== ostatniaWersja){ostatniaWersja=r.wersja;document.getElementById('wyniki').innerHTML=r.html;document.getElementById('tabBar').style.display='flex';if(document.getElementById('tryb').value==='4'){let bw=[...document.querySelectorAll('#tabBar .pill')].find(b=>b.innerText.includes('Urlop'));if(bw)window.filtrujSekcje('WAK',bw);}ladujTokeny();}
 },1500);
 
+window.sortujKarty = function(trybSort){
+  document.querySelectorAll('.sekcja-box').forEach(sec=>{
+    let karty=[...sec.querySelectorAll('.karta')];
+    if(!karty.length) return;
+    let kontener=karty[0].parentElement;
+    karty.sort((a,b)=>{
+      if(trybSort==='data'){
+        let da=(a.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9999'])[0];
+        let db=(b.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9999'])[0];
+        return da.localeCompare(db);
+      }
+      if(trybSort==='miasto'){
+        let ma=(a.querySelector('b')?.innerText||'').replace(/^.*?➔\s*/,'');
+        let mb=(b.querySelector('b')?.innerText||'').replace(/^.*?➔\s*/,'');
+        return ma.localeCompare(mb,'pl');
+      }
+      let ca=parseInt((a.innerText.match(/(\d+)\s*zł/)||[0,99999])[1]);
+      let cb=parseInt((b.innerText.match(/(\d+)\s*zł/)||[0,99999])[1]);
+      return ca-cb;
+    });
+    karty.forEach(k=>kontener.appendChild(k));
+  });
+};
 window.filtrujSekcje = function(kat, btn){let hb=document.getElementById('histBox');if(hb)hb.style.display='none';
     document.querySelectorAll('#tabBar .pill').forEach(function(b){ b.classList.remove('active'); });
     if(btn){ btn.classList.add('active'); }
