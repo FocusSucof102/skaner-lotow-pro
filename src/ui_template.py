@@ -93,7 +93,7 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
   <details><summary id='sumAir'>▼ Rozwiń pełną listę lotnisk</summary><div class='grid-check' id='lbox'>""" + lotniska_html + """</div></details>
   <label id='lblTime'><b>2. Zakres czasu:</b></label>
   <div class='pill-row' id='mPills'>
-    <button type='button' id='p3m' class='pill active' onclick='setMPreset("3M",this)'>Najbliższe 3 mies.</button>
+    <button type='button' id='p3m' class='pill' onclick='setMPreset("3M",this)'>Najbliższe 3 mies.</button>
     <button type='button' id='p6m' class='pill' onclick='setMPreset("6M",this)'>Najbliższe 6 mies.</button>
     <button type='button' id='p18m' class='pill' onclick='setMPreset("ALL",this)'>Cały horyzont (18m)</button>
   </div>
@@ -250,7 +250,7 @@ async function policzKosztSkanu(){
     if(btn){btn.style.background='linear-gradient(135deg,#da3633,#b62324)';btn.innerText=`🛑 Brak tokenów (${k.szac_koszt} > ${k.wolne})`;}
   }
 }
-setMPreset("3M", document.querySelector('#mPills .pill')); odswiezKierunki();if(typeof policzKosztSkanu==='function')policzKosztSkanu(); ladujTokeny();
+setMPreset("3M", document.getElementById('p3m')); odswiezKierunki();if(typeof policzKosztSkanu==='function')policzKosztSkanu(); ladujTokeny();
 setInterval(async()=>{
   let r=await(await fetch('/status')).json();
   document.getElementById('stat').innerText=r.postep; document.getElementById('pFill').style.width=r.procent+'%';if(r.szuka){_tickBudzet++;if(_tickBudzet%2===0)window.odswiezBudzet();}

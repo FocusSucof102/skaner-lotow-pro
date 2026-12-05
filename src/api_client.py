@@ -166,6 +166,9 @@ def oszacuj_koszt_skanu(lotniska, miesiace, tryb="3", stops=1, max_r=150, cel="A
     """Wylicza ile zapytan nie ma w 7-dniowym cache i porownuje z dostepna pula."""
     import time
     from calendar_sync import generuj_okna
+    if miesiace is not None and len(miesiace) == 0:
+        b = oblicz_budzet_tokenow(odblokuj)
+        return {"ok": True, "okna_razem": 0, "z_cache": 0, "nowe_zapytania": 0, "szac_koszt": 0, "wolne": b["wolne"], "etykieta": b["etykieta"], "wystarczy": True}
     wd, wc, wr, _ = generuj_okna(miesiace or ["ALL"])
     zad = []
     if tryb in ["1", "3"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in wd]
