@@ -47,6 +47,20 @@ def pobierz_liste_historii():
     now = time.time()
     return [{"id": x["id"], "etykieta": x["etykieta"]} for x in json.load(open(HISTORIA_FILE, encoding="utf-8")) if (now - float(x.get("ts", 0))) < 604800]
 
+
+def oblicz_pobyt_ladowy_min(w, pw, godz_tam, godz_pow):
+    """Wylicza dokladny czas pobytu na miejscu w minutach na podstawie godzin przyjazdu i odjazdu powrotnego."""
+    import re
+    from datetime import datetime
+    m_przy = re.findall(r"➔\s*(\d{2}:\d{2})", str(godz_tam))
+    m_odj = re.findall(r"(\d{2}:\d{2})\s*➔", str(godz_pow))
+    if not m_przy or not m_odj:
+        dni = (date.fromisoformat(pw) - date.fromisoformat(w)).days
+        return max(0, dni * 24 * 60 - 480)
+    dt_przy = datetime.strptime(f"{w} {m_przy[0]}", "%Y-%m-%d %H:%M")
+    dt_odj = datetime.strptime(f"{pw} {m_odj[0]}", "%Y-%m-%d %H:%M")
+    return int((dt_odj - dt_przy).total_seconds() // 60)
+
 def odznaka(linia):
     l = linia.lower()
     st = {"ryanair":("FR","#073590","#f1c933"),"wizz":("W6","#c6007e","#fff"),"lot":("LO","#003580","#fff"),"lufthansa":("LH","#05164d","#ffad00"),"easyjet":("U2","#ff6600","#fff"),"klm":("KL","#00a1de","#fff"),"swiss":("LX","#d52b1e","#fff"),"sas":("SK","#000066","#fff"),"norwegian":("DY","#d81939","#fff"),"pociąg":("PKP/FLX","#1f6feb","#fff")}
@@ -132,11 +146,13 @@ def wykonaj_skan(p):
                         godz_pow = item_l[9] if len(item_l) > 9 else 'wg rozkładu'
                         peron_info = item_l[10] if len(item_l) > 10 else ''
                         if cf_low != "all" and cf_low not in cel_l.lower(): continue
-                        if typ_s == "CB" and czas_l > 4.2: continue
+                        pobyt_min = oblicz_pobyt_ladowy_min(w, pw, godz_tam, godz_pow)
+                        if typ_s == "CB" and pobyt_min < 480: continue
                         if min_c <= koszt_l <= lim_s:
                             ostrz_a, lk_utr, lk_str = audyt_podrozy(dest_m, dest_m, cel_l, w, pw, 0)
                             przew_nazwa = opis_l.split("(")[0].strip()
-                            wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"peron":peron_info,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":f"{et_s} (podróż {czas_l}h)","n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"kal":" | ".join(ostrz_a),"link": ("https://koleo." + f"pl/rozklad-pkp/wroclaw-glowny/{dest_m.lower().split()[0]}/{w}_06:00/all/all" if "pociąg" in cel_l.lower() else "https://shop.flixbus." + f"pl/search?departureCity=40de8964-8646-11e6-9066-549f350fcb0c&rideDate={w.split('-')[2]}.{w.split('-')[1]}.{w.split('-')[0]}"),"lk_utr":lk_utr,"lk_str":lk_str})
+                            pobyt_txt = f"~{pobyt_min//60}h {pobyt_min%60:02d}m na miejscu (podróż {czas_l}h)" if pobyt_min > 0 else f"{et_s} (podróż {czas_l}h)"
+                            wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"peron":peron_info,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":pobyt_txt,"n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"kal":" | ".join(ostrz_a),"link": ("https://koleo." + f"pl/rozklad-pkp/wroclaw-glowny/{dest_m.lower().split()[0]}/{w}_06:00/all/all" if "pociąg" in cel_l.lower() else "https://shop.flixbus." + f"pl/search?departureCity=40de8964-8646-11e6-9066-549f350fcb0c&rideDate={w.split('-')[2]}.{w.split('-')[1]}.{w.split('-')[0]}"),"lk_utr":lk_utr,"lk_str":lk_str})
 
             def sekcja(tytul, of, kod_sek="DLUGIE"):
                 if not of: return f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul}</h2><p style='color:#8b949e'>Brak ofert.</p></div>"
