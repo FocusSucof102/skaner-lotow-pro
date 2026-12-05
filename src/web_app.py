@@ -194,12 +194,12 @@ def wykonaj_skan(p):
             def sekcja(tytul, of, kod_sek="DLUGIE"):
                 if not of: return f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul}</h2><p style='color:#8b949e'>Brak ofert.</p></div>"
                 of.sort(key=lambda x: (DYSTANS_OD_WRO.get(x["start"],999), x["razem"], x["wylot"]))
-                        seen_km, filt_of = set(), []
-                        for item in of:
-                            kl = (item["start"], item["cel"], item["wylot"][:7])
-                            if kl not in seen_km:
-                                seen_km.add(kl); filt_of.append(item)
-                        of = filt_of
+                seen_km, filt_of = set(), []
+                for item in of:
+                    kl = (item['start'], item['cel'], item['wylot'][:7])
+                    if kl not in seen_km:
+                        seen_km.add(kl); filt_of.append(item)
+                of = filt_of
                 c = [o["razem"] for o in of]; cmin, cmax = min(c), max(c); kr = (cmax-cmin)/3 if cmax>cmin else 1; p1, p2 = cmin+kr, cmin+2*kr
                 gr = [(f"1. Najbardziej korzystne (do {int(p1)} zł)","#1b4332","#74c69d",[o for o in of if o["razem"]<=p1]),(f"2. Średnio korzystne ({int(p1)+1}–{int(p2)} zł)","#4a3b00","#ffd166",[o for o in of if p1<o["razem"]<=p2]),(f"3. Najdroższe (powyżej {int(p2)} zł)","#4a151b","#ff758f",[o for o in of if o["razem"]>p2])]
                 h = f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul} ({len(of)})</h2>"
