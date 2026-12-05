@@ -174,14 +174,25 @@ function mow(txt, glos){
   else { alert(txt); }
 }
 function setAirPreset(mode, btn){
-  if(btn){document.querySelectorAll('#airPills .pill').forEach(b=>b.classList.remove('active'));btn.classList.add('active');}
   if(mode==="CUSTOM"){document.querySelectorAll('#airPills .pill').forEach(b=>b.classList.remove('active'));return;}
-  document.querySelectorAll('#lbox input').forEach((e,i)=>e.checked=(mode==="WRO"?e.value==="WRO":(mode==="NEAR"?["WRO","BER","PRG"].includes(e.value):i<15)));
+  let wasAct = btn && btn.classList.contains('active');
+  document.querySelectorAll('#airPills .pill').forEach(b=>b.classList.remove('active'));
+  if(wasAct){document.querySelectorAll('#lbox input').forEach(e=>e.checked=false);}
+  else{if(btn)btn.classList.add('active');document.querySelectorAll('#lbox input').forEach((e,i)=>e.checked=(mode==="WRO"?e.value==="WRO":(mode==="NEAR"?["WRO","BER","PRG"].includes(e.value):i<15)));}
   odswiezKierunki();if(typeof policzKosztSkanu==='function')policzKosztSkanu();
 }
-function setMPreset(mode, btn){setTimeout(()=>{if(typeof policzKosztSkanu==='function')policzKosztSkanu();},50);
-  mTryb = mode; document.querySelectorAll('#mPills .pill').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active');
-  document.querySelectorAll('.m-item').forEach((el,idx)=>el.checked=(mode==="3M"?idx<3:(mode==="6M"?idx<6:false)));
+function setMPreset(mode, btn){
+  let wasAct = btn && btn.classList.contains('active');
+  document.querySelectorAll('#mPills .pill').forEach(b=>b.classList.remove('active'));
+  if(wasAct){
+    mTryb = "CUSTOM";
+    document.querySelectorAll('.m-item').forEach(el=>el.checked=false);
+  }else{
+    mTryb = mode;
+    if(btn) btn.classList.add('active');
+    document.querySelectorAll('.m-item').forEach((el,idx)=>el.checked=(mode==="3M"?idx<3:(mode==="6M"?idx<6:true)));
+  }
+  setTimeout(()=>{if(typeof policzKosztSkanu==='function')policzKosztSkanu();},30);
 }
 function setMMode(mode){mTryb=mode;document.querySelectorAll('#mPills .pill').forEach(b=>b.classList.remove('active'));if(typeof policzKosztSkanu==='function')policzKosztSkanu();}
 function odswiezKierunki(){
