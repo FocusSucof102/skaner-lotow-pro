@@ -1,7 +1,7 @@
 # 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)
-- **Data audytu:** 2026-12-05 16:21:14
+- **Data audytu:** 2026-12-05 16:28:21
 - **Nadzór AI (Gemini):** 🟢 AKTYWNY
-- **Status ogólny:** 🟢 SPRAWNY (100% modułów OK)
+- **Status ogólny:** 🔴 WYMAGA UWAGI
 
 ## Wykonane naprawy automatyczne:
 - Brak usterek do naprawy.
@@ -23,6 +23,6 @@
 - ✅ tg_commands.py: składnia Python OK.
 - ✅ travel_assistant.py: składnia Python OK.
 - ✅ ui_template.py: składnia Python OK.
-- ✅ web_app.py: składnia Python OK.
 - ✅ Test E2E API: aktywna pula 1035 kredytów SerpApi (loty gotowe).
 - ✅ Test E2E Logistyka: funkcje obliczeń czasu i audytu zweryfikowane.
+- ❌ web_app.py: błąd składni -> Sorry: IndentationError: unexpected indent (web_app.py, line 197)
