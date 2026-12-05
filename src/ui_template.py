@@ -207,6 +207,7 @@ async function dociagnijGodz(uid,st,kod,w,p,gw,gp,stops){
   document.getElementById('godz_'+uid).innerHTML=r.ok?`<b>✈️ TAM:</b> ${r.gt} &nbsp;|&nbsp; <b>POWRÓT:</b> ${r.gp} | <b style='color:#74c69d'>Bilet: ${r.cena} zł</b>`:'⚠️ Brak szczegółów.';window.odswiezBudzet();
 }
 async function startSkan(){
+  document.getElementById('stat').innerText='⏳ Uruchamiam skanowanie...';document.getElementById('pFill').style.width='8%';
   await policzKosztSkanu();
   if(window._ostatniKoszt && !window._ostatniKoszt.wystarczy){
     alert('Za mało wolnych tokenów na ten skan (' + window._ostatniKoszt.szac_koszt + ' > ' + window._ostatniKoszt.wolne + '). Zawęź miesiące/lotniska lub zaznacz Odblokuj rezerwę.');

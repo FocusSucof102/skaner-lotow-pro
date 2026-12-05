@@ -114,16 +114,17 @@ def wykonaj_skan(p):
             cf_low = (p.get("cel") or "ALL").strip().lower()
 
             zad = []
-            if tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_w,"DLUGIE") for w,pw,gw,gp,et in wd]
-            if tryb in ["3","4"]: zad += [(w,pw,gw,gp,et,int(max_w*2.2),"WAK") for w,pw,gw,gp,et in generuj_okna_wakacyjne(wyb_m)]
-            if tryb in ["2","3"]: zad += [(w,pw,gw,gp,et,max_cb,"CB") for w,pw,gw,gp,et in wc]
+            if p.get("samoloty", True):
+                if tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_w,"DLUGIE") for w,pw,gw,gp,et in wd]
+                if tryb in ["3","4"]: zad += [(w,pw,gw,gp,et,int(max_w*2.2),"WAK") for w,pw,gw,gp,et in generuj_okna_wakacyjne(wyb_m)]
+                if tryb in ["2","3"]: zad += [(w,pw,gw,gp,et,max_cb,"CB") for w,pw,gw,gp,et in wc]
             if max_r > 0 and tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_r,"ROBOCZE") for w,pw,gw,gp,et in wr]
 
             total = max(1, len(lotniska) * len(zad))
             cache = wczytaj_bezpieczny_cache(CACHE_FILE)
             ts, wyniki, licznik, zuzyto_live, t_start, mapa_kal = time.time(), [], 0, 0, time.time(), wczytaj_zdarzenia()
 
-            for st in (lotniska if p.get("samoloty", True) else []):
+            for st in lotniska:
                 doj_h, doj_k, doj_op, doj_lk = DOJAZD_Z_WRO.get(st, (3.0, 120, "Dojazd PKP / FlixBus z Wrocławia", "https://rozklad-pkp.pl"))
                 for w, pw, gw, gp, et, lmax, typ in zad:
                     if STAN["stop"]: break
