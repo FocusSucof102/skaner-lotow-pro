@@ -179,3 +179,28 @@ def logo_przewoznika(linia, cel=""):
         svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#1f6feb'/><text x='16' y='15' font-size='9.5' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>AIR</text></svg>"
         ico = "✈️"
     return f"<span style='display:inline-flex;align-items:center;gap:5px;vertical-align:middle'>{svg}<span style='font-size:1.25rem;line-height:1'>{ico}</span></span>"
+
+
+NOCLEG_ZA_NOC_PLN = {
+    "STN": 340, "LTN": 340, "LGW": 340, "LHR": 360, "MAN": 260, "DUB": 330,
+    "BVA": 310, "ORY": 330, "CDG": 330, "NCE": 300, "OSL": 340, "TRF": 340,
+    "EIN": 290, "AMS": 350, "BGY": 230, "CIA": 240, "FCO": 240, "NAP": 190,
+    "CTA": 180, "BRI": 180, "BCN": 250, "MAD": 230, "ALC": 190, "AGP": 200,
+    "LIS": 220, "MLA": 190, "ATH": 185, "LCA": 190, "PRG": 185, "VIE": 240, "BER": 230
+}
+
+def szacuj_nocleg(kod_lub_miasto, kraj, wylot, powrot, tryb_typ):
+    """Wylicza liczbe nocy, szacowany koszt noclegu (1 os.) oraz link Booking z datami."""
+    import urllib.parse
+    from datetime import date
+    if tryb_typ == "CB":
+        return 0, 0, ""
+    noce = max(1, (date.fromisoformat(powrot) - date.fromisoformat(wylot)).days)
+    kl = str(kod_lub_miasto or "").strip().upper()
+    stawka = NOCLEG_ZA_NOC_PLN.get(kl, 210)
+    miasto_q = str(kod_lub_miasto or kraj or "").split("—")[0].strip()
+    if len(miasto_q) > 4 and miasto_q[3] == " " and miasto_q[:3].isupper():
+        miasto_q = miasto_q[4:].strip()
+    q = urllib.parse.quote(miasto_q)
+    lk = ("https://www.booking." + f"com/searchresults.pl.html?ss={q}&checkin={wylot}&checkout={powrot}&group_adults=1&no_rooms=1")
+    return noce, noce * stawka, lk
