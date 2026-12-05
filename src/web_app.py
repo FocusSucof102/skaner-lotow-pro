@@ -174,7 +174,7 @@ def wykonaj_skan(p):
 
             chce_poc, chce_bus = bool(p.get("pociagi", p.get("ladowe", True))), bool(p.get("autobusy", p.get("ladowe", True)))
             if (chce_poc or chce_bus) and tryb in ["1","2","3"]:
-                okna_l = ([(x[0],x[1],"DLUGIE",max_w,"~3 dni") for x in wd[:30]] if tryb in ["1","3"] else []) + ([(x[0],x[1],"CB",max_cb,"City Break") for x in wc[:30]] if tryb in ["2","3"] else []) + ([(x[0],x[0],"ROBOCZE",max_r,"Dni Robocze (1 dzień)") for x in wr[:30]] if tryb in ["1","3"] else [])
+                okna_l = ([(x[0],x[1],"DLUGIE",max_w,"~3 dni") for x in wd] if tryb in ["1","3"] else []) + ([(x[0],x[1],"CB",max_cb,"City Break") for x in wc] if tryb in ["2","3"] else []) + ([(x[0],x[0],"ROBOCZE",max_r,"Dni Robocze (1 dzień)") for x in wr] if tryb in ["1","3"] else [])
                 for w, pw, typ_s, lim_s, et_s in okna_l:
                     for item_l in TRASY_LADOWE_WRO:
                         if ("pociąg" in item_l[0].lower() and not chce_poc) or ("autobus" in item_l[0].lower() and not chce_bus): continue
