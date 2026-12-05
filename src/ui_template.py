@@ -149,8 +149,7 @@ function zmienJezykPomocy(lang){
   document.querySelectorAll('.lang-item').forEach(el => el.style.display = (el.getAttribute('data-lang') === lang) ? 'block' : 'none');
 }
 function wyczyscCel(){
-  let el = document.getElementById('cel');
-  el.value = ''; el.focus();
+  let el=document.getElementById('cel');el.value='';el.focus();if(typeof policzKosztSkanu==='function')policzKosztSkanu();
 }
 function sluchajRozmowy(kier){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -184,7 +183,7 @@ function setMPreset(mode, btn){setTimeout(()=>{if(typeof policzKosztSkanu==='fun
   mTryb = mode; document.querySelectorAll('#mPills .pill').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active');
   document.querySelectorAll('.m-item').forEach((el,idx)=>el.checked=(mode==="3M"?idx<3:(mode==="6M"?idx<6:false)));
 }
-function setMMode(mode){mTryb=mode;document.querySelectorAll('#mPills .pill').forEach(b=>b.classList.remove('active'));}
+function setMMode(mode){mTryb=mode;document.querySelectorAll('#mPills .pill').forEach(b=>b.classList.remove('active'));if(typeof policzKosztSkanu==='function')policzKosztSkanu();}
 function odswiezKierunki(){
   let wyb=[...document.querySelectorAll('#lbox input:checked')].map(e=>e.value), zbior=new Set(['ALL']);
   wyb.forEach(k=>(MAPA_KIER[k]||[]).forEach(c=>zbior.add(c)));
@@ -291,7 +290,7 @@ window.odswiezBudzet = function(){
         window._wolneTokeny = d.wolne;
     });
 };
-setTimeout(()=>{window.odswiezBudzet();policzKosztSkanu();}, 400);['tryb','stops','max_r','cel'].forEach(id=>{let el=document.getElementById(id);if(el)el.addEventListener('change',policzKosztSkanu);});
+setTimeout(()=>{window.odswiezBudzet();policzKosztSkanu();}, 400);['tryb','stops','max_r','cel'].forEach(id=>{let el=document.getElementById(id);if(el){el.addEventListener('change',policzKosztSkanu);el.addEventListener('input',policzKosztSkanu);}});
 </script></body></html>"""
 
 STRONA_GLOWNA = buduj_strone_glowna() + buduj_skrypt_js()
