@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import API_KEY, API_URL, CACHE_FILE, LOCAL_CALENDAR, KIERUNKI_Z_LOTNISKA, BASE_DIR
 HISTORIA_FILE = os.path.join(BASE_DIR, 'historia_skanow.json')
 from geo_data import DYSTANS_OD_WRO, LOTNISKA_LISTA, generuj_herb_svg, logo_przewoznika, FLAGI, DOJAZD_Z_WRO, TRANSFERY_MIASTA, TRASY_LADOWE_WRO, szacuj_nocleg
-from calendar_sync import generuj_okna, generuj_okna_wakacyjne
+from calendar_sync import generuj_okna, generuj_okna_wakacyjne, generuj_okna_wakacyjne
 from api_client import pobierz_saldo_tokenow, oblicz_budzet_tokenow, oszacuj_koszt_skanu, wczytaj_bezpieczny_cache, zapisz_bezpieczny_cache, pobierz_aktywny_klucz, link_przewoznika, dociagnij_jeden_lot, oblicz_czas_netto_i_powrot
 from logistics_check import audyt_podrozy
 from travel_assistant import UI_TLUMACZENIA, generuj_panel_asystenta_html

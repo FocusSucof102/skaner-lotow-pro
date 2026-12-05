@@ -165,15 +165,17 @@ def oblicz_budzet_tokenow(odblokuj_rezerwe=False):
 def oszacuj_koszt_skanu(lotniska, miesiace, tryb="3", stops=1, max_r=150, cel="ALL", odblokuj=False):
     """Wylicza ile zapytan nie ma w 7-dniowym cache i porownuje z dostepna pula."""
     import time
-    from calendar_sync import generuj_okna
+    from calendar_sync import generuj_okna, generuj_okna_wakacyjne
     if miesiace is not None and len(miesiace) == 0:
         b = oblicz_budzet_tokenow(odblokuj)
         return {"ok": True, "okna_razem": 0, "z_cache": 0, "nowe_zapytania": 0, "szac_koszt": 0, "wolne": b["wolne"], "etykieta": b["etykieta"], "wystarczy": True}
+    ww = generuj_okna_wakacyjne(miesiace or ['ALL'])
     wd, wc, wr, _ = generuj_okna(miesiace or ["ALL"])
     zad = []
     if tryb in ["1", "3"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in wd]
     if tryb in ["2", "3"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in wc]
     if int(max_r or 0) > 0 and tryb in ["1", "3"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in wr]
+    if tryb in ["3", "4"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in ww]
     cache = wczytaj_bezpieczny_cache(CACHE_FILE)
     ts = time.time()
     brakujace = 0

@@ -99,7 +99,7 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
   </div>
   <details><summary id='sumCal'>▼ Rozwiń kalendarz miesięcy</summary><div class='grid-check' id='mbox'>""" + opcje_miesiecy_html() + """</div></details>
   <div class='grid'>
-    <div><label id='lblMode'>Tryb wyjazdu</label><select id='tryb'><option value='3'>ALL (3-4 dni + CB + Robocze)</option><option value='1'>Wyjazd 3-4 dniowy</option><option value='2'>City Break bez noclegu</option></select></div>
+    <div><label id='lblMode'>Tryb wyjazdu</label><select id='tryb'><option value='3'>ALL (3-4 dni + CB + Rob + Urlop)</option><option value='4'>🌴 Urlop / Wakacje (6–14 dni)</option><option value='1'>Wyjazd 3-4 dniowy</option><option value='2'>City Break bez noclegu</option></select></div>
     <div><label id='lblDest'>Miasto / Państwo</label><div class='dest-wrap'><input id='cel' list='kierunkiList' value='ALL' placeholder='Wybierz...'><button type='button' class='btn-x' onclick='wyczyscCel()'>✕</button></div><datalist id='kierunkiList'></datalist></div>
     <div><label id='lblStops'>Przesiadki lot</label><select id='stops'><option value='1'>Bezpośrednie</option><option value='2'>Max 1 przesiadka</option><option value='0'>Wszystkie</option></select></div>
     <div><label>Max 3-4 dni (zł)</label><input type='number' id='max_w' value='450'></div>
@@ -114,7 +114,7 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
   <button type='button' class='pill active' onclick='filtrujSekcje("ALL",this)'>📋 Wszystkie</button>
   <button type='button' class='pill' onclick='filtrujSekcje("DLUGIE",this)'>✈️ Wyjazd 3-4 dni</button>
   <button type='button' class='pill' onclick='filtrujSekcje("CB",this)'>⚡ City Break</button>
-  <button type='button' class='pill' onclick='filtrujSekcje("ROBOCZE",this)'>🔥 Dni Robocze</button>
+  <button type='button' class='pill' onclick='filtrujSekcje("ROBOCZE",this)'>🔥 Dni Robocze</button><button type='button' class='pill' onclick='filtrujSekcje("URLOP",this)'>🌴 Urlop (6–14d)</button>
   <button type='button' class='pill' onclick='pokazHistorie(this)'>📚 Historia (0 tokenów)</button>
 </div><div id='histBox' class='panel' style='display:none;border-color:#58a6ff'></div><div id='wyniki'></div>"""
 
