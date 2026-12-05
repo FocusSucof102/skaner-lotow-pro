@@ -85,16 +85,19 @@ def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_
         elif przesiadka_min < 75:
             ostrzezenia.append(f"🟡 KRÓTKA PRZESIADKA ({przesiadka_min} min) — zalecany tylko bagaż podręczny.")
 
-    # 5. Pewne, działające linki do nawigacji GPS na żywo (Google Maps) oraz utrudnień kolejowych
-    dest_map = f"Lotnisko {start}" if len(start) == 3 and start != "WRO" else (cel_opis if start == "WRO" else start)
-    orig_q = urllib.parse.quote("Wrocław Główny")
-    dest_q = urllib.parse.quote(str(dest_map or ''))
-    link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
-    if kod_cel in ["IT", "FR", "DE", "GB", "ES"]:
-        q_strajki = urllib.parse.quote(f"airport transport strike {kraj or kod_cel} {wylot[:7]}")
-        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
+    # 5. Nawigacja GPS komunikacją miejską: Lotnisko <-> Centrum miasta docelowego
+    miasto_czyste = str(cel_opis or "").split("—")[0].strip()
+    if len(miasto_czyste) > 4 and miasto_czyste[3] == " " and miasto_czyste[:3].isupper():
+        lot_kod, miasto_cel = miasto_czyste[:3], miasto_czyste[4:].strip()
+        orig_q = urllib.parse.quote(f"{lot_kod} Airport")
+        dest_q = urllib.parse.quote(f"{miasto_cel} Centrum")
+        link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
+        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=transit"
     else:
-        link_strajki = ""
+        orig_q = urllib.parse.quote("Wrocław Główny")
+        dest_q = urllib.parse.quote(miasto_czyste or "Centrum")
+        link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
+        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=transit"
 
     return ostrzezenia, link_utrudnienia, link_strajki
 
