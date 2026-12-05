@@ -240,10 +240,11 @@ async function policzKosztSkanu(){
   if(!box||!k.ok) return;
   window._ostatniKoszt=k;
   let btn=document.getElementById('btnStartSkan');
+  let sek=k.szac_sek||1, czasTxt=sek>=60?`~${Math.floor(sek/60)}m ${sek%60}s`:`~${sek}s`;
   if(k.wystarczy){
     box.style.borderColor='#2ea043';
-    box.innerHTML=`🧮 Koszt skanu: <b style='color:#74c69d'>~${k.szac_koszt} tokenów</b> (z cache za 0: <b>${k.z_cache}</b>, nowe okna: <b>${k.nowe_zapytania}</b>) | Dostępne: <b>${k.wolne}</b>`;
-    if(btn){btn.style.background='';btn.innerText=`🔍 Szukaj (~${k.szac_koszt} tok. • OK)`;}
+    box.innerHTML=`🧮 Koszt: <b style='color:#74c69d'>~${k.szac_koszt} tok.</b> | Czas: <b style='color:#58a6ff'>${czasTxt}</b> (cache: ${k.z_cache}, nowe: ${k.nowe_zapytania})`;
+    if(btn){btn.style.background='';btn.innerText=`🔍 Szukaj (~${k.szac_koszt} tok. • ${czasTxt})`;}
   }else{
     box.style.borderColor='#da3633';
     box.innerHTML=`🛑 <b>Brak wystarczających tokenów!</b> Koszt: <b>~${k.szac_koszt}</b>, wolne: <b>${k.wolne}</b>. Zawęź zakres lub zaznacz <b>🔓 Odblokuj rezerwę</b>.`;

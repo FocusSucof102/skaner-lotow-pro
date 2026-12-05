@@ -88,7 +88,7 @@ def wykonaj_skan(p):
 
             total = max(1, len(lotniska) * len(zad))
             cache = wczytaj_bezpieczny_cache(CACHE_FILE)
-            ts, wyniki, licznik, zuzyto_live = time.time(), [], 0, 0
+            ts, wyniki, licznik, zuzyto_live, t_start = time.time(), [], 0, 0, time.time()
 
             for st in lotniska:
                 doj_h, doj_k, doj_op, doj_lk = DOJAZD_Z_WRO.get(st, (3.0, 120, "Dojazd PKP / FlixBus z Wrocławia", "https://rozklad-pkp.pl"))
@@ -96,7 +96,8 @@ def wykonaj_skan(p):
                     if STAN["stop"]: break
                     licznik += 1
                     STAN["procent"] = min(98, int((licznik / total) * 100))
-                    STAN["postep"] = f"Skanuję {licznik}/{total} ({STAN['procent']}%) | API: ~{zuzyto_live} | {st}: {w} ➔ {pw}"
+                    eta_s = int(((time.time() - t_start) / max(1, licznik)) * (total - licznik))
+                    STAN["postep"] = f"Skanuję {licznik}/{total} ({STAN['procent']}%) | ~{eta_s}s | API: ~{zuzyto_live} | {st}: {w}"
                     kc = f"{st}_{w}_{pw}_{gw}_{gp}_{stops}_v5"
                     if kc in cache and (ts - cache[kc]["ts"]) < 604800:
                         zap = cache[kc]["oferty"]

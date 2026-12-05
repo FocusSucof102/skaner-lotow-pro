@@ -185,12 +185,15 @@ def oszacuj_koszt_skanu(lotniska, miesiace, tryb="3", stops=1, max_r=150, cel="A
     mnoznik = 3 if (cel or "ALL").strip().lower() != "all" else 2
     szac_koszt = brakujace * mnoznik
     budzet = oblicz_budzet_tokenow(odblokuj)
+    z_cache = max(0, len(lotniska or ["WRO"]) * len(zad) - brakujace)
+    szac_sek = max(1, int(brakujace * 1.6 + z_cache * 0.03))
     return {
         "ok": True,
         "okna_razem": len(lotniska or ["WRO"]) * len(zad),
-        "z_cache": max(0, len(lotniska or ["WRO"]) * len(zad) - brakujace),
+        "z_cache": z_cache,
         "nowe_zapytania": brakujace,
         "szac_koszt": szac_koszt,
+        "szac_sek": szac_sek,
         "wolne": budzet["wolne"],
         "etykieta": budzet["etykieta"],
         "wystarczy": budzet["wolne"] >= szac_koszt
