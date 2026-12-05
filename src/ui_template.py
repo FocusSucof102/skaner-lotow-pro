@@ -178,7 +178,7 @@ function setAirPreset(mode, btn){
   let wasAct = btn && btn.classList.contains('active');
   document.querySelectorAll('#airPills .pill').forEach(b=>b.classList.remove('active'));
   if(wasAct){document.querySelectorAll('#lbox input').forEach(e=>e.checked=false);}
-  else{if(btn)btn.classList.add('active');document.querySelectorAll('#lbox input').forEach((e,i)=>e.checked=(mode==="WRO"?e.value==="WRO":(mode==="NEAR"?["WRO","BER","PRG"].includes(e.value):i<15)));}
+  else{if(btn)btn.classList.add('active');document.querySelectorAll('#lbox input').forEach((e,i)=>e.checked=(mode==="WRO"?e.value==="WRO":(mode==="NEAR"?["WRO","BER","PRG"].includes(e.value):(i<15||e.value==="WRO"))));}
   odswiezKierunki();if(typeof policzKosztSkanu==='function')policzKosztSkanu();
 }
 function setMPreset(mode, btn){
