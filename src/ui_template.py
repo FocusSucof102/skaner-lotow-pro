@@ -114,7 +114,7 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
   <button type='button' class='pill active' onclick='filtrujSekcje("ALL",this)'>📋 Wszystkie</button>
   <button type='button' class='pill' onclick='filtrujSekcje("DLUGIE",this)'>✈️ Wyjazd 3-4 dni</button>
   <button type='button' class='pill' onclick='filtrujSekcje("CB",this)'>⚡ City Break</button>
-  <button type='button' class='pill' onclick='filtrujSekcje("ROBOCZE",this)'>🔥 Dni Robocze</button><button type='button' class='pill' onclick='filtrujSekcje("URLOP",this)'>🌴 Urlop (6–14d)</button>
+  <button type='button' class='pill' onclick='filtrujSekcje("ROBOCZE",this)'>🔥 Dni Robocze</button><button type='button' class='pill' onclick='filtrujSekcje("WAK",this)'>🌴 Urlop (6–14d)</button>
   <button type='button' class='pill' onclick='pokazHistorie(this)'>📚 Historia (0 tokenów)</button>
 </div><div id='histBox' class='panel' style='display:none;border-color:#58a6ff'></div><div id='wyniki'></div>"""
 
