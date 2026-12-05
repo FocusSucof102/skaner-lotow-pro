@@ -172,16 +172,19 @@ def wykonaj_skan(p):
                             razem = it["cena"] + t_koszt + (doj_k if st != "WRO" else 0)
                             wyniki.append({"typ":typ,"start":st,"flaga":fl,"cel":f"{it['kod']} {it['miasto']}".strip(),"kod":it["kod"],"km":km,"t_min":t_min,"t_koszt":t_koszt,"opcje_tr":opcje_tr,"doj_h":doj_h,"doj_k":doj_k,"doj_op":doj_op,"doj_lk":doj_lk,"netto":c_netto,"n_kol":c_kol,"wylot":w,"powrot":pw,"et":et,"gt":it["gt"],"gp":it["gp"],"gw":it.get("gw",""),"gp_f":it.get("gp_f",""),"cena":it["cena"],"razem":razem,"linia":it["linia"],"kal":" | ".join(kal),"link":link_przewoznika(it["linia"],st,it["kod"] or it["miasto"],w,pw),"lk_utr":lk_utr,"lk_str":lk_str})
 
-            if p.get("ladowe", True) and tryb in ["1","3"]:
-                for w, pw, typ_s, lim_s, et_s in ([(x[0],x[1],"DLUGIE",max_w,"~3 dni") for x in wd[:5]] + [(x[0],x[1],"CB",max_cb,"City Break") for x in wc[:4]] + [(x[0],x[0],"ROBOCZE",max_r,"Dni Robocze (1 dzień)") for x in wr[:5]]):
+            chce_poc, chce_bus = bool(p.get("pociagi", p.get("ladowe", True))), bool(p.get("autobusy", p.get("ladowe", True)))
+            if (chce_poc or chce_bus) and tryb in ["1","2","3"]:
+                okna_l = ([(x[0],x[1],"DLUGIE",max_w,"~3 dni") for x in wd[:30]] if tryb in ["1","3"] else []) + ([(x[0],x[1],"CB",max_cb,"City Break") for x in wc[:30]] if tryb in ["2","3"] else []) + ([(x[0],x[0],"ROBOCZE",max_r,"Dni Robocze (1 dzień)") for x in wr[:30]] if tryb in ["1","3"] else [])
+                for w, pw, typ_s, lim_s, et_s in okna_l:
                     for item_l in TRASY_LADOWE_WRO:
+                        if ("pociąg" in item_l[0].lower() and not chce_poc) or ("autobus" in item_l[0].lower() and not chce_bus): continue
                         cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, orig_m, dest_m = item_l[:8]
                         godz_tam = item_l[8] if len(item_l) > 8 else 'wg rozkładu'
                         godz_pow = item_l[9] if len(item_l) > 9 else 'wg rozkładu'
                         peron_info = item_l[10] if len(item_l) > 10 else ''
                         if cf_low != "all" and cf_low not in cel_l.lower(): continue
                         pobyt_min = oblicz_pobyt_ladowy_min(w, pw, godz_tam, godz_pow)
-                        if typ_s == "CB" and pobyt_min < 480: continue
+                        if typ_s == "CB" and pobyt_min < 330: continue
                         if min_c <= koszt_l <= lim_s:
                             ostrz_a, lk_utr, lk_str = audyt_podrozy(dest_m, dest_m, cel_l, w, pw, 0)
                             przew_nazwa = opis_l.split("(")[0].strip()
