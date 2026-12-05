@@ -72,6 +72,19 @@ DOJAZD_Z_WRO = {
 # Transfer z lotniska docelowego do centrum miasta:
 # (km, czas_1_str_min, najtanszy_koszt_2_str_PLN, lista_opcji_dojazdu)
 TRANSFERY_MIASTA = {
+    "BVA": (85, 80, 140, [
+        ("Autobus Aerobus / Terravision (do Porte Maillot / La Défense)", "75–90 min", "ok. 140 zł (2 str.)", "https://aerobus.fr"),
+        ("Autobus miejski + Pociąg TER z dworca Beauvais (Gare du Nord)", "95 min", "ok. 150 zł (2 str.)", "https://sncf-connect.com")
+    ]),
+    "LTN": (55, 50, 110, [("Pociąg Luton Airport Express / Thameslink (do St Pancras)", "35–45 min", "ok. 110 zł (2 str.)", "https://thameslinkrailway.com")]),
+    "DUB": (12, 30, 65, [("Autobus Dublin Express / Aircoach do centrum", "30 min", "ok. 65 zł (2 str.)", "https://dublinexpress.ie")]),
+    "EIN": (8, 20, 40, [("Autobus miejski Bravo 400 / 401 do Eindhoven Centraal", "20 min", "ok. 40 zł (2 str.)", "https://9292.nl")]),
+    "TRF": (110, 105, 220, [("Autobus Torp Ekspressen / Pociąg Vy do Oslo S", "105 min", "ok. 220 zł (2 str.)", "https://torpekspressen.no")]),
+    "OSL": (47, 20, 100, [("Pociąg regionalny Vy / Flytoget do Oslo S", "20–23 min", "ok. 100 zł (2 str.)", "https://vy.no")]),
+    "MAD": (16, 30, 45, [("Metro Linia 8 (Nuevos Ministerios) / Express Bus 203", "30 min", "ok. 45 zł (2 str.)", "https://metromadrid.es")]),
+    "ATH": (33, 40, 75, [("Metro Linia 3 (Niebieska) / Autobus X95 do Syntagma", "40–55 min", "ok. 75 zł (2 str.)", "https://stasy.gr")]),
+    "LCA": (8, 15, 25, [("Autobus miejski 425 do centrum Larnaki", "15 min", "ok. 25 zł (2 str.)", "https://publictransport.com.cy")]),
+    "CTA": (6, 15, 20, [("Autobus ALIBUS do Catania Centrale / Piazza Stesicoro", "15 min", "ok. 20 zł (2 str.)", "https://amts.ct.it")]),
     "BGY": (45, 50, 90, [
         ("Autobus Terravision / Flibco (do Milano Centrale)", "50 min", "ok. 90 zł (2 str.)", "https://terravision.eu"),
         ("Autobus ATB 1 (do stacji Bergamo) + Pociąg Trenord", "65 min", "ok. 65 zł (2 str.)", "https://trenord.it")

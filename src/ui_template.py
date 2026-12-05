@@ -229,18 +229,21 @@ async function policzKosztSkanu(){
   let box=document.getElementById('kosztBox');
   if(!box||!k.ok) return;
   window._ostatniKoszt=k;
+  let btn=document.getElementById('btnStartSkan');
   if(k.wystarczy){
     box.style.borderColor='#2ea043';
     box.innerHTML=`🧮 Koszt skanu: <b style='color:#74c69d'>~${k.szac_koszt} tokenów</b> (z cache za 0: <b>${k.z_cache}</b>, nowe okna: <b>${k.nowe_zapytania}</b>) | Dostępne: <b>${k.wolne}</b>`;
+    if(btn){btn.style.background='';btn.innerText=`🔍 Szukaj (~${k.szac_koszt} tok. • OK)`;}
   }else{
     box.style.borderColor='#da3633';
     box.innerHTML=`🛑 <b>Brak wystarczających tokenów!</b> Koszt: <b>~${k.szac_koszt}</b>, wolne: <b>${k.wolne}</b>. Zawęź zakres lub zaznacz <b>🔓 Odblokuj rezerwę</b>.`;
+    if(btn){btn.style.background='linear-gradient(135deg,#da3633,#b62324)';btn.innerText=`🛑 Brak tokenów (${k.szac_koszt} > ${k.wolne})`;}
   }
 }
 setMPreset("3M", document.querySelector('#mPills .pill')); odswiezKierunki();if(typeof policzKosztSkanu==='function')policzKosztSkanu(); ladujTokeny();
 setInterval(async()=>{
   let r=await(await fetch('/status')).json();
-  document.getElementById('stat').innerText=r.postep; document.getElementById('pFill').style.width=r.procent+'%';if(r.szuka&&Math.random()<0.3)window.odswiezBudzet();
+  document.getElementById('stat').innerText=r.postep; document.getElementById('pFill').style.width=r.procent+'%';if(r.szuka){_tickBudzet++;if(_tickBudzet%2===0)window.odswiezBudzet();}
   function filtrujSekcje(kat, btn){
         document.querySelectorAll('#tabBar .pill').forEach(b => b.classList.remove('active'));
         if(btn) btn.classList.add('active');
