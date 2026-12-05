@@ -77,6 +77,22 @@ def sprawdz_kolizje_terminu(wylot, powrot, mapa_zd):
         return f"<div style='margin-top:6px;padding:5px 8px;border-radius:6px;background:rgba(218,54,51,0.16);border:1px solid #da3633;color:#ff7b72'>⚠️ <b>Kolizja (Shifter / Kalendarz):</b> {' | '.join(kol)}</div>"
     return "<div style='margin-top:6px;color:#74c69d'>✅ <b>Shifter + Kalendarz Google:</b> Termin całkowicie wolny</div>"
 
+
+def zbuduj_ics_podrozy(tytul, w, pw, gt, gp, opis):
+    """Tworzy plik kalendarza .ics dla wybranej oferty podrozy."""
+    import re
+    h1 = (re.findall(r"(\d{2}:\d{2})", str(gt)) or ["08:00"])[0].replace(":", "") + "00"
+    h2 = (re.findall(r"(\d{2}:\d{2})", str(gp)) or ["20:00"])[-1].replace(":", "") + "00"
+    d1, d2 = w.replace("-", ""), pw.replace("-", "")
+    czysty_opis = re.sub(r"<[^>]+>", " ", str(opis)).replace("\n", " ").strip()
+    return "\r\n".join([
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SkanerPodrozyPro//PL",
+        "BEGIN:VEVENT", f"UID:{d1}-{d2}-{abs(hash(tytul))}@skanerpro",
+        f"DTSTART:{d1}T{h1}", f"DTEND:{d2}T{h2}",
+        f"SUMMARY:{tytul}", f"DESCRIPTION:{czysty_opis}",
+        "END:VEVENT", "END:VCALENDAR"
+    ])
+
 def odznaka(linia):
     l = linia.lower()
     st = {"ryanair":("FR","#073590","#f1c933"),"wizz":("W6","#c6007e","#fff"),"lot":("LO","#003580","#fff"),"lufthansa":("LH","#05164d","#ffad00"),"easyjet":("U2","#ff6600","#fff"),"klm":("KL","#00a1de","#fff"),"swiss":("LX","#d52b1e","#fff"),"sas":("SK","#000066","#fff"),"norwegian":("DY","#d81939","#fff"),"pociąg":("PKP/FLX","#1f6feb","#fff")}
@@ -194,8 +210,10 @@ def wykonaj_skan(p):
                         peron_html = f"<div style='margin-top:4px'>🚏 <b>Miejsce odjazdu / Peron:</b> {o['peron']}</div>" if o.get('peron') else ""
                         noce_cnt, noce_koszt, noce_lk = szacuj_nocleg(o['kod'] if o['kod']!='BUS' else o['cel'], o['cel'], o['wylot'], o['powrot'], o['typ'])
                         pelny_budzet = o['razem'] + noce_koszt
+                        ics_q = urllib.parse.urlencode({"t": f"Wyjazd: {o['cel']} ({o['start']})", "w": o['wylot'], "p": o['powrot'], "gt": o['gw'], "gp": o['gp'], "o": f"{o['linia']} | Bilety+Transfer: {o['razem']} zł"})
+                        ics_btn = f" • <a href='/api/ics?{ics_q}' download='podroz.ics' style='color:#74c69d;font-weight:bold'>📅 Zapisz w Kalendarzu (.ics) ↗</a>"
                         nocl_html = f"<div style='margin-top:6px'><b>🏨 Noclegi ({noce_cnt} noce):</b> ~{noce_koszt} zł &nbsp;|&nbsp; <b style='color:#74c69d'>Pełny budżet z noclegiem: ~{pelny_budzet} zł</b> • <a href='{noce_lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Sprawdź noclegi (Booking) ↗</a></div>" if noce_cnt > 0 else "<div style='margin-top:6px'><b>🏨 Noclegi:</b> 0 zł (City Break bez noclegu)</div>"
-                    h += f"<div class='row-box boarding-pass'><div class='row-main'><div>{generuj_herb_svg(o['start'])}<b>{o['start']}</b> ➔ {o['flaga']} <b>{o['cel']}</b>{kb}<div style='color:#8b949e;font-size:0.76rem;margin-top:3px'>{o['wylot']} / {o['powrot']} • {o['et']}</div></div><div style='text-align:right'><b style='color:{col};font-size:1.05rem'>{o['razem']} zł</b><div style='color:{o['n_kol']};font-size:0.78rem'>{o['netto']}</div></div></div><div style='margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px'><div>{logo_przewoznika(o['linia'], o['cel'])}</div><div><button type='button' class='sec' style='padding:5px 10px;font-size:0.75rem' onclick=\"toggleDet('{uid}')\">Rozwiń ▼</button> <a class='btn' href='{o['link']}' target='_blank' rel='noopener noreferrer'>Kup / Przewoźnik ↗</a><button type='button' class='pill' style='background:#238636;color:#fff;border:none;margin-left:4px' onclick=\"pobierzICS('Wyjazd: {o['cel']}', '{o['wylot']}', '{o['powrot']}', '{o['linia']} | Koszt: {o['razem']} zl')\">📅 .ics</button></div></div><div id='det_{uid}' class='det-box' style='display:none'><div id='godz_{uid}'><b>{logo_przewoznika(o['linia'], o['cel'])} TAM:</b> {gt_txt} &nbsp;|&nbsp; <b>POWRÓT:</b> {gp_txt} {btn_g}</div>{sprawdz_kolizje_terminu(o['wylot'], o['powrot'], mapa_kal)}{peron_html}{nocl_html}<div style='margin-top:6px'><b>💰 Koszt:</b> Bilet {o['cena']} zł + Transfer {o['t_koszt']} zł {f'+ Dojazd WRO {o["doj_k"]} zł' if o['start']!='WRO' else ''} = <b>{o['razem']} zł</b></div><div style='margin-top:6px'><b>🚌 Dojazd ({o['km']} km, ~{o['t_min']} min):</b><ul style='margin:4px 0 0 18px;padding:0'>{doj_h}{tr_h}</ul></div><div style='margin-top:6px'><b>🚦 Audyt utrudnień:</b> <a href='{o['lk_utr']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>🚌 Przylot: Lotnisko ➔ Centrum ↗</a>{str_link}</div></div></div>"
+                    h += f"<div class='row-box boarding-pass'><div class='row-main'><div>{generuj_herb_svg(o['start'])}<b>{o['start']}</b> ➔ {o['flaga']} <b>{o['cel']}</b>{kb}<div style='color:#8b949e;font-size:0.76rem;margin-top:3px'>{o['wylot']} / {o['powrot']} • {o['et']}</div></div><div style='text-align:right'><b style='color:{col};font-size:1.05rem'>{o['razem']} zł</b><div style='color:{o['n_kol']};font-size:0.78rem'>{o['netto']}</div></div></div><div style='margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px'><div>{logo_przewoznika(o['linia'], o['cel'])}</div><div><button type='button' class='sec' style='padding:5px 10px;font-size:0.75rem' onclick=\"toggleDet('{uid}')\">Rozwiń ▼</button> <a class='btn' href='{o['link']}' target='_blank' rel='noopener noreferrer'>Kup / Przewoźnik ↗</a><button type='button' class='pill' style='background:#238636;color:#fff;border:none;margin-left:4px' onclick=\"pobierzICS('Wyjazd: {o['cel']}', '{o['wylot']}', '{o['powrot']}', '{o['linia']} | Koszt: {o['razem']} zl')\">📅 .ics</button></div></div><div id='det_{uid}' class='det-box' style='display:none'><div id='godz_{uid}'><b>{logo_przewoznika(o['linia'], o['cel'])} TAM:</b> {gt_txt} &nbsp;|&nbsp; <b>POWRÓT:</b> {gp_txt} {btn_g}</div>{sprawdz_kolizje_terminu(o['wylot'], o['powrot'], mapa_kal)}{peron_html}{nocl_html}<div style='margin-top:6px'><b>💰 Koszt:</b> Bilet {o['cena']} zł + Transfer {o['t_koszt']} zł {f'+ Dojazd WRO {o["doj_k"]} zł' if o['start']!='WRO' else ''} = <b>{o['razem']} zł</b></div><div style='margin-top:6px'><b>🚌 Dojazd ({o['km']} km, ~{o['t_min']} min):</b><ul style='margin:4px 0 0 18px;padding:0'>{doj_h}{tr_h}</ul></div><div style='margin-top:6px'><b>🚦 Audyt utrudnień:</b> <a href='{o['lk_utr']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>🚌 Przylot: Lotnisko ➔ Centrum ↗</a>{str_link}{ics_btn}</div></div></div>"
                     h += "</div>"
                 return h + "</div>"
 
@@ -220,6 +238,10 @@ def wykonaj_skan(p):
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
+        if self.path.startswith("/api/ics?"):
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            ics = zbuduj_ics_podrozy(qs.get("t",["Podróż"])[0], qs.get("w",["2026-06-01"])[0], qs.get("p",["2026-06-04"])[0], qs.get("gt",["08:00"])[0], qs.get("gp",["20:00"])[0], qs.get("o",[""])[0])
+            self.send_response(200); self.send_header("Content-Type","text/calendar; charset=utf-8"); self.send_header("Content-Disposition","attachment; filename=podroz.ics"); self.end_headers(); self.wfile.write(ics.encode("utf-8")); return
         if self.path == "/api/historia":
             self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(json.dumps(pobierz_liste_historii()).encode()); return
         if self.path.startswith("/api/budzet"):
