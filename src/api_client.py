@@ -162,7 +162,10 @@ def oblicz_budzet_tokenow(odblokuj_rezerwe=False):
     }
 
 
-def oszacuj_koszt_skanu(lotniska, miesiace, tryb="3", stops=1, max_r=150, cel="ALL", odblokuj=False):
+def oszacuj_koszt_skanu(lotniska, miesiace, tryb="3", stops=1, max_r=150, cel="ALL", odblokuj=False, samoloty=True):
+    if not samoloty:
+        b = oblicz_budzet_tokenow(odblokuj)
+        return {"ok": True, "okna_razem": 0, "z_cache": 0, "nowe_zapytania": 0, "szac_koszt": 0, "szac_sek": 1, "wolne": b["wolne"], "etykieta": b["etykieta"], "wystarczy": True}
     """Wylicza ile zapytan nie ma w 7-dniowym cache i porownuje z dostepna pula."""
     import time
     from calendar_sync import generuj_okna, generuj_okna_wakacyjne

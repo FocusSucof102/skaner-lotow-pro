@@ -106,7 +106,7 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
     <div><label>Max City Break (zł)</label><input type='number' id='max_cb' value='250'></div>
     <div><label>Max Robocze (zł)</label><input type='number' id='max_r' value='150'></div>
   </div>
-  <label class='chk-grid' style='margin-bottom:10px;display:inline-flex'><input type='checkbox' id='ladowe' checked><span id='lblBus'>Pociągi i Autobusy z Wrocławia (PKP / FlixBus / KD)</span></label><br>
+  <div style='display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px'><label class='chk-grid' style='display:inline-flex'><input type='checkbox' id='samoloty' checked onchange='policzKosztSkanu()'><span>✈️ Samoloty (API)</span></label><label class='chk-grid' style='display:inline-flex'><input type='checkbox' id='pociagi' checked><span>🚆 Pociągi (0 tok.)</span></label><label class='chk-grid' style='display:inline-flex'><input type='checkbox' id='autobusy' checked><span>🚌 Autobusy (0 tok.)</span></label></div>
   <button type='button' id='btnStartSkan' class='go' onclick='startSkan()'>🔍 Szukaj połączeń</button> <button type='button' class='stop' onclick='stopSkan()'>⏹ Przerwij</button>
   <div style='margin-top:8px;font-size:0.8rem;color:#58a6ff' id='stat'>Gotowy.</div>
   <div class='p-wrap'><div class='p-fill' id='pFill'></div></div>
@@ -216,7 +216,7 @@ async function startSkan(){
   let miesiace=(mTryb==="ALL")?["ALL"]:[...document.querySelectorAll('.m-item:checked')].map(e=>e.value);
   let celVal=document.getElementById('cel').value.trim() || 'ALL';
   let unl=document.getElementById('odblokujRezerwe')&&document.getElementById('odblokujRezerwe').checked;
-  let dane={lotniska,miesiace,tryb:document.getElementById('tryb').value,cel:celVal,stops:document.getElementById('stops').value,max_w:document.getElementById('max_w').value,max_cb:document.getElementById('max_cb').value,max_r:document.getElementById('max_r').value,ladowe:document.getElementById('ladowe').checked,odblokuj:unl};
+  let dane={lotniska,miesiace,tryb:document.getElementById('tryb').value,cel:celVal,stops:document.getElementById('stops').value,max_w:document.getElementById('max_w').value,max_cb:document.getElementById('max_cb').value,max_r:document.getElementById('max_r').value,samoloty:document.getElementById('samoloty').checked,pociagi:document.getElementById('pociagi').checked,autobusy:document.getElementById('autobusy').checked,ladowe:true,odblokuj:unl,samoloty:document.getElementById('samoloty')?document.getElementById('samoloty').checked:true};
   await fetch('/szukaj',{method:'POST',body:JSON.stringify(dane)});
 }
 async function stopSkan(){await fetch('/stop',{method:'POST'});}

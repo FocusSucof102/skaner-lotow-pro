@@ -123,7 +123,7 @@ def wykonaj_skan(p):
             cache = wczytaj_bezpieczny_cache(CACHE_FILE)
             ts, wyniki, licznik, zuzyto_live, t_start, mapa_kal = time.time(), [], 0, 0, time.time(), wczytaj_zdarzenia()
 
-            for st in lotniska:
+            for st in (lotniska if p.get("samoloty", True) else []):
                 doj_h, doj_k, doj_op, doj_lk = DOJAZD_Z_WRO.get(st, (3.0, 120, "Dojazd PKP / FlixBus z Wrocławia", "https://rozklad-pkp.pl"))
                 for w, pw, gw, gp, et, lmax, typ in zad:
                     if STAN["stop"]: break
@@ -275,7 +275,7 @@ class Handler(BaseHTTPRequestHandler):
             if it: STAN["html"] = it["html"]; STAN["wersja_wynikow"] += 1; STAN["postep"] = "📚 Wczytano: " + it["etykieta"]
             self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(json.dumps({"ok":bool(it)}).encode())
         elif self.path == "/api/koszt":
-            wyn = oszacuj_koszt_skanu(body.get("lotniska"), body.get("miesiace"), body.get("tryb","3"), body.get("stops",1), body.get("max_r",150), body.get("cel","ALL"), bool(body.get("odblokuj")))
+            wyn = oszacuj_koszt_skanu(body.get("lotniska"), body.get("miesiace"), body.get("tryb","3"), body.get("stops",1), body.get("max_r",150), body.get("cel","ALL"), bool(body.get("odblokuj")), bool(body.get("samoloty", True)))
             self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(json.dumps(wyn).encode("utf-8"))
         elif self.path == "/tlumacz":
             txt_in = body.get("txt", "").strip()
