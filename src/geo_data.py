@@ -189,18 +189,27 @@ NOCLEG_ZA_NOC_PLN = {
     "LIS": 220, "MLA": 190, "ATH": 185, "LCA": 190, "PRG": 185, "VIE": 240, "BER": 230
 }
 
+CENTRUM_NOCLEG_MAP = {
+    "BVA": "Paris City Centre", "ORY": "Paris City Centre", "CDG": "Paris City Centre",
+    "STN": "Central London", "LTN": "Central London", "LGW": "Central London", "LHR": "Central London",
+    "BGY": "Milan City Centre", "CIA": "Rome City Centre", "FCO": "Rome City Centre",
+    "BCN": "Barcelona City Centre", "MAD": "Madrid City Centre", "TRF": "Oslo City Centre",
+    "Wien Erdberg": "Wien Innere Stadt", "Berlin ZOB": "Berlin Mitte"
+}
+
 def szacuj_nocleg(kod_lub_miasto, kraj, wylot, powrot, tryb_typ):
-    """Wylicza liczbe nocy, szacowany koszt noclegu (1 os.) oraz link Booking z datami."""
+    """Szuka noclegow wylacznie w centrum miasta (max 3 km od centrum), omijajac lotniska i obrzeza."""
     import urllib.parse
     from datetime import date
     if tryb_typ == "CB":
         return 0, 0, ""
     noce = max(1, (date.fromisoformat(powrot) - date.fromisoformat(wylot)).days)
-    kl = str(kod_lub_miasto or "").strip().upper()
-    stawka = NOCLEG_ZA_NOC_PLN.get(kl, 210)
-    miasto_q = str(kod_lub_miasto or kraj or "").split("—")[0].strip()
-    if len(miasto_q) > 4 and miasto_q[3] == " " and miasto_q[:3].isupper():
-        miasto_q = miasto_q[4:].strip()
-    q = urllib.parse.quote(miasto_q)
-    lk = ("https://www.booking." + f"com/searchresults.pl.html?ss={q}&checkin={wylot}&checkout={powrot}&group_adults=1&no_rooms=1")
+    kl = str(kod_lub_miasto or "").strip()
+    stawka = NOCLEG_ZA_NOC_PLN.get(kl.upper(), 210)
+    raw = str(kraj or kl).split("—")[0].strip()
+    if len(raw) > 4 and raw[3] == " " and raw[:3].isupper():
+        raw = raw[4:].strip()
+    cel_nocleg = CENTRUM_NOCLEG_MAP.get(kl.upper()) or CENTRUM_NOCLEG_MAP.get(kl) or f"{raw} City Centre"
+    q = urllib.parse.quote(cel_nocleg)
+    lk = ("https://www.booking." + f"com/searchresults.pl.html?ss={q}&checkin={wylot}&checkout={powrot}&group_adults=1&no_rooms=1&order=distance_from_search&nflt=distance%3D3000")
     return noce, noce * stawka, lk
