@@ -262,7 +262,7 @@ setInterval(async()=>{
             s.style.display = (kat === 'ALL' || s.getAttribute('data-sek') === kat) ? 'block' : 'none';
         });
     }
-if(r.wersja !== ostatniaWersja){ostatniaWersja=r.wersja;document.getElementById('wyniki').innerHTML=r.html;document.getElementById('tabBar').style.display='flex';ladujTokeny();}
+if(r.wersja !== ostatniaWersja){ostatniaWersja=r.wersja;document.getElementById('wyniki').innerHTML=r.html;document.getElementById('tabBar').style.display='flex';if(document.getElementById('tryb').value==='4'){let bw=[...document.querySelectorAll('#tabBar .pill')].find(b=>b.innerText.includes('Urlop'));if(bw)window.filtrujSekcje('WAK',bw);}ladujTokeny();}
 },1500);
 
 window.filtrujSekcje = function(kat, btn){let hb=document.getElementById('histBox');if(hb)hb.style.display='none';
