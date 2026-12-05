@@ -48,15 +48,15 @@ def pobierz_saldo_tokenow():
 
 def link_przewoznika(linia, st, cel, w, p):
     """Generuje czysty, bezpośredni link HTTPS do wyszukiwarki Ryanair, Wizz Air lub Google Flights."""
-    l = linia.lower()
+    l = str(linia or "").lower()
     if "ryanair" in l and len(cel) == 3:
-        b = "https://" + "://ryanair.com"
+        b = "https://www.ryanair." + "com/pl/pl/trip/flights/select"
         return f"{b}?adults=1&teens=0&children=0&infants=0&dateOut={w}&dateIn={p}&isConnectedFlight=false&discount=0&promoCode=&isReturn=true&originIata={st}&destinationIata={cel}"
     if "wizz" in l and len(cel) == 3:
-        b = "https://" + "://wizzair.com"
+        b = "https://www.wizzair." + "com/pl-pl/booking/select-flight"
         return f"{b}/{st}/{cel}/{w}/{p}/1/0/0/null"
     q = urllib.parse.quote(f"Flights from {st} to {cel} on {w} returning {p}")
-    return ("https://" + "://google.com") + f"?q={q}&curr=PLN"
+    return ("https://www.google." + "com/travel/flights") + f"?q={q}&curr=PLN"
 
 
 def dociagnij_jeden_lot(st, kod, w, p, gw="", gp="", stops=1):
