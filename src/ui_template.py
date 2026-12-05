@@ -216,7 +216,7 @@ async function pokazHistorie(btn){
   let lst=await(await fetch('/api/historia')).json();
   hb.innerHTML=lst.length?'<b>📚 Zapisane raporty (7 dni — 0 tokenów):</b><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">'+lst.map(x=>`<button type='button' class='pill' style='text-align:left' onclick="wczytajHist('${x.id}')">📄 ${x.etykieta}</button>`).join('')+'</div>':'📭 Brak zapisanych skanów z ostatnich 7 dni.';
 }
-async function wczytajHist(id){await fetch('/api/historia/wczytaj',{method:'POST',body:JSON.stringify({id})});document.getElementById('histBox').style.display='none';}
+async function wczytajHist(id){await fetch('/api/historia/wczytaj',{method:'POST',body:JSON.stringify({id})});document.getElementById('histBox').style.display='none';document.getElementById('tabBar').style.display='flex';let b0=document.querySelector('#tabBar .pill');if(b0)window.filtrujSekcje('ALL',b0);}
 async function ladujTokeny(){
   window.odswiezBudzet();
 }
