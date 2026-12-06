@@ -22,13 +22,17 @@ def wyslij_powiadomienie_telegram(oferty, saldo_info):
     if not oferty:
         linie.append("Brak nowych ofert poniżej założonego budżetu w tym tygodniu.")
     else:
-        linie.append(f"Znaleziono <b>{len(oferty)}</b> okazji! Top 8 najtańszych:\n")
-        for o in oferty[:8]:
-            linie.append(
-                f"• <b>{o['start']} ➔ {o['flaga']} {o['cel']}</b>\n"
-                f"  📅 {o['wylot']} / {o['powrot']} ({o['et']})\n"
-                f"  💰 <b>{o['razem']} zł</b> (bilet {o['cena']} zł) • {o['linia']}"
-            )
+        loty = [o for o in oferty if o.get("kod") != "BUS"][:6]
+        ladowe = [o for o in oferty if o.get("kod") == "BUS"][:4]
+        linie.append(f"Znaleziono <b>{len(oferty)}</b> okazji (loty: {len([o for o in oferty if o.get('kod') != 'BUS'])}, lądowe: {len([o for o in oferty if o.get('kod') == 'BUS'])}):\n")
+        if loty:
+            linie.append("✈️ <b>TOP LOTY:</b>")
+            for o in loty:
+                linie.append(f"• <b>{o['start']} ➔ {o['flaga']} {o['cel']}</b> ({o['wylot']} / {o['powrot']}) — <b>{o['razem']} zł</b> (bilet {o['cena']} zł, {o['linia']})")
+        if ladowe:
+            linie.append("\n🚆 <b>TOP POCIĄGI / AUTOBUSY:</b>")
+            for o in ladowe:
+                linie.append(f"• <b>{o['start']} ➔ {o['flaga']} {o['cel']}</b> ({o['wylot']} / {o['powrot']}) — <b>{o['razem']} zł</b> ({o['linia']})")
 
     linie.append(f"\n📊 Pozostałe kredyty API: <b>{saldo_info.get('pozostalo', 0)}/{saldo_info.get('limit', 250)}</b> (rezerwa ręczna: {saldo_info.get('rezerwa_reczna', 90)})")
     tekst = "\n".join(linie)
