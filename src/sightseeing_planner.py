@@ -41,25 +41,21 @@ def generuj_plan_zwiedzania_html(uid, kod, cel_nazwa, pobyt_h=12, punkt_startowy
     miasto = miasto_raw.split("(")[0].strip()
     klucz = "PRG" if "PRAG" in miasto.upper() else (miasto.upper() if miasto.upper() in BAZA_ATRAKCJI else k)
     dane = BAZA_ATRAKCJI.get(klucz) or {
-        "TOP": [(f"Stare Miasto i Główny Rynek ({miasto})","🚶 10–15 min spokojnego spaceru",f"Old Town {miasto}"),(f"Katedra / Zamek w centrum ({miasto})","🚶 8 min pieszo",f"Cathedral {miasto}"),(f"Bulwary lub park miejski ({miasto})","🚶 12 min pieszo",f"City Park {miasto}")],
-        "WIDOKI": [(f"Główny punkt widokowy w {miasto}","🚶 10 min pieszo",f"Viewpoint {miasto}"),(f"Spacer nad rzeką / wybrzeżem ({miasto})","🚶 15 min spokojnym tempem",f"Waterfront {miasto}")],
-        "SMAKI": [(f"Lokalny targ miejski ({miasto})","🚶 10 min pieszo",f"Market {miasto}"),(f"Tradycyjna restauracja lokalna","🚶 W centrum",f"Traditional restaurant {miasto}")],
-        "KULTURA": [(f"Główne Muzeum Miejskie ({miasto})","🚇 Komunikacja miejska 10 min",f"Museum {miasto}"),(f"Dzielnica zabytkowa ({miasto})","🚶 10 min pieszo",f"Historic center {miasto}")]
+        "TOP": [(f"Stare Miasto i Główny Rynek ({miasto})","🚶 10–15 min spokojnego spaceru",f"Old Town {miasto}"),(f"Katedra / Zamek w centrum ({miasto})","🚶 8 min pieszo",f"Cathedral {miasto}"),(f"Bulwary lub park miejski ({miasto})","🚶 12 min pieszo",f"City Park {miasto}"),(f"Dzielnica historyczna i rynek boczny ({miasto})","🚶 10 min pieszo",f"Historic Square {miasto}")],
+        "WIDOKI": [(f"Główny punkt widokowy w {miasto}","🚶 10 min pieszo",f"Viewpoint {miasto}"),(f"Spacer nad rzeką / wybrzeżem ({miasto})","🚶 15 min spokojnym tempem",f"Waterfront {miasto}"),(f"Taras / wzgórze widokowe ({miasto})","🚌 Autobus / tramwaj 10 min",f"Hill Viewpoint {miasto}")],
+        "SMAKI": [(f"Lokalny targ miejski ({miasto})","🚶 10 min pieszo",f"Market {miasto}"),(f"Tradycyjna restauracja lokalna","🚶 W centrum",f"Traditional restaurant {miasto}"),(f"Historyczna kawiarnia w {miasto}","🚶 5 min spacerem",f"Historic Cafe {miasto}")],
+        "KULTURA": [(f"Główne Muzeum Miejskie ({miasto})","🚇 Komunikacja miejska 10 min",f"Museum {miasto}"),(f"Dzielnica zabytkowa ({miasto})","🚶 10 min pieszo",f"Historic center {miasto}"),(f"Teatr / Opera w {miasto}","🚶 8 min pieszo",f"Opera House {miasto}")]
     }
     ile = 2 if pobyt_h <= 8 else (3 if pobyt_h <= 20 else 4)
     tryb_mapy = "walking" if str(kod).upper() == "BUS" else "transit"
-    kats = [("TOP","🏛️ Top"),("WIDOKI","🌅 Widoki"),("SMAKI","🍕 Smaki"),("KULTURA","🎨 Kultura")]
-    btns = "".join([f"<button type='button' class='pill {'active' if i==0 else ''}' style='padding:3px 7px;font-size:0.7rem' onclick=\"zmienPlanZwiedzania('{uid}','{kk}',this)\">{et}</button>" for i, (kk, et) in enumerate(kats)])
+    kats = (("TOP","🏛️ Top"),("WIDOKI","🌅 Widoki"),("SMAKI","🍕 Smaki"),("KULTURA","🎨 Kultura"))
+    btns = "".join([f"<button type='button' class='pill {'active' if i==0 else ''}' style='padding:3px 7px;font-size:0.7rem' onclick=zmienPlanZwiedzania('{uid}','{kk}',this)>{et}</button>" for i, (kk, et) in enumerate(kats)])
     bloki = []
     for i, (kk, _) in enumerate(kats):
-        lista = dane.get(kk, [])[:ile]
-        li = "".join([f"<li><b>{m}</b> <span style='color:#8b949e'>({tr})</span></li>" for m, tr, _ in lista])
-        punkty_gps = [p_g for _, _, p_g in lista]
-        orig = punkt_startowy or (punkty_gps[0] if punkty_gps else miasto)
-        dest = punkty_gps[-1] if punkty_gps else miasto
-        wps = "|".join(punkty_gps[:-1]) if punkt_startowy else "|".join(punkty_gps[1:-1])
-        q_o, q_d = urllib.parse.quote(orig), urllib.parse.quote(dest)
-        wp_par = f"&waypoints={urllib.parse.quote(wps)}" if wps else ""
-        lk_m = "https://www.google." + f"com/maps/dir/?api=1&origin={q_o}&destination={q_d}{wp_par}&travelmode={tryb_mapy}"
-        bloki.append(f"<div class='plan-kat-{uid}' data-kat='{kk}' style='display:{'block' if i==0 else 'none'};margin-top:6px'><ul style='margin:4px 0 6px 18px;padding:0'>{li}</ul><a href='{lk_m}' target='_blank' rel='noopener noreferrer' style='color:#74c69d;font-size:0.74rem;font-weight:bold'>🗺️ Otwórz trasę zwiedzania w Google Maps ({len(lista)} pkt) ↗</a></div>")
-    return f"<div style='margin-top:8px;padding:8px;background:rgba(31,111,235,0.1);border:1px solid #1f6feb55;border-radius:8px'><div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px'><b>🧭 Plan zwiedzania (~{int(pobyt_h)}h, spokojne tempo):</b><div style='display:flex;gap:4px;flex-wrap:wrap'>{btns}</div></div>{''.join(bloki)}</div>"
+        lista = dane.get(kk, ())
+        items_html = []
+        for idx_a, (m, tr, p_g) in enumerate(lista):
+            aid = f"{miasto}_{kk}_{idx_a}".replace("'", "")
+            items_html.append(f"<li class='atr-item' data-miasto='{miasto}' data-aid='{aid}' data-gps='{p_g}' data-nazwa='{m}' style='margin-bottom:4px;list-style:none'><label style='display:inline-flex;align-items:flex-start;gap:6px;cursor:pointer;color:#e6edf3;font-size:0.78rem;margin:0'><input type='checkbox' class='atr-chk' data-aid='{aid}' onchange=oznaczZwiedzone(this,'{miasto}','{aid}') style='width:auto;margin-top:2px'><span><b>{m}</b> <span style='color:#8b949e'>({tr})</span></span></label></li>")
+        bloki.append(f"<div class='plan-kat-{uid}' data-kat='{kk}' data-ile='{ile}' data-start='{punkt_startowy}' data-tryb='{tryb_mapy}' data-miasto='{miasto}' style='display:{'block' if i==0 else 'none'};margin-top:6px'><ul style='margin:4px 0 6px 2px;padding:0'>{''.join(items_html)}</ul><div style='display:flex;gap:8px;flex-wrap:wrap;align-items:center'><a class='gmaps-pin-link' href='#' target='_blank' rel='noopener noreferrer' onclick='otworzTraseSzpilki(this);return false;' style='background:#1f6feb;color:#fff;padding:5px 9px;border-radius:6px;text-decoration:none;font-size:0.73rem;font-weight:bold'>📍 Otwórz trasę ze szpilkami w Mapach Google ↗</a><button type='button' class='pill' style='padding:3px 7px;font-size:0.68rem' onclick='pokazZwiedzoneToggle(this)'>👁️ Pokaż zwiedzone</button></div></div>")
+    return f"<div style='margin-top:8px;padding:8px;background:rgba(31,111,235,0.1);border:1px solid #1f6feb55;border-radius:8px'><div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px'><b>🧭 Plan zwiedzania (~{int(pobyt_h)}h, spokojne tempo • ☑️ odhacz zwiedzone):</b><div style='display:flex;gap:4px;flex-wrap:wrap'>{btns}</div></div>{''.join(bloki)}</div>"

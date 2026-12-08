@@ -112,12 +112,18 @@ def zbuduj_dodatki_karty(uid, o, pog_txt, noce_cnt, pelny_budzet, srednia_c):
     stawka_dzien = 260 if any(x in k for x in ('STN','LTN','LGW','LHR','MAN','DUB','OSL','TRF','NYO','CPH','BVA','ORY','CDG','AMS','EIN')) else (140 if any(x in k for x in ('PRG','BUD','PRAGA','BUDAP')) else 185)
     kiesz = dni * stawka_dzien
     budzet_caly = pelny_budzet + kiesz
-    rzeczy = ["Dokumenty + karta płatnicza + powerbank", "Mały plecak 40x20x25 cm (Ryanair/Wizz)"]
+    czy_lot = (o.get('kod') != 'BUS')
+    rzeczy = ["Dokumenty + karta płatnicza + powerbank"]
+    if czy_lot:
+        rzeczy.append("Mały plecak 40x20x25 cm (limit Ryanair/Wizz)")
+    else:
+        rzeczy.append("Dowolny plecak / torba (brak limitów bagażu lotniczego i płynów 100 ml)")
     if "❄️" in pog_txt or "🧥" in pog_txt: rzeczy.append("Ciepła kurtka, czapka i wygodne nieprzemakalne buty")
     elif "🌧️" in pog_txt or "deszcz" in pog_txt: rzeczy.append("Kurtka przeciwdeszczowa / składany parasol")
     elif "☀️" in pog_txt: rzeczy.append("Okulary przeciwsłoneczne, krem UV i przewiewne ubrania")
     else: rzeczy.append("Bluza na wieczór i wygodne buty do chodzenia")
-    if noce_cnt > 0: rzeczy.append(f"Zestaw na {noce_cnt} noc(e) + mini kosmetyczka (płyny do 100 ml)")
+    if noce_cnt > 0:
+        rzeczy.append(f"Zestaw na {noce_cnt} noc(e)" + (" + mini kosmetyczka (płyny do 100 ml)" if czy_lot else " + kosmetyczka"))
     if any(x in k for x in ("STN","LTN","LGW","LHR","MAN","DUB","LONDYN","MANCHESTER","DUBLIN")): rzeczy.append("🔌 Przejściówka UK/IE (Typ G)")
     dw_start = o['opcje_tr'][0][0].split('->')[-1].rstrip(')') if (o.get('kod')=='BUS' and o.get('opcje_tr') and '->' in o['opcje_tr'][0][0]) else ''
     plan_h = generuj_plan_zwiedzania_html(uid, o.get('kod',''), o.get('cel',''), pob_h, dw_start)
@@ -196,6 +202,7 @@ def wykonaj_skan(p):
                             ostrz_audyt, lk_utr, lk_str = audyt_podrozy(st, f"{it['kod']} {it['miasto']}".strip(), it.get("kraj",""), w, pw, doj_h, "", po_noc)
                             kal.extend(ostrz_audyt)
                             razem = it["cena"] + t_koszt + (doj_k if st != "WRO" else 0)
+                            srednie_cel.setdefault(it["kod"], []).append(razem)
                             srednie_cel.setdefault(it['kod'], []).append(razem)
                             wyniki.append({"typ":typ,"start":st,"flaga":fl,"cel":f"{it['kod']} {it['miasto']}".strip(),"kod":it["kod"],"km":km,"t_min":t_min,"t_koszt":t_koszt,"opcje_tr":opcje_tr,"doj_h":doj_h,"doj_k":doj_k,"doj_op":doj_op,"doj_lk":doj_lk,"netto":c_netto,"n_kol":c_kol,"wylot":w,"powrot":pw,"et":et,"gt":it["gt"],"gp":it["gp"],"gw":it.get("gw",""),"gp_f":it.get("gp_f",""),"cena":it["cena"],"razem":razem,"linia":it["linia"],"kal":" | ".join(kal),"link":link_przewoznika(it["linia"],st,it["kod"] or it["miasto"],w,pw),"lk_utr":lk_utr,"lk_str":lk_str})
 
