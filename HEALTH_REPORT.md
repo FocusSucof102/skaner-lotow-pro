@@ -1,5 +1,5 @@
 # 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)
-- **Data audytu:** 2026-12-08 14:20:50
+- **Data audytu:** 2026-12-08 14:53:38
 - **Nadzór AI (Gemini):** 🟢 AKTYWNY
 - **Status ogólny:** 🟢 SPRAWNY (100% modułów OK)
 
@@ -24,5 +24,5 @@
 - ✅ travel_assistant.py: składnia Python OK.
 - ✅ ui_template.py: składnia Python OK.
 - ✅ web_app.py: składnia Python OK.
-- ✅ Test E2E API: aktywna pula 973 kredytów SerpApi (loty gotowe).
+- ✅ Test E2E API: aktywna pula 756 kredytów SerpApi (loty gotowe).
 - ✅ Test E2E Logistyka: funkcje obliczeń czasu i audytu zweryfikowane.

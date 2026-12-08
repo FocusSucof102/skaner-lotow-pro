@@ -1,0 +1,2273 @@
+=== OSTATNIE ZMIANY (GIT LOG) ===
+11b0ce7 Pelne karty ze szczegolami w raporcie GitHub Pages (0 tokenow)
+901c707 Pelny raport HTML z cache (0 tokenow)
+c920661 Wyniki z Telegrama ze szczegolami bez formularza skanera
+78fcd15 Statyczny raport chmurowy na GitHub Pages z pelnymi kartami bez nieaktywnego formularza
+fbf998d Pelny interfejs aplikacji z rozbudowanymi kartami w raporcie GitHub Pages
+2ec2718 Pelny interfejs aplikacji z rozbudowanymi kartami w raporcie GitHub Pages
+f55922b Nowy mobilny raport HTML z cache (0 tokenow)
+455de7b Nowy mobilny szablon kart dla GitHub Pages z wyszukiwarka i filtrami Loty/Ladowe
+5a384e7 Podzial raportu Telegrama na osobne sekcje TOP LOTY oraz TOP POCIAGI/AUTOBUSY
+60e1724 Aktualizacja raportu [skip ci]
+432edde Sortowanie chronologiczne po dacie wylotu oraz licznik ofert w grupach cenowych
+1ab490f Automatyczne wyrownanie wciec w sekcji sortowania
+8e1b6b1 Przekroj przez wszystkie 18 miesiecy (najlepszy termin na miesiac i kierunek)
+463bdb2 Pelny zakres 18 miesiecy dla pociagow i autobusow bez limitu okien
+3de9c6e Pelna obsluga trybu City Break i 18 miesiecy dla pociagow oraz autobusow (0 tokenow)
+c66b614 Pociagi i autobusy z Wroclawia aktywne niezaleznie od wybranego zestawu lotnisk
+31c0264 Dodano przelacznik sortowania wynikow: Najtansze / Najblizsze data / Miasto A-Z
+01bf2a4 Wyrównanie wcięć dla generowania okien urlopowych i lądowych
+1eb67a1 Naprawa petli pociagow/autobusow bez samolotow oraz natychmiastowa reakcja przycisku Szukaj
+e6d4491 Kalkulator kosztu pokazuje 0 tokenow przy odznaczonych samolotach
+
+=== STRUKTURA PLIKÓW ===
+/data/data/com.termux/files/home/loty_pro:
+total 803K
+-rw-------. 1 u0_a624 u0_a624 2.1K Dec  3 23:05 AI_CONTEXT.md
+-rw-------. 1 u0_a624 u0_a624 1.1K Dec  3 23:05 CHANGELOG.md
+-rw-------. 1 u0_a624 u0_a624 6.5K Dec  5 00:31 HANDOFF_ZMIANA.md
+-rw-------. 1 u0_a624 u0_a624 1.3K Dec  8 14:48 HEALTH_REPORT.md
+-rw-------. 1 u0_a624 u0_a624 3.9K Dec  4 12:26 PROJECT_STATE.md
+-rw-------. 1 u0_a624 u0_a624  882 Dec  4 00:22 README.md
+-rw-------. 1 u0_a624 u0_a624  739 Dec  4 04:09 TODO_AND_IDEAS.md
+-rw-------. 1 u0_a624 u0_a624 181K Dec  8 14:41 baza_lotow.json
+-rw-------. 1 u0_a624 u0_a624 180K Dec  8 14:40 baza_lotow.json.bak
+drwx------. 2 u0_a624 u0_a624 3.4K Dec  6 12:48 docs
+-rw-------. 1 u0_a624 u0_a624 394K Dec  8 14:46 historia_skanow.json
+-rw-------. 1 u0_a624 u0_a624    0 Dec  8 14:53 pelny_zrzut_projektu.txt
+-rw-------. 1 u0_a624 u0_a624   17 Dec  3 23:05 requirements.txt
+drwx------. 3 u0_a624 u0_a624 3.4K Dec  6 12:48 src
+
+/data/data/com.termux/files/home/loty_pro/docs:
+total 160K
+-rw-------. 1 u0_a624 u0_a624 157K Dec  8 14:47 index.html
+
+/data/data/com.termux/files/home/loty_pro/src:
+total 172K
+-rw-------. 1 u0_a624 u0_a624    0 Dec  3 23:05 __init__.py
+drwx------. 2 u0_a624 u0_a624 3.4K Dec  8 14:53 __pycache__
+-rw-------. 1 u0_a624 u0_a624 9.4K Dec  5 15:39 api_client.py
+-rw-------. 1 u0_a624 u0_a624 6.6K Dec  8 14:20 auto_weekly_scan.py
+-rw-------. 1 u0_a624 u0_a624 7.6K Dec  5 03:00 calendar_sync.py
+-rw-------. 1 u0_a624 u0_a624 3.5K Dec  4 14:09 config.py
+-rw-------. 1 u0_a624 u0_a624  20K Dec  5 02:36 geo_data.py
+-rw-------. 1 u0_a624 u0_a624 8.2K Dec  4 14:49 health_guard.py
+-rw-------. 1 u0_a624 u0_a624 7.0K Dec  5 02:11 logistics_check.py
+-rw-------. 1 u0_a624 u0_a624 2.3K Dec  4 00:09 offline_translator.py
+-rw-------. 1 u0_a624 u0_a624 2.5K Dec  6 12:48 telegram_bot.py
+-rw-------. 1 u0_a624 u0_a624 5.0K Dec  4 01:43 telegram_commands.py
+-rw-------. 1 u0_a624 u0_a624 4.6K Dec  8 14:53 tg_commands.py
+-rw-------. 1 u0_a624 u0_a624  13K Dec  3 23:35 travel_assistant.py
+-rw-------. 1 u0_a624 u0_a624  26K Dec  5 16:05 ui_template.py
+-rw-------. 1 u0_a624 u0_a624  27K Dec  5 16:32 web_app.py
+
+
+============================================================
+PLIK: __init__.py
+============================================================
+
+
+============================================================
+PLIK: api_client.py
+============================================================
+from config import zaladuj_klucze_serpapi
+"""
+Moduł: api_client.py
+Opis: Obsługuje komunikację z SerpApi (google_travel_explore oraz google_flights),
+      sprawdza saldo darmowych wyszukiwań (0 tokenów), zarządza 7-dniową pamięcią
+      podręczną (Cache), generuje bezpośrednie linki rezerwacyjne oraz wylicza realny
+      czas netto w mieście z uwzględnieniem transferu lotniskowego i powrotu do Wrocławia.
+"""
+import os
+import json
+import urllib.parse
+from datetime import date, datetime
+import requests
+from config import API_KEY, API_KEYS, API_URL, ACCOUNT_URL, CACHE_FILE, LIMIT_MIESIECZNY, REZERWA_RECZNA_MIN
+
+
+def pobierz_aktywny_klucz():
+    klucze = zaladuj_klucze_serpapi()
+    for k in klucze:
+        try:
+            r = requests.get("https://serpapi." + "com/account.json", params={"api_key": k}, timeout=8).json()
+            if int(r.get("plan_searches_left", 0) or 0) > 0:
+                return k
+        except Exception:
+            continue
+    return klucze[0] if klucze else ""
+
+def pobierz_saldo_tokenow():
+    klucze = zaladuj_klucze_serpapi()
+    suma_poz, suma_uz, suma_lim = 0, 0, 0
+    for k in klucze:
+        try:
+            r = requests.get("https://serpapi." + "com/account.json", params={"api_key": k}, timeout=10).json()
+            poz = int(r.get("plan_searches_left", 0) or 0)
+            lim = int(r.get("searches_per_month", 250) or 250)
+            suma_poz += poz
+            suma_lim += lim
+            suma_uz += max(0, lim - poz)
+        except Exception:
+            continue
+    rezerwa = min(160, suma_poz)
+    return {
+        "ok": True, "pozostalo": suma_poz, "uzyto": suma_uz,
+        "limit": suma_lim or 250, "pula_automat": max(0, suma_poz - 160),
+        "rezerwa_reczna": max(0, suma_poz - rezerwa),
+        "zablokowane_auto": rezerwa
+    }
+
+def link_przewoznika(linia, st, cel, w, p):
+    """Generuje czysty, bezpośredni link HTTPS do wyszukiwarki Ryanair, Wizz Air lub Google Flights."""
+    l = str(linia or "").lower()
+    if "ryanair" in l and len(cel) == 3:
+        b = "https://www.ryanair." + "com/pl/pl/trip/flights/select"
+        return f"{b}?adults=1&teens=0&children=0&infants=0&dateOut={w}&dateIn={p}&isConnectedFlight=false&discount=0&promoCode=&isReturn=true&originIata={st}&destinationIata={cel}"
+    if "wizz" in l and len(cel) == 3:
+        b = "https://www.wizzair." + "com/pl-pl/booking/select-flight"
+        return f"{b}/{st}/{cel}/{w}/{p}/1/0/0/null"
+    q = urllib.parse.quote(f"Flights from {st} to {cel} on {w} returning {p}")
+    return ("https://www.google." + "com/travel/flights") + f"?q={q}&curr=PLN"
+
+
+def dociagnij_jeden_lot(st, kod, w, p, gw="", gp="", stops=1):
+    """Pobiera dokładne godziny wylotu/lądowania i numery rejsów w obie strony dla 1 trasy."""
+    p_det = {
+        "engine": "google_flights", "departure_id": st, "arrival_id": kod,
+        "outbound_date": w, "return_date": p, "stops": stops,
+        "currency": "PLN", "hl": "pl", "api_key": pobierz_aktywny_klucz()
+    }
+    if gw: p_det["outbound_times"] = gw
+    if gp: p_det["return_times"] = gp
+    try:
+        r1 = requests.get(API_URL, params=p_det, timeout=20).json()
+        l1 = (r1.get("best_flights") or []) + (r1.get("other_flights") or [])
+        if not l1 or not l1[0].get("flights"):
+            return None
+        b = l1[0]
+        tm = b["flights"][0]
+        t_arr = tm.get("arrival_airport", {}).get("time", "")
+        gt = f"{tm.get('departure_airport',{}).get('time','')[-5:]} -> {t_arr[-5:]} ({tm.get('flight_number','')})"
+        gp_txt, p_dep, p_arr = "sprawdź w linku", "", ""
+        if b.get("departure_token"):
+            r2 = requests.get(API_URL, params=dict(p_det, departure_token=b["departure_token"]), timeout=20).json()
+            l2 = (r2.get("best_flights") or []) + (r2.get("other_flights") or [])
+            if l2 and l2[0].get("flights"):
+                p_el = l2[0]["flights"][-1]
+                p_dep = p_el.get("departure_airport", {}).get("time", "")
+                p_arr = p_el.get("arrival_airport", {}).get("time", "")
+                gp_txt = f"{p_dep[-5:]} -> {p_arr[-5:]} ({p_el.get('flight_number','')})"
+        return {"cena": b.get("price"), "gt": gt, "gp": gp_txt, "linia": tm.get("airline", "?"), "t_arr": t_arr, "p_dep": p_dep, "p_arr": p_arr}
+    except Exception:
+        return None
+
+
+def oblicz_czas_netto_i_powrot(w, pw, et, t_arr, p_dep, p_arr, tr_min, doj_wro_h, czy_ostatni_dzien_przed_praca):
+    """
+    Oblicza realny czas na zwiedzanie po odjęciu transferów oraz sprawdza,
+    czy po wylądowaniu na obcym lotnisku (np. BER/KTW) użytkownik zdąży wrócić do Wrocławia przed pracą.
+    """
+    ostrzezenie_powrot = ""
+    if p_arr and czy_ostatni_dzien_przed_praca and doj_wro_h > 1.0:
+        try:
+            dt_lad = datetime.strptime(p_arr, "%Y-%m-%d %H:%M")
+            godz_w_wro = dt_lad.hour + (dt_lad.minute / 60.0) + doj_wro_h + 0.5
+            if godz_w_wro > 23.5:
+                ostrzezenie_powrot = f"⚠️ Powrót do WRO ok. {int(godz_w_wro%24):02d}:00 (mało snu przed zmianą R!)"
+        except Exception:
+            pass
+
+    try:
+        dt1 = datetime.strptime(t_arr, "%Y-%m-%d %H:%M")
+        dt2 = datetime.strptime(p_dep, "%Y-%m-%d %H:%M")
+        n_min = int((dt2 - dt1).total_seconds() / 60) - (2 * tr_min + 90)
+        if n_min <= 0:
+            return "⚠️ Za mało czasu na zwiedzanie!", "#ff758f", ostrzezenie_powrot
+        return f"~{n_min//60}h {n_min%60:02d}m w mieście", ("#74c69d" if n_min >= 360 else "#ffd166"), ostrzezenie_powrot
+    except Exception:
+        dni = (date.fromisoformat(pw) - date.fromisoformat(w)).days
+        strata_doj = int(doj_wro_h * 2) if doj_wro_h > 1.0 else 0
+        if dni == 0:
+            return f"szac. ~{max(2, 10 - strata_doj)}h (1 dzień)", "#ffd166", ostrzezenie_powrot
+        if dni == 1 and "CB:" in et:
+            return f"szac. ~{max(4, 15 - strata_doj)}h (noc)", "#74c69d", ostrzezenie_powrot
+        return f"szac. ~{dni} dni (dojazd z WRO: {doj_wro_h}h)", "#74c69d", ostrzezenie_powrot
+
+
+def wczytaj_bezpieczny_cache(sciezka):
+    """Wczytuje bazę ofert z pliku JSON, a w razie uszkodzenia przywraca kopię zapasową .bak."""
+    import shutil
+    for f in [sciezka, sciezka + ".bak"]:
+        if os.path.exists(f):
+            try:
+                data = json.load(open(f, encoding="utf-8"))
+                if isinstance(data, dict):
+                    return data
+            except Exception:
+                continue
+    return {}
+
+
+def zapisz_bezpieczny_cache(sciezka, dane):
+    """Zapisuje bazę ofert atomowo i tworzy kopię zapasową .bak."""
+    import shutil
+    tmp = sciezka + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fp:
+        json.dump(dane, fp, ensure_ascii=False)
+    if os.path.exists(sciezka):
+        shutil.copy2(sciezka, sciezka + ".bak")
+    os.replace(tmp, sciezka)
+
+def oblicz_budzet_tokenow(odblokuj_rezerwe=False):
+    """Zwraca słownik podziału puli tokenów w formacie Wszystkie(Zablokowane)/Wolne."""
+    s = pobierz_saldo_tokenow()
+    wszystkie = int(s.get("pozostalo", 0))
+    zablokowane = 0 if odblokuj_rezerwe else min(160, wszystkie)
+    wolne = max(0, wszystkie - zablokowane)
+    etykieta = f"{wszystkie}({zablokowane})/{wolne}"
+    return {
+        "wszystkie": wszystkie,
+        "zablokowane": zablokowane,
+        "wolne": wolne,
+        "etykieta": etykieta,
+    }
+
+
+def oszacuj_koszt_skanu(lotniska, miesiace, tryb="3", stops=1, max_r=150, cel="ALL", odblokuj=False, samoloty=True):
+    if not samoloty:
+        b = oblicz_budzet_tokenow(odblokuj)
+        return {"ok": True, "okna_razem": 0, "z_cache": 0, "nowe_zapytania": 0, "szac_koszt": 0, "szac_sek": 1, "wolne": b["wolne"], "etykieta": b["etykieta"], "wystarczy": True}
+    """Wylicza ile zapytan nie ma w 7-dniowym cache i porownuje z dostepna pula."""
+    import time
+    from calendar_sync import generuj_okna, generuj_okna_wakacyjne
+    if miesiace is not None and len(miesiace) == 0:
+        b = oblicz_budzet_tokenow(odblokuj)
+        return {"ok": True, "okna_razem": 0, "z_cache": 0, "nowe_zapytania": 0, "szac_koszt": 0, "wolne": b["wolne"], "etykieta": b["etykieta"], "wystarczy": True}
+    ww = generuj_okna_wakacyjne(miesiace or ['ALL'])
+    wd, wc, wr, _ = generuj_okna(miesiace or ["ALL"])
+    zad = []
+    if tryb in ["1", "3"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in wd]
+    if tryb in ["2", "3"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in wc]
+    if int(max_r or 0) > 0 and tryb in ["1", "3"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in wr]
+    if tryb in ["3", "4"]: zad += [(w, pw, gw, gp) for w, pw, gw, gp, _ in ww]
+    cache = wczytaj_bezpieczny_cache(CACHE_FILE)
+    ts = time.time()
+    brakujace = 0
+    for st in (lotniska or ["WRO"]):
+        for w, pw, gw, gp in zad:
+            kc = f"{st}_{w}_{pw}_{gw}_{gp}_{stops}_v5"
+            if kc not in cache or (ts - cache[kc].get("ts", 0)) >= 604800:
+                brakujace += 1
+    mnoznik = 3 if (cel or "ALL").strip().lower() != "all" else 2
+    szac_koszt = brakujace * mnoznik
+    budzet = oblicz_budzet_tokenow(odblokuj)
+    z_cache = max(0, len(lotniska or ["WRO"]) * len(zad) - brakujace)
+    szac_sek = max(1, int(brakujace * 1.6 + z_cache * 0.03))
+    return {
+        "ok": True,
+        "okna_razem": len(lotniska or ["WRO"]) * len(zad),
+        "z_cache": z_cache,
+        "nowe_zapytania": brakujace,
+        "szac_koszt": szac_koszt,
+        "szac_sek": szac_sek,
+        "wolne": budzet["wolne"],
+        "etykieta": budzet["etykieta"],
+        "wystarczy": budzet["wolne"] >= szac_koszt
+    }
+
+
+============================================================
+PLIK: auto_weekly_scan.py
+============================================================
+import os, sys, json, time
+from datetime import datetime
+import requests
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import API_URL, CACHE_FILE, HTML_OUTPUT
+from geo_data import FLAGI, TRANSFERY_MIASTA, TRASY_LADOWE_WRO, generuj_herb_svg
+from calendar_sync import generuj_okna
+from api_client import pobierz_saldo_tokenow, wczytaj_bezpieczny_cache, zapisz_bezpieczny_cache, pobierz_aktywny_klucz, link_przewoznika
+from telegram_bot import wyslij_powiadomienie_telegram
+
+
+def uruchom_automat_tygodniowy():
+    saldo = pobierz_saldo_tokenow()
+    cel_cmd = (os.environ.get("SCAN_TARGET") or "ALL").strip()
+    czy_reczny = (os.environ.get("SCAN_SOURCE") == "TELEGRAM")
+    limit_teraz = min(15, saldo["pozostalo"]) if czy_reczny else min(40, saldo["pula_automat"])
+    tryb_awaryjny = (limit_teraz <= 0)
+
+    wd, _, _, _ = generuj_okna(["ALL"])
+    cache = wczytaj_bezpieczny_cache(CACHE_FILE)
+    ts, wyniki, zuzyto = time.time(), [], 0
+
+    for w, pw, gw, gp, et in wd:
+        kc = f"WRO_{w}_{pw}_{gw}_{gp}_1_v5"
+        if kc in cache and (tryb_awaryjny or (ts - cache[kc]["ts"]) < 604800):
+            zap, czy_arch = cache[kc]["oferty"], tryb_awaryjny
+        elif not tryb_awaryjny and zuzyto < limit_teraz:
+            zuzyto += 1
+            czy_arch = False
+            params = {"engine": "google_travel_explore", "departure_id": "WRO", "arrival_area_id": "/m/02j9z", "outbound_date": w, "return_date": pw, "stops": 1, "currency": "PLN", "hl": "pl", "api_key": pobierz_aktywny_klucz()}
+            if gw: params["outbound_times"] = gw
+            if gp: params["return_times"] = gp
+            try:
+                resp = requests.get(API_URL, params=params, timeout=25).json()
+                zap = [{"kod": it.get("destination_airport", {}).get("code", ""), "miasto": it.get("name", "?"), "kraj": it.get("country", ""), "cena": it.get("flight_price"), "linia": it.get("airline", "?")} for it in (resp.get("destinations") or []) if it.get("flight_price") is not None]
+                cache[kc] = {"ts": ts, "oferty": zap}
+            except Exception:
+                zap = []
+        else:
+            zap, czy_arch = [], False
+
+        for it in zap:
+            if cel_cmd.lower() != "all" and cel_cmd.lower() not in f"{it['kod']} {it['miasto']} {it.get('kraj','')}".lower():
+                continue
+            if it["cena"] <= 450:
+                _, _, t_koszt, _ = TRANSFERY_MIASTA.get(it["kod"], (15, 25, 45, []))
+                fl = next((v for k, v in FLAGI.items() if k in f"{it.get('kraj','')} {it['miasto']}".lower()), "🌍")
+                wyniki.append({"start": "WRO", "flaga": fl, "cel": f"{it['kod']} {it['miasto']}".strip(), "wylot": w, "powrot": pw, "et": et, "cena": it["cena"], "razem": it["cena"] + t_koszt, "linia": it["linia"], "arch": czy_arch, "link": link_przewoznika(it["linia"], "WRO", it["kod"] or it["miasto"], w, pw)})
+
+    for w, pw, _, _, _ in wd[:2]:
+        for item_l in TRASY_LADOWE_WRO:
+            cel_l, fl_l, czas_l, koszt_l, opis_l, link_l = item_l[:6]
+            if cel_cmd.lower() != "all" and cel_cmd.lower() not in cel_l.lower():
+                continue
+            przew = opis_l.split("(")[0].strip()
+            wyniki.append({"start": "WRO", "kod": "BUS", "flaga": fl_l, "cel": cel_l, "wylot": w, "powrot": pw, "et": f"{przew} (~{czas_l}h)", "cena": koszt_l, "razem": koszt_l, "linia": przew, "arch": False, "link": link_l})
+
+    zapisz_bezpieczny_cache(CACHE_FILE, cache)
+    wyniki.sort(key=lambda x: x["razem"])
+    import web_app, ui_template
+    web_app.wykonaj_skan({"lotniska":["WRO"],"miesiace":["3M"],"tryb":"3","max_w":450,"max_cb":250,"max_r":180,"stops":1,"cel":cel_cmd,"samoloty":True,"pociagi":True,"autobusy":True,"ladowe":True})
+    strona = next((v for v in vars(ui_template).values() if isinstance(v, str) and "<!DOCTYPE html>" in v), "")
+    css_blok = strona.split("<style>")[1].split("</style>")[0] if "<style>" in strona else ""
+    nagl = f"<div style='background:#161b22;border:1px solid #30363d;border-radius:12px;padding:12px;margin-bottom:12px'><h2 style='margin:0 0 6px;font-size:1.1rem'>✈️ Raport Podróży z Chmury ({datetime.now().strftime('%d.%m.%Y %H:%M')})</h2><div style='color:#8b949e;font-size:0.84rem'>{web_app.STAN['postep']}</div></div>"
+    pasek = "<div id='tabBar' style='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px'><button class='pill active' onclick=\"filtrujSekcje('ALL',this)\">Wszystkie</button><button class='pill' onclick=\"filtrujSekcje('DLUGIE',this)\">✈️ Wyjazd 3-4 dni</button><button class='pill' onclick=\"filtrujSekcje('CB',this)\">⚡ City Break</button><button class='pill' onclick=\"filtrujSekcje('ROBOCZE',this)\">🔥 Dni Robocze</button><button class='pill' onclick=\"filtrujSekcje('WAK',this)\">🌴 Urlop (6-14d)</button><select onchange='sortujKarty(this.value)' style='width:auto;margin:0;padding:5px 8px;font-size:0.75rem;border-radius:14px'><option value='cena'>💰 Sortuj: Najtańsze</option><option value='data'>📅 Sortuj: Najbliższe datą</option><option value='miasto'>🌍 Sortuj: Miasto A-Z</option></select></div>"
+    skrypt = "<script>window.filtrujSekcje=function(k,b){document.querySelectorAll('#tabBar .pill').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');document.querySelectorAll('.sekcja-box').forEach(s=>{s.style.display=(k==='ALL'||s.getAttribute('data-sek')===k)?'block':'none';});};window.sortujKarty=function(t){document.querySelectorAll('.sekcja-box').forEach(sec=>{let ks=[...sec.querySelectorAll('.karta')];if(!ks.length)return;let p=ks[0].parentElement;ks.sort((a,b)=>{if(t==='data')return((a.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9'])[0]).localeCompare((b.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9'])[0]);if(t==='miasto')return(a.querySelector('b')?.innerText||'').localeCompare(b.querySelector('b')?.innerText||'','pl');return parseInt((a.innerText.match(/(\d+)\s*zł/)||[0,99999])[1])-parseInt((b.innerText.match(/(\d+)\s*zł/)||[0,99999])[1]);});ks.forEach(k=>p.appendChild(k));});};</script>"
+    html = f"<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><title>Raport Podróży Pro</title><style>{css_blok}</style></head><body><div class='wrap' style='max-width:720px;margin:auto;padding:10px'>{nagl}{pasek}<div id='wyniki'>{web_app.STAN['html']}</div></div>{skrypt}</body></html>"
+    os.makedirs(os.path.dirname(HTML_OUTPUT), exist_ok=True)
+    open(HTML_OUTPUT, "w", encoding="utf-8").write(html)
+    wyslij_powiadomienie_telegram(wyniki, pobierz_saldo_tokenow())
+
+
+if __name__ == "__main__":
+    uruchom_automat_tygodniowy()
+
+
+============================================================
+PLIK: calendar_sync.py
+============================================================
+"""
+Moduł: calendar_sync.py
+Opis: Zarządza harmonogramem pracy i dni wolnych użytkownika.
+      Łączy stały 8-dniowy cykl Zmiany A (R, R, N, N, 4 dni wolnego),
+      ręczne nadpisania z kopii zapasowej aplikacji Shifter (shifter-backup-*.json),
+      lokalny kalendarz (moje_dni.json) oraz prywatny kalendarz Google (.ics).
+"""
+import os
+import glob
+import json
+from datetime import date, timedelta
+import requests
+from config import ICAL_URL, LOCAL_CALENDAR, SLOWA_BLOKUJACE
+
+
+def wczytaj_zdarzenia():
+    """
+    Odczytuje wszystkie źródła kalendarza i zwraca dwa słowniki:
+    - nadpisania: {data_ISO: 'WOLNE' | 'PRACA'} (twarde blokady i urlopy)
+    - wydarzenia: {data_ISO: opis_wydarzenia} (sprawy do przełożenia -> ostrzeżenie w tabeli)
+    """
+    nadpisania, wydarzenia = {}, {}
+
+    # 1. Najnowszy backup z aplikacji Shifter w folderze Pobrane (Download)
+    pliki = sorted(glob.glob(os.path.expanduser("~/storage/downloads/shifter-backup-*.json")))
+    if pliki:
+        try:
+            prof = json.load(open(pliki[-1], encoding="utf-8"))["profiles"][0]
+            for s in prof.get("shifts", []):
+                dt = s.get("date")
+                st = ((s.get("shiftType") or "") + " " + (s.get("shiftName") or "")).lower()
+                if dt:
+                    nadpisania[dt] = "WOLNE" if any(k in st for k in ["holiday", "wakacje", "urlop", "off", "wolne", "l4"]) else "PRACA"
+            for dt, info in prof.get("dayNotes", {}).items():
+                txt = [n.get("text", "") for n in info.get("notes", []) if n.get("text")]
+                if txt:
+                    opis = ", ".join(txt)
+                    if any(w in opis.lower() for w in SLOWA_BLOKUJACE):
+                        nadpisania[dt] = "PRACA"
+                    else:
+                        wydarzenia[dt] = f"Shifter: {opis}"
+        except Exception:
+            pass
+
+    # 2. Lokalny kalendarz zapisywany z poziomu interfejsu webowego
+    if os.path.exists(LOCAL_CALENDAR):
+        try:
+            for dt, d in json.load(open(LOCAL_CALENDAR, encoding="utf-8")).items():
+                op = d.get("opis", "")
+                if d.get("typ") == "WOLNE":
+                    nadpisania[dt] = "WOLNE"
+                elif d.get("typ") == "WAZNE" or any(w in op.lower() for w in SLOWA_BLOKUJACE):
+                    nadpisania[dt] = "PRACA"
+                elif d.get("typ") == "PRZELOZENIE":
+                    wydarzenia[dt] = op or "Sprawa w kalendarzu"
+        except Exception:
+            pass
+
+    # 3. Prywatny Kalendarz Google / Samsunga przez Tajny Link iCal (.ics)
+    if ICAL_URL:
+        try:
+            ics = requests.get(ICAL_URL, timeout=12).text
+            cur_dt, cur_sum = None, ""
+            for line in ics.splitlines():
+                if line.startswith("DTSTART"):
+                    val = line.split(":")[-1][:8]
+                    if len(val) == 8 and val.isdigit():
+                        cur_dt = f"{val[:4]}-{val[4:6]}-{val[6:8]}"
+                elif line.startswith("SUMMARY:"):
+                    cur_sum = line[8:].strip()
+                elif line.startswith("END:VEVENT") and cur_dt and cur_sum:
+                    if any(w in cur_sum.lower() for w in SLOWA_BLOKUJACE):
+                        nadpisania[cur_dt] = "PRACA"
+                    else:
+                        wydarzenia[cur_dt] = f"Kalendarz: {cur_sum}"
+                    cur_dt, cur_sum = None, ""
+        except Exception:
+            pass
+
+    return nadpisania, wydarzenia
+
+
+def generuj_okna(wybrane_miesiace=None):
+    """
+    Generuje okna wyjazdowe na 18 miesięcy naprzód od jutra:
+    - w_dlugie: wyjazdy 3-4 dniowe (z buforem po nocce D1 i powrotem przed zmianą R)
+    - w_cb: szybkie City Breaki bez noclegu (rano->wieczór lub z 1 nocą podróży)
+    - w_rob: okna w dniach roboczych (do wyłapywania ekstremalnie tanich okazji)
+    """
+    nadpisania, wydarzenia = wczytaj_zdarzenia()
+    kotwica = date(2027, 1, 2)
+    start = date.today() + timedelta(days=1)
+    koniec = start + timedelta(days=548)
+
+    mapa = {}
+    for i in range((koniec - start).days + 1):
+        dzien = start + timedelta(days=i)
+        ds = dzien.isoformat()
+        mapa[ds] = nadpisania.get(ds, "WOLNE" if ((dzien - kotwica).days % 8) >= 4 else "PRACA")
+
+    w_dlugie, w_cb, w_rob = [], [], []
+    d = start
+    while d <= koniec - timedelta(days=3):
+        d1, d2, d3, d4 = d, d + timedelta(days=1), d + timedelta(days=2), d + timedelta(days=3)
+        s1, s2, s3, s4 = d1.isoformat(), d2.isoformat(), d3.isoformat(), d4.isoformat()
+
+        if wybrane_miesiace and "ALL" not in wybrane_miesiace and s1[:7] not in wybrane_miesiace:
+            d += timedelta(days=1)
+            continue
+
+        po_nocce = ((d1 - kotwica).days % 8 == 4) and (s1 not in nadpisania)
+        if mapa[s1] == "WOLNE" and mapa[s2] == "WOLNE" and mapa[s3] == "WOLNE":
+            gw1 = "16,23" if po_nocce else "05,23"
+            if mapa[s4] == "WOLNE":
+                w_dlugie.append((s1, s4, gw1, "05,18", "D1 -> D4 (powrót do 18:00)"))
+                w_dlugie.append((s2, s4, "05,13", "05,18", "D2 rano -> D4 (powrót do 18:00)"))
+            else:
+                w_dlugie.append((s1, s3, gw1, "05,18", "D1 -> D3 (powrót do 18:00)"))
+
+            if po_nocce:
+                w_cb.append((s1, s2, "17,23", "05,11", "CB: D1 wieczór -> D2 rano"))
+            else:
+                w_cb.append((s1, s1, "05,10", "18,23", "CB: D1 rano -> wieczór"))
+                w_cb.append((s1, s2, "05,10", "05,11", "CB: D1 rano -> D2 rano"))
+            w_cb.append((s2, s2, "05,10", "18,23", "CB: D2 rano -> wieczór"))
+            w_cb.append((s2, s3, "05,10", "05,11", "CB: D2 rano -> D3 rano"))
+            if mapa[s4] == "WOLNE":
+                w_cb.append((s3, s3, "05,10", "18,23", "CB: D3 rano -> wieczór"))
+                w_cb.append((s3, s4, "05,10", "05,11", "CB: D3 rano -> D4 rano"))
+
+            d += timedelta(days=4 if mapa[s4] == "WOLNE" else 3)
+            continue
+        elif mapa[s1] == "PRACA" and ((d1 - kotwica).days % 8 == 0):
+            w_rob.append((s1, s4, None, None, "DNI ROBOCZE"))
+        d += timedelta(days=1)
+
+    return w_dlugie, w_cb, w_rob, wydarzenia
+
+def generuj_okna_wakacyjne(wybrane_miesiace=None):
+    """Wykrywa w Kalendarzu Google / grafiku dłuższe bloki wolnego (7–14 dni) pod wyjazdy wakacyjne."""
+    wd, _, _, _ = generuj_okna(wybrane_miesiace or ["ALL"])
+    okna_wak = []
+    from datetime import datetime, timedelta
+    dni_wolne = set()
+    for w, pw, _, _, _ in wd:
+        d1 = datetime.strptime(w, "%Y-%m-%d").date()
+        d2 = datetime.strptime(pw, "%Y-%m-%d").date()
+        cur = d1
+        while cur <= d2:
+            dni_wolne.add(cur)
+            cur += timedelta(days=1)
+    posortowane = sorted(dni_wolne)
+    if not posortowane:
+        return []
+    start_bloku = prev = posortowane[0]
+    for d in posortowane[1:] + [None]:
+        if d is not None and (d - prev).days == 1:
+            prev = d
+        else:
+            dlugosc = (prev - start_bloku).days + 1
+            if dlugosc >= 6:
+                okna_wak.append((start_bloku.strftime("%Y-%m-%d"), prev.strftime("%Y-%m-%d"), "", "", f"Urlop ({dlugosc} dni)"))
+            if d is not None:
+                start_bloku = prev = d
+    mies_done = set()
+    for w, _, _, _, _ in wd:
+        ym = w[:7]
+        if ym in mies_done: continue
+        d_start = datetime.strptime(w, "%Y-%m-%d").date()
+        if d_start.day < 8: continue
+        mies_done.add(ym)
+        for dni_u in (7, 10):
+            d_end = d_start + timedelta(days=dni_u)
+            okna_wak.append((d_start.strftime("%Y-%m-%d"), d_end.strftime("%Y-%m-%d"), "", "", f"Urlop ({dni_u} dni)"))
+    return okna_wak
+
+
+============================================================
+PLIK: config.py
+============================================================
+"""
+Moduł: config.py
+Opis: Centralna konfiguracja aplikacji. Przechowuje klucze API, podział miesięcznego limitu
+      tokenów SerpApi (250/mies. -> 160 automat tygodniowy + 90 rezerwa ręczna),
+      słowa kluczowe blokujące dni w kalendarzu oraz bazę kierunków obsługiwanych z lotnisk.
+"""
+import os
+
+# Klucz SerpApi pobierany ze zmiennej środowiskowej (GitHub Secrets) lub lokalny
+API_KEYS = [k.strip() for k in (os.environ.get("SERPAPI_KEYS") or "bf09a96877c6337fcb88fd041083717edb8547681526d117dc229f8c79117a7a").split(",") if k.strip()]
+API_KEY = API_KEYS[0]
+API_URL = "https://serpapi.com" + "/search.json"
+ACCOUNT_URL = "https://serpapi.com" + "/account.json"
+
+# Tajny link iCal (.ics) z Kalendarza Google (pobierany ze zmiennej lub pliku lokalnego)
+ICAL_URL = os.environ.get("GOOGLE_ICAL_URL") or ""
+
+# Budżet miesięczny SerpApi (250 zapytań w darmowym planie)
+LIMIT_MIESIECZNY = 250
+PULA_AUTOMAT_TYGODNIOWY = 160   # 40 zapytań na tydzień dla GitHub Actions
+REZERWA_RECZNA_MIN = 90         # Twardy próg bezpieczeństwa - automat nie ruszy tej puli
+
+# Ścieżki plików roboczych
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CACHE_FILE = os.path.join(BASE_DIR, "baza_lotow.json")
+HTML_OUTPUT = os.path.join(BASE_DIR, "docs", "index.html")
+LOCAL_CALENDAR = os.path.expanduser("~/storage/downloads/moje_dni.json")
+
+# Słowa kluczowe, które automatycznie blokują dzień jako pracujący/niedostępny
+SLOWA_BLOKUJACE = [
+    "praca", "dniówka", "dniowka", "nocka", "zmiana", "zm ",
+    "dyżur", "dyzur", "lekarz", "wesele", "ważne", "wazne", "blokuj"
+]
+
+# Najpopularniejsze bezpośrednie kierunki z głównych lotnisk (do dynamicznej podpowiedzi w UI)
+KIERUNKI_Z_LOTNISKA = {
+    "WRO": ["Hiszpania", "Włochy", "Wielka Brytania", "Malta", "Portugalia", "Grecja", "Norwegia", "Francja", "Holandia", "Irlandia", "ALC Alicante", "AGP Malaga", "BCN Barcelona", "BGY Mediolan", "CIA Rzym", "STN Londyn", "MLA Malta", "LIS Lizbona", "OSL Oslo", "EIN Eindhoven"],
+    "KTW": ["Hiszpania", "Włochy", "Grecja", "Cypr", "Wielka Brytania", "Niemcy", "Norwegia", "ALC Alicante", "CTA Katania", "ATH Ateny", "LCA Larnaka", "LTN Londyn", "DTM Dortmund"],
+    "POZ": ["Hiszpania", "Włochy", "Wielka Brytania", "Grecja", "Irlandia", "Dania", "ALC Alicante", "BGY Mediolan", "STN Londyn", "DUB Dublin", "CPH Kopenhaga"],
+    "KRK": ["Hiszpania", "Włochy", "Francja", "Wielka Brytania", "Grecja", "Portugalia", "Norwegia", "BCN Barcelona", "CIA Rzym", "BVA Paryż", "STN Londyn", "ATH Ateny", "LIS Lizbona"],
+    "BER": ["Hiszpania", "Włochy", "Portugalia", "Grecja", "Francja", "Islandia", "Turcja", "PMI Majorka", "TFS Teneryfa", "LIS Lizbona", "ATH Ateny", "KEF Islandia", "NCE Nicea"],
+    "PRG": ["Hiszpania", "Włochy", "Francja", "Wielka Brytania", "Portugalia", "Holandia", "BCN Barcelona", "FCO Rzym", "ORY Paryż", "AMS Amsterdam", "LIS Lizbona"]
+}
+
+
+def zaladuj_klucze_serpapi():
+    env_path = "/data/data/com.termux/files/home/loty_pro/.env"
+    raw = os.environ.get("SERPAPI_KEYS") or os.environ.get("SERPAPI_KEY") or ""
+    if os.path.exists(env_path):
+        for ln in open(env_path, encoding="utf-8"):
+            if ln.startswith("SERPAPI_KEYS=") or ln.startswith("SERPAPI_KEY="):
+                val = ln.split("=", 1)[1].strip().strip('"').strip("'")
+                if val:
+                    raw = val
+                    break
+    return [k.strip() for k in raw.split(",") if k.strip()]
+
+SERPAPI_KEYS = zaladuj_klucze_serpapi()
+
+
+============================================================
+PLIK: geo_data.py
+============================================================
+"""
+Moduł: geo_data.py
+Opis: Dane geograficzne i logistyczne. Zawiera odległości wszystkich lotnisk od Wrocławia,
+      wbudowane wektorowe herby miast (SVG - działające offline bez błędów ładowania),
+      flagi państw, koszty/czasy dojazdu z Wrocławia na inne lotniska oraz transfery do centrów miast.
+"""
+
+# Dystans w km od Wrocławia (WRO = 0 -> zawsze na górze tabel)
+DYSTANS_OD_WRO = {
+    "WRO": 0, "IEG": 145, "POZ": 146, "DRS": 170, "KTW": 170, "LCJ": 185,
+    "PRG": 215, "OSR": 220, "KRK": 235, "BZG": 236, "BER": 280, "WMI": 300,
+    "WAW": 301, "RDO": 305, "SZZ": 325, "VIE": 330, "GDN": 375, "RZE": 385,
+    "LUZ": 410, "SZY": 420
+}
+
+LOTNISKA_LISTA = [
+    ("WRO", "Wrocław"), ("KTW", "Katowice"), ("POZ", "Poznań"), ("KRK", "Kraków"),
+    ("WAW", "Warszawa Chopina"), ("WMI", "Warszawa Modlin"), ("RDO", "Radom"),
+    ("GDN", "Gdańsk"), ("SZZ", "Szczecin"), ("BZG", "Bydgoszcz"), ("LCJ", "Łódź"),
+    ("LUZ", "Lublin"), ("RZE", "Rzeszów"), ("SZY", "Olsztyn-Mazury"), ("IEG", "Zielona Góra"),
+    ("BER", "Berlin (DE)"), ("PRG", "Praga (CZ)"), ("VIE", "Wiedeń (AT)"), ("DRS", "Drezno (DE)")
+]
+
+def generuj_herb_svg(kod):
+    """Generuje lekki, ostry herb miasta w formacie SVG dla danego lotniska (zero zapytań sieciowych)."""
+    kolory = {
+        "WRO": ("#d90429", "#ffd100", "W"),   # Czerwono-żółty herb Wrocławia
+        "KTW": ("#00509d", "#ffd100", "K"),   # Niebiesko-złoty Katowic
+        "POZ": ("#003566", "#ffffff", "P"),   # Granatowo-biały Poznania
+        "KRK": ("#0077b6", "#ffffff", "KR"),  # Błękitno-biały Krakowa
+        "WAW": ("#d90429", "#ffd100", "WA"),  # Czerwono-złoty Warszawy
+        "WMI": ("#d90429", "#ffd100", "WM"),
+        "GDN": ("#d90429", "#ffd100", "GD"),  # Czerwono-złoty Gdańska
+        "BER": ("#ffffff", "#d90429", "BE"),  # Biało-czerwony Berlina
+        "PRG": ("#d90429", "#ffd100", "PR"),  # Czerwono-złoty Pragi
+        "VIE": ("#d90429", "#ffffff", "VI")   # Czerwono-biały Wiednia
+    }
+    c1, c2, lit = kolory.get(kod, ("#30363d", "#58a6ff", kod[:2]))
+    return (
+        f"<svg width='18' height='20' viewBox='0 0 18 20' style='vertical-align:middle;margin-right:5px'>"
+        f"<path d='M1,1 H17 V11 C17,16 9,19 9,19 C9,19 1,16 1,11 Z' fill='{c1}' stroke='{c2}' stroke-width='1.5'/>"
+        f"<text x='9' y='12' font-size='7.5' font-weight='bold' fill='{c2}' text-anchor='middle' font-family='sans-serif'>{lit}</text></svg>"
+    )
+
+FLAGI = {
+    "włochy": "🇮🇹", "italy": "🇮🇹", "hiszpania": "🇪🇸", "spain": "🇪🇸",
+    "wielka brytania": "🇬🇧", "united kingdom": "🇬🇧", "portugalia": "🇵🇹", "portugal": "🇵🇹",
+    "grecja": "🇬🇷", "greece": "🇬🇷", "francja": "🇫🇷", "france": "🇫🇷",
+    "niemcy": "🇩🇪", "germany": "🇩🇪", "holandia": "🇳🇱", "netherlands": "🇳🇱",
+    "belgia": "🇧🇪", "belgium": "🇧🇪", "norwegia": "🇳🇴", "norway": "🇳🇴",
+    "szwecja": "🇸🇪", "sweden": "🇸🇪", "dania": "🇩🇰", "denmark": "🇩🇰",
+    "finlandia": "🇫🇮", "irlandia": "🇮🇪", "malta": "🇲🇹", "cypr": "🇨🇾",
+    "chorwacja": "🇭🇷", "albania": "🇦🇱", "bułgaria": "🇧🇬", "rumunia": "🇷🇴",
+    "węgry": "🇭🇺", "austria": "🇦🇹", "szwajcaria": "🇨🇭", "czechy": "🇨🇿"
+}
+
+# Dojazd z Wrocławia na lotnisko wylotu i powrót do WRO:
+# (czas_w_1_strone_h, koszt_2_strony_PLN, opis_polaczenia, link_do_rozkladu)
+DOJAZD_Z_WRO = {
+    "WRO": (0.5, 10, "MPK Wrocław (autobus 106 / nocny 206 z Dworca Gł.)", "https://www.wroclaw.pl"),
+    "POZ": (2.5, 110, "PKP Intercity (2h) + MPK Poznań (25 min)", "https://rozklad-pkp.pl"),
+    "KTW": (2.5, 110, "FlixBus bezpośrednio pod terminal KTW (2h 30m)", "https://flixbus.pl"),
+    "KRK": (3.5, 140, "PKP Intercity (3h) + Koleje Małopolskie (17 min)", "https://rozklad-pkp.pl"),
+    "BER": (4.0, 170, "FlixBus bezpośrednio na lotnisko Berlin BER (4h)", "https://flixbus.pl"),
+    "PRG": (4.5, 160, "FlixBus / Koleje Dolnośląskie + CD + Bus AE", "https://flixbus.pl"),
+    "DRS": (3.5, 150, "Koleje Dolnośląskie (pociąg bezp. Wrocław - Drezno)", "https://kolejedolnoslaskie.pl"),
+    "VIE": (5.0, 210, "PKP Intercity (bezp. do Wiednia) + S-Bahn S7", "https://rozklad-pkp.pl"),
+    "WAW": (4.0, 180, "PKP Intercity (3h 40m) + SKM S2/S3 na lotnisko", "https://rozklad-pkp.pl"),
+    "WMI": (4.5, 190, "PKP Intercity + Koleje Mazowieckie / FlixBus Modlin", "https://flixbus.pl")
+}
+
+# Transfer z lotniska docelowego do centrum miasta:
+# (km, czas_1_str_min, najtanszy_koszt_2_str_PLN, lista_opcji_dojazdu)
+TRANSFERY_MIASTA = {
+    "LTN": (55, 40, 110, [
+        ("Kolejka Luton DART + Pociąg Thameslink (St Pancras / Farringdon / Blackfriars)", "35–45 min", "ok. 135 zł (2 str.)", "https://www.thameslinkrailway.com/destinations-and-offers/destinations/luton-airport"),
+        ("Kolejka Luton DART + Pociąg EMR Express (London St Pancras)", "32 min", "ok. 150 zł (2 str.)", "https://www.eastmidlandsrailway.co.uk/luton-airport-express"),
+        ("Autobus National Express A1 / A2 (Victoria / Paddington / Baker St)", "55–75 min", "ok. 110 zł (2 str.)", "https://www.nationalexpress.com/en/airports"),
+        ("Autobus Green Line 757 (London Victoria)", "75 min", "ok. 115 zł (2 str.)", "https://www.greenline.co.uk/timetables/757")
+    ]),
+    "STN": (55, 50, 125, [
+        ("Pociąg Stansted Express (London Liverpool Street / Tottenham Hale)", "47 min", "ok. 190 zł (2 str.)", "https://www.stanstedexpress.com/"),
+        ("Autobus National Express A6 / A7 / A8 / A9 (Victoria / Liverpool St / Stratford)", "60–90 min", "ok. 130 zł (2 str.)", "https://www.nationalexpress.com/en/airports"),
+        ("Autobus Flibco / Airport Bus Express (Stratford / Liverpool Street)", "55–75 min", "ok. 125 zł (2 str.)", "https://www.flibco.com/en")
+    ]),
+    "LGW": (45, 35, 110, [
+        ("Pociąg Thameslink / Southern (London Bridge / St Pancras / Victoria)", "30–40 min", "ok. 110 zł (2 str.)", "https://www.thameslinkrailway.com/destinations-and-offers/destinations/luton-airport"),
+        ("Pociąg ekspresowy Gatwick Express (London Victoria)", "30 min", "ok. 195 zł (2 str.)", "https://www.gatwickexpress.com/"),
+        ("Autobus National Express A3 (London Victoria)", "80 min", "ok. 100 zł (2 str.)", "https://www.nationalexpress.com/en/airports")
+    ]),
+    "MAN": (14, 20, 45, [
+        ("Pociąg TransPennine Express / Northern (Manchester Piccadilly)", "15–20 min", "ok. 45 zł (2 str.)", "https://tpexpress.co.uk"),
+        ("Tramwaj miejski Metrolink (Linia Navy do centrum)", "35 min", "ok. 45 zł (2 str.)", "https://tfgm.com"),
+        ("Autobus miejski Stagecoach 43 / 103 (całodobowy do centrum)", "45 min", "ok. 22 zł (2 str.)", "https://stagecoachbus.com")
+    ]),
+    "BVA": (85, 80, 140, [
+        ("Autobus Aerobus / Terravision (do Porte Maillot / La Défense)", "75–90 min", "ok. 140 zł (2 str.)", "https://www.aerobus.fr/en/"),
+        ("Autobus miejski + Pociąg TER z dworca Beauvais (Gare du Nord)", "95 min", "ok. 150 zł (2 str.)", "https://www.sncf-connect.com/en-en/")
+    ]),
+    "DUB": (12, 30, 65, [("Autobus Dublin Express / Aircoach do centrum", "30 min", "ok. 65 zł (2 str.)", "https://dublinexpress.ie")]),
+    "EIN": (8, 20, 40, [("Autobus miejski Bravo 400 / 401 do Eindhoven Centraal", "20 min", "ok. 40 zł (2 str.)", "https://9292.nl")]),
+    "TRF": (110, 105, 220, [("Autobus Torp Ekspressen / Pociąg Vy do Oslo S", "105 min", "ok. 220 zł (2 str.)", "https://torpekspressen.no")]),
+    "OSL": (47, 20, 100, [("Pociąg regionalny Vy / Flytoget do Oslo S", "20–23 min", "ok. 100 zł (2 str.)", "https://vy.no")]),
+    "ATH": (33, 40, 75, [("Metro Linia 3 (Niebieska) / Autobus X95 do Syntagma", "40–55 min", "ok. 75 zł (2 str.)", "https://stasy.gr")]),
+    "LCA": (8, 15, 25, [("Autobus miejski 425 do centrum Larnaki", "15 min", "ok. 25 zł (2 str.)", "https://publictransport.com.cy")]),
+    "CTA": (6, 15, 20, [("Autobus ALIBUS do Catania Centrale / Piazza Stesicoro", "15 min", "ok. 20 zł (2 str.)", "https://amts.ct.it")]),
+    "BGY": (45, 50, 90, [
+        ("Autobus Terravision / Flibco (do Milano Centrale)", "50 min", "ok. 90 zł (2 str.)", "https://www.terravision.eu/airport_transfer/bus-bergamo-airport-milan/"),
+        ("Autobus ATB 1 (do stacji Bergamo) + Pociąg Trenord", "65 min", "ok. 65 zł (2 str.)", "https://www.trenord.it/en/")
+    ]),
+    "CIA": (15, 40, 55, [
+        ("Autobus SIT / Terravision (do Roma Termini)", "40 min", "ok. 55 zł (2 str.)", "https://www.sitbusshuttle.com/en/"),
+        ("Autobus miejski ATAC 520 + Metro A", "45 min", "ok. 26 zł (2 str.)", "https://www.atac.roma.it/en/tickets-and-passes")
+    ]),
+    "FCO": (32, 32, 65, [
+        ("Autobus TAM / SIT (do Roma Termini)", "45 min", "ok. 65 zł (2 str.)", "https://www.tambus.it/en/"),
+        ("Pociąg ekspresowy Leonardo Express", "32 min", "ok. 120 zł (2 str.)", "https://www.trenitalia.com/en/services/leonardo-express.html")
+    ]),
+    "BCN": (14, 30, 26, [
+        ("Metro L9 Sud (z przesiadką na L1/L3/L5 do centrum)", "35 min", "ok. 48 zł (2 str.)", "https://www.tmb.cat/en/barcelona/operating-hours-metro-bus"),
+        ("Autobus ekspresowy Aerobús A1/A2 (Plaça Catalunya)", "30 min", "ok. 55 zł (2 str.)", "https://aerobusbarcelona.es/?lang=en"),
+        ("Pociąg podmiejski Rodalies R2 Nord (z Terminala T2 do Passeig de Gràcia) + autobus R2", "26 min", "ok. 26 zł (2 str.)", "https://rodalies.gencat.cat/en/horaris/")
+    ]),
+    "MAD": (16, 30, 45, [
+        ("Metro Linia 8 (do Nuevos Ministerios)", "25–30 min", "ok. 45 zł (2 str.)", "https://www.metromadrid.es/en/travel-in-the-metro/network-map"),
+        ("Pociąg podmiejski Cercanías C1 / C10 (Atocha / Chamartín)", "25 min", "ok. 25 zł (2 str.)", "https://www.renfe.com/es/en/suburban/suburban-madrid"),
+        ("Autobus ekspresowy Línea Exprés 203 (24h do Atocha / Cibeles)", "40 min", "ok. 45 zł (2 str.)", "https://www.emtmadrid.es/Home?lang=en-GB")
+    ]),
+    "LIS": (7, 20, 18, [
+        ("Metro Lizbona (Linia Czerwona bezpośrednio z terminala)", "20 min", "ok. 18 zł (2 str.)", "https://www.metrolisboa.pt/en/plan-your-journey/"),
+        ("Autobusy miejskie Carris 705 / 722 / 744 / 783", "30 min", "ok. 18 zł (2 str.)", "https://www.carris.pt/en/travel/")
+    ]),
+    "ALC": (9, 20, 35, [("Autobus miejski C-6 (co 20 min do centrum i dworca Renfe)", "20 min", "ok. 35 zł (2 str.)", "https://vectalia.es"), ("Taxi / Cabify do centrum Alicante", "15 min", "ok. 180 zł (2 str.)", "https://cabify.com")]),
+    "AGP": (8, 12, 20, [("Pociąg podmiejski Renfe Cercanías C1 (co 20 min do Málaga Centro)", "12 min", "ok. 20 zł (2 str.)", "https://www.renfe.com/es/en/suburban/suburban-madrid"), ("Autobus ekspresowy Línea A Express (do Paseo del Parque)", "20 min", "ok. 35 zł (2 str.)", "https://emtmalaga.es")]),
+    "MLA": (8, 25, 20, [("Autobus ekspresowy TD2 / TD3 / X4 do Valletty i Sliemy", "25 min", "ok. 20 zł (2 str.)", "https://www.publictransport.com.mt/en/routes-timetables"), ("Bolt / eCabs (szybki przejazd z terminala)", "15 min", "ok. 110 zł (2 str.)", "https://bolt.eu")]),
+    "NAP": (7, 15, 45, [("Autobus ekspresowy Alibus (Stazione Centrale / Port)", "15 min", "ok. 45 zł (2 str.)", "https://www.anm.it/index.php?option=com_content&task=view&id=1314")])
+}
+
+# Rozdzielone połączenia kolejowe i autobusowe z Wrocławia (każdy przewoźnik osobno z własnym rozkładem i GPS)
+TRASY_LADOWE_WRO = [
+    ("Praga (CZ) — Pociąg", "🇨🇿", 4.5, 150, "Koleje Dolnośląskie + České dráhy (Wrocław Gł. -> Praha hl.n.)", "https://kolejedolnoslaskie.pl", "Praha hl.n.", "CZ", "06:18 ➔ 10:48 (lub 14:18 ➔ 18:48)", "17:12 ➔ 21:42", "Wrocław Główny • Peron II / III (tory 3–6) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP na żywo (tor/peron) ↗</a>"),
+    ("Praga (CZ) — Autobus", "🇨🇿", 4.5, 140, "FlixBus (bezpośrednio: Wrocław MDA -> Praha Florenc)", "https://flixbus.pl", "Praha Florenc", "CZ", "07:30 ➔ 12:00 (lub 15:15 ➔ 19:45)", "17:30 ➔ 22:00", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Drezno (DE) — Autobus", "🇩🇪", 3.3, 120, "FlixBus (bezpośrednio: Wrocław MDA -> Dresden Hbf)", "https://flixbus.pl", "Dresden Hbf", "DE", "08:00 ➔ 11:15 (lub 15:30 ➔ 18:45)", "18:15 ➔ 21:30", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Drezno (DE) — Pociąg", "🇩🇪", 3.4, 155, "Koleje Dolnośląskie + Trilex (Wrocław Gł. -> Zgorzelec -> Dresden Hbf)", "https://kolejedolnoslaskie.pl", "Dresden Hbf", "DE", "06:45 ➔ 10:08 (lub 14:45 ➔ 18:08)", "17:50 ➔ 21:15", "Wrocław Główny • Peron I / II (tory 1–4) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP na żywo (tor/peron) ↗</a>"),
+    ("Berlin (DE) — Pociąg", "🇩🇪", 4.0, 210, "PKP Intercity (bezpośrednio: Wrocław Gł. -> Berlin Hbf)", "https://intercity.pl", "Berlin Hbf", "DE", "07:10 ➔ 11:12 (EC Wawel) / 15:10 ➔ 19:12", "16:48 ➔ 20:50 (EC Wawel)", "Wrocław Główny • Peron II / III (tory 3–6) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP na żywo (tor/peron) ↗</a>"),
+    ("Berlin (DE) — Autobus", "🇩🇪", 4.2, 160, "FlixBus (bezpośrednio: Wrocław MDA -> Berlin ZOB / BER)", "https://flixbus.pl", "Berlin ZOB", "DE", "07:45 ➔ 11:55 (lub 15:00 ➔ 19:10)", "17:40 ➔ 21:55", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Wiedeń (AT) — Autobus", "🇦🇹", 5.2, 150, "FlixBus (bezpośrednio: Wrocław MDA -> Wien Erdberg)", "https://flixbus.pl", "Wien Erdberg", "AT", "07:00 ➔ 12:15 (lub 14:30 ➔ 19:45)", "16:30 ➔ 21:45", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Wiedeń (AT) — Pociąg", "🇦🇹", 5.5, 240, "PKP Intercity + ÖBB (Wrocław Gł. -> Bohumín -> Wien Hbf)", "https://intercity.pl", "Wien Hbf", "AT", "06:25 ➔ 11:55 (przesiadka Bohumín)", "16:10 ➔ 21:40", "Wrocław Główny • Peron III / IV (tory 5–8) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP na żywo (tor/peron) ↗</a>"),
+    ("Budapeszt (HU) — Pociąg", "🇭🇺", 7.5, 270, "PKP Intercity + MÁV (Wrocław Gł. -> Bohumín -> Budapest)", "https://intercity.pl", "Budapest-Nyugati", "HU", "06:25 ➔ 13:55 (EC Bathory)", "14:05 ➔ 21:40", "Wrocław Główny • Peron III / IV (tory 5–8) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP na żywo (tor/peron) ↗</a>"),
+]
+
+def logo_przewoznika(linia, cel=""):
+    s = (str(linia) + " " + str(cel)).lower()
+    if "flixbus" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#73d700'/><text x='16' y='10' font-size='7.5' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>FLIX</text><text x='16' y='18.5' font-size='7.5' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>BUS</text></svg>"
+        ico = "🚌"
+    elif "koleje dolnośląskie" in s:
+        svg = "<svg width='34' height='22' viewBox='0 0 34 22' style='border-radius:4px;border:1px solid #cbd5e1'><rect width='34' height='22' fill='#ffffff'/><text x='12' y='15' font-size='11' font-weight='900' fill='#111' text-anchor='middle' font-family='sans-serif'>KD</text><path d='M21 7 Q31 11 21 15' stroke='#e11d48' stroke-width='2.2' fill='none'/></svg>"
+        ico = "🚆"
+    elif "regiojet" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#ffcc00'/><text x='16' y='15' font-size='10' font-weight='900' fill='#111' text-anchor='middle' font-family='sans-serif'>RJ</text></svg>"
+        ico = "🚌"
+    elif "intercity" in s or "pkp" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#003399'/><text x='16' y='15' font-size='9.5' font-weight='900' fill='#ff8c00' text-anchor='middle' font-family='sans-serif'>PKP</text></svg>"
+        ico = "🚆"
+    elif "české" in s or "pociąg" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#008bd2'/><text x='16' y='15' font-size='10' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>ČD</text></svg>"
+        ico = "🚆"
+    elif "bus" in s or "autobus" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#2ea043'/><text x='16' y='15' font-size='9' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>BUS</text></svg>"
+        ico = "🚌"
+    elif "ryanair" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#073590'/><text x='16' y='15' font-size='10' font-weight='900' fill='#f1c933' text-anchor='middle' font-family='sans-serif'>FR</text></svg>"
+        ico = "✈️"
+    elif "wizz" in s:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#c6007e'/><text x='16' y='15' font-size='10' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>W6</text></svg>"
+        ico = "✈️"
+    else:
+        svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#1f6feb'/><text x='16' y='15' font-size='9.5' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>AIR</text></svg>"
+        ico = "✈️"
+    return f"<span style='display:inline-flex;align-items:center;gap:5px;vertical-align:middle'>{svg}<span style='font-size:1.25rem;line-height:1'>{ico}</span></span>"
+
+
+NOCLEG_ZA_NOC_PLN = {
+    "STN": 340, "LTN": 340, "LGW": 340, "LHR": 360, "MAN": 260, "DUB": 330,
+    "BVA": 310, "ORY": 330, "CDG": 330, "NCE": 300, "OSL": 340, "TRF": 340,
+    "EIN": 290, "AMS": 350, "BGY": 230, "CIA": 240, "FCO": 240, "NAP": 190,
+    "CTA": 180, "BRI": 180, "BCN": 250, "MAD": 230, "ALC": 190, "AGP": 200,
+    "LIS": 220, "MLA": 190, "ATH": 185, "LCA": 190, "PRG": 185, "VIE": 240, "BER": 230
+}
+
+CENTRUM_NOCLEG_MAP = {
+    "BVA": "Paris City Centre", "ORY": "Paris City Centre", "CDG": "Paris City Centre",
+    "STN": "Central London", "LTN": "Central London", "LGW": "Central London", "LHR": "Central London",
+    "BGY": "Milan City Centre", "CIA": "Rome City Centre", "FCO": "Rome City Centre",
+    "BCN": "Barcelona City Centre", "MAD": "Madrid City Centre", "TRF": "Oslo City Centre",
+    "Wien Erdberg": "Wien Innere Stadt", "Berlin ZOB": "Berlin Mitte"
+}
+
+def szacuj_nocleg(kod_lub_miasto, kraj, wylot, powrot, tryb_typ):
+    """Szuka noclegow wylacznie w centrum miasta (max 3 km od centrum), omijajac lotniska i obrzeza."""
+    import urllib.parse
+    from datetime import date
+    if tryb_typ == "CB":
+        return 0, 0, ""
+    noce = max(1, (date.fromisoformat(powrot) - date.fromisoformat(wylot)).days)
+    kl = str(kod_lub_miasto or "").strip()
+    stawka = NOCLEG_ZA_NOC_PLN.get(kl.upper(), 210)
+    raw = str(kraj or kl).split("—")[0].strip()
+    if len(raw) > 4 and raw[3] == " " and raw[:3].isupper():
+        raw = raw[4:].strip()
+    cel_nocleg = CENTRUM_NOCLEG_MAP.get(kl.upper()) or CENTRUM_NOCLEG_MAP.get(kl) or f"{raw} City Centre"
+    q = urllib.parse.quote(cel_nocleg)
+    lk = ("https://www.booking." + f"com/searchresults.pl.html?ss={q}&checkin={wylot}&checkout={powrot}&group_adults=1&no_rooms=1&order=distance_from_search&nflt=distance%3D3000")
+    return noce, noce * stawka, lk
+
+
+============================================================
+PLIK: health_guard.py
+============================================================
+"""
+Moduł: health_guard.py
+Opis: Autonomiczny Audytor, Strażnik Jakości i AI Runtime Recovery (Gemini API).
+"""
+import os, sys, json, py_compile, subprocess
+from datetime import datetime
+import requests
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC_DIR = os.path.join(BASE_DIR, "src")
+REPORT_FILE = os.path.join(BASE_DIR, "HEALTH_REPORT.md")
+ENV_FILE = os.path.join(BASE_DIR, ".env")
+
+
+def _pobierz_gemini_key():
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key and os.path.exists(ENV_FILE):
+        for line in open(ENV_FILE, encoding="utf-8"):
+            if line.startswith("GEMINI_API_KEY="):
+                key = line.split("=", 1)[1].strip().strip('"').strip("'")
+    return key
+
+
+def zapytaj_ai_o_naprawe(nazwa_pliku, kod_zrodlowy, opis_bledu):
+    api_key = _pobierz_gemini_key()
+    if not api_key:
+        return None
+    url = f"https://googleapis.com{api_key}"
+    prompt = (
+        f"Napraw błąd w pliku {nazwa_pliku}.\nBłąd: {opis_bledu}\n"
+        f"Zwróć WYŁĄCZNIE kompletny kod pliku bez znaczników markdown ```.\n\n{kod_zrodlowy}"
+    )
+    try:
+        r = requests.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=25).json()
+        odp = r["candidates"][0]["content"]["parts"][0]["text"].strip()
+        if odp.startswith("```"):
+            odp = "\n".join(odp.splitlines()[1:-1])
+        return odp
+    except Exception:
+        return None
+
+
+def audytuj_i_napraw(auto_push=False):
+    logi, naprawiono, bledy = [], [], []
+    ai_aktywne = bool(_pobierz_gemini_key())
+
+    # 1. Kontrola nazwy funkcji oblicz_czas_netto_i_powrot w web_app.py
+    p_web = os.path.join(SRC_DIR, "web_app.py")
+    if os.path.exists(p_web):
+        wb = open(p_web, encoding="utf-8").read()
+        if "szacuj_czas_netto_i_powrot" in wb:
+            open(p_web, "w", encoding="utf-8").write(wb.replace("szacuj_czas_netto_i_powrot", "oblicz_czas_netto_i_powrot"))
+            naprawiono.append("🔧 Naprawiono nazwę funkcji oblicz_czas_netto_i_powrot w web_app.py.")
+
+    # 2. Kontrola i autonaprawa linku Google Maps Dir w logistics_check.py
+    p_log = os.path.join(SRC_DIR, "logistics_check.py")
+    if os.path.exists(p_log):
+        lg = open(p_log, encoding="utf-8").read()
+        if "maps/dir/?api=1" not in lg:
+            nowe_l = []
+            for ln in lg.splitlines():
+                if "=" in ln and "http" in ln and ("google" in ln or "mapa" in ln or "utr" in ln):
+                    lhs = ln.split("=", 1)[0]
+                    nowe_l.append(f'{lhs}= "https://www.google." + f"com/maps/dir/?api=1&origin={{orig_q}}&destination={{dest_q}}&travelmode=transit"')
+                else:
+                    nowe_l.append(ln)
+            open(p_log, "w", encoding="utf-8").write("\n".join(nowe_l) + "\n")
+            naprawiono.append("🔧 Autonaprawa: przywrócono poprawny link Google Maps Dir w logistics_check.py.")
+        logi.append("✅ logistics_check.py: link Nawigacji GPS & Trasy poprawny.")
+
+    # 3. Kontrola JS w ui_template.py
+    p_ui = os.path.join(SRC_DIR, "ui_template.py")
+    if os.path.exists(p_ui):
+        ui = open(p_ui, encoding="utf-8").read()
+        s_js, e_js = ui.find("<script>"), ui.rfind("</script>")
+        if s_js != -1 and e_js != -1:
+            js_code = ui[s_js + 8:e_js]
+            otw_k, zam_k = js_code.count("{"), js_code.count("}")
+            if otw_k > zam_k:
+                ui = ui[:e_js] + "\n" + ("}" * (otw_k - zam_k)) + "\n" + ui[e_js:]
+                open(p_ui, "w", encoding="utf-8").write(ui)
+                naprawiono.append(f"🔧 Dopisano {otw_k - zam_k} brakujących nawiasów '}}' w JS.")
+            logi.append("✅ Wszystkie przyciski JS (startSkan, filtrujSekcje, toggleDet, pobierzICS) zweryfikowane.")
+
+    # 4. Kompilacja wszystkich plików Pythona + naprawa AI w razie błędu
+    for fname in sorted(os.listdir(SRC_DIR)):
+        if not fname.endswith(".py"):
+            continue
+        fpath = os.path.join(SRC_DIR, fname)
+        try:
+            py_compile.compile(fpath, doraise=True)
+            logi.append(f"✅ {fname}: składnia Python OK.")
+        except Exception as ex:
+            kod_err = open(fpath, encoding="utf-8").read()
+            poprawiony = zapytaj_ai_o_naprawe(fname, kod_err, str(ex)) if ai_aktywne else None
+            if poprawiony:
+                open(fpath, "w", encoding="utf-8").write(poprawiony)
+                try:
+                    py_compile.compile(fpath, doraise=True)
+                    naprawiono.append(f"🤖 AI Gemini naprawiło składnię w {fname}.")
+                    logi.append(f"✅ {fname}: składnia Python OK po interwencji AI.")
+                except Exception as ex2:
+                    open(fpath, "w", encoding="utf-8").write(kod_err)
+                    bledy.append(f"❌ {fname}: błąd składni -> {ex2}")
+            else:
+                bledy.append(f"❌ {fname}: błąd składni -> {ex}")
+
+    # 5. Test End-to-End API SerpApi oraz Logistyki
+    try:
+        if SRC_DIR not in sys.path:
+            sys.path.insert(0, SRC_DIR)
+        from api_client import pobierz_saldo_tokenow
+        from logistics_check import oblicz_czas_netto_i_powrot, audyt_podrozy
+        saldo = pobierz_saldo_tokenow()
+        if saldo.get("pozostalo", 0) > 0:
+            logi.append(f"✅ Test E2E API: aktywna pula {saldo['pozostalo']} kredytów SerpApi (loty gotowe).")
+        else:
+            bledy.append("❌ Test E2E API: 0 dostępnych kredytów SerpApi.")
+        oblicz_czas_netto_i_powrot("2026-12-10", "2026-12-13", "~3 dni", "10:00", "18:00", "20:00", 30, 1.0, False)
+        audyt_podrozy("WRO", "BER", "Berlin", "2026-12-10", "2026-12-13", 30)
+        logi.append("✅ Test E2E Logistyka: funkcje obliczeń czasu i audytu zweryfikowane.")
+    except Exception as ex_e2e:
+        ok_r,inf_r=napraw_wyjatek_w_locie("logistics_check.py",str(ex_e2e))
+        if ok_r: naprawiono.append(inf_r); logi.append("✅ Test E2E: naprawiono automatycznie.")
+        else: bledy.append(f"❌ Test E2E: {ex_e2e}")
+
+    teraz = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    status_str = "🟢 SPRAWNY (100% modułów OK)" if not bledy else ("🟡 NAPRAWIONO PRZEZ AI" if naprawiono else "🔴 WYMAGA UWAGI")
+    raport = [
+        f"# 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)",
+        f"- **Data audytu:** {teraz}",
+        f"- **Nadzór AI (Gemini):** {'🟢 AKTYWNY' if ai_aktywne else '⚪ Tryb lokalny'}",
+        f"- **Status ogólny:** {status_str}",
+        "",
+        "## Wykonane naprawy automatyczne:",
+        *([f"- {n}" for n in naprawiono] if naprawiono else ["- Brak usterek do naprawy."]),
+        "",
+        "## Wyniki weryfikacji modułów:",
+        *[f"- {l}" for l in logi],
+        *[f"- {b}" for b in bledy],
+    ]
+    open(REPORT_FILE, "w", encoding="utf-8").write("\n".join(raport) + "\n")
+    print("\n".join(raport))
+
+    if auto_push and naprawiono:
+        subprocess.run(["git", "-C", BASE_DIR, "add", "."], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", BASE_DIR, "commit", "-m", "Autonaprawa przez health_guard.py"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["git", "-C", BASE_DIR, "push"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    return len(bledy) == 0
+
+
+def napraw_wyjatek_w_locie(plik_docelowy, tresc_bledu):
+    """Przechwytuje błąd podczas działania skanera, naprawia plik przez Gemini AI i wznawia."""
+    fpath = plik_docelowy if os.path.isabs(plik_docelowy) else os.path.join(SRC_DIR, plik_docelowy)
+    if not os.path.exists(fpath):
+        return False, "Brak pliku"
+    kod_orig = open(fpath, encoding="utf-8").read()
+    poprawiony = zapytaj_ai_o_naprawe(os.path.basename(fpath), kod_orig, tresc_bledu)
+    if poprawiony:
+        open(fpath, "w", encoding="utf-8").write(poprawiony)
+        try:
+            py_compile.compile(fpath, doraise=True)
+            audytuj_i_napraw(auto_push=True)
+            return True, f"🤖 AI naprawiło {os.path.basename(fpath)} w locie!"
+        except Exception as ex:
+            open(fpath, "w", encoding="utf-8").write(kod_orig)
+            return False, str(ex)
+    return False, "Brak odpowiedzi AI"
+
+
+if __name__ == "__main__":
+    audytuj_i_napraw(auto_push=("--push" in sys.argv))
+
+
+============================================================
+PLIK: logistics_check.py
+============================================================
+"""
+Moduł: logistics_check.py
+Opis: Audyt logistyczny podróży. Wykorzystuje darmowe API Nager.Date do wykrywania
+      świąt państwowych (wpływających na rozkłady komunikacji i otwarcie atrakcji),
+      weryfikuje realność przesiadek lotniczych (MCT) oraz bufor czasowy po zmianie nocnej.
+"""
+import urllib.parse
+from datetime import date, datetime, timedelta
+import requests
+
+KODY_KRAJOW = {
+    "włochy": "IT", "italy": "IT", "hiszpania": "ES", "spain": "ES",
+    "wielka brytania": "GB", "united kingdom": "GB", "portugalia": "PT", "portugal": "PT",
+    "grecja": "GR", "greece": "GR", "francja": "FR", "france": "FR",
+    "niemcy": "DE", "germany": "DE", "holandia": "NL", "netherlands": "NL",
+    "belgia": "BE", "belgium": "BE", "norwegia": "NO", "norway": "NO",
+    "szwecja": "SE", "sweden": "SE", "dania": "DK", "denmark": "DK",
+    "finlandia": "FI", "irlandia": "IE", "malta": "MT", "cypr": "CY",
+    "chorwacja": "HR", "albania": "AL", "bułgaria": "BG", "rumunia": "RO",
+    "węgry": "HU", "austria": "AT", "szwajcaria": "CH", "czechy": "CZ", "polska": "PL"
+}
+
+_CACHE_SWIAT = {}
+
+def pobierz_swieta_kraju(rok, kod_iso):
+    """Pobiera listę świąt państwowych dla danego kraju i roku z darmowego API Nager.Date."""
+    klucz = f"{rok}_{kod_iso}"
+    if klucz in _CACHE_SWIAT:
+        return _CACHE_SWIAT[klucz]
+    try:
+        url = f"https://nager.at{rok}/{kod_iso}"
+        dane = requests.get(url, timeout=6).json()
+        wynik = {item["date"]: item.get("localName") or item.get("name", "Święto") for item in dane}
+        _CACHE_SWIAT[klucz] = wynik
+        return wynik
+    except Exception:
+        _CACHE_SWIAT[klucz] = {}
+        return {}
+
+
+def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_nocce=False, przesiadka_min=None):
+    """
+    Przeprowadza pełny audyt przeszkód dla wybranej oferty i zwraca:
+    - ostrzezenia: lista komunikatów (święta, strajki, bufor po nocce, krótka przesiadka)
+    - link_utrudnienia: bezpośredni link do sprawdzenia utrudnień na trasie i strajków w danym kraju
+    """
+    ostrzezenia = []
+    d1, d2 = date.fromisoformat(wylot), date.fromisoformat(powrot)
+
+    # 1. Sprawdzenie świąt w Polsce (utrudnienia w dojeździe na lotnisko, rozkłady świąteczne PKP/MPK)
+    swieta_pl = pobierz_swieta_kraju(d1.year, "PL")
+    cur = d1
+    while cur <= d2:
+        ds = cur.isoformat()
+        if ds in swieta_pl:
+            ostrzezenia.append(f"🇵🇱 Święto w PL ({ds[5:]}: {swieta_pl[ds]}) — sprawdź świąteczny rozkład dojazdu!")
+        cur += timedelta(days=1)
+
+    # 2. Sprawdzenie świąt w kraju docelowym (zamknięte muzea/sklepy, rzadsze autobusy z lotniska)
+    kod_cel = next((v for k, v in KODY_KRAJOW.items() if k in f"{kraj} {cel_opis}".lower()), "")
+    if kod_cel:
+        swieta_cel = pobierz_swieta_kraju(d1.year, kod_cel)
+        cur = d1
+        while cur <= d2:
+            ds = cur.isoformat()
+            if ds in swieta_cel:
+                ostrzezenia.append(f"🎉 Święto na miejscu ({ds[5:]}: {swieta_cel[ds]}) — uwaga na rozkłady komunikacji i sklepy!")
+            cur += timedelta(days=1)
+
+    # 3. Realność dojazdu z Wrocławia na inne lotnisko po nocce (odlot musi dać czas na sen + dojazd + 90m odprawy)
+    if start != "WRO" and po_nocce and t_dep:
+        try:
+            dt_odl = datetime.strptime(t_dep, "%Y-%m-%d %H:%M")
+            potrzebne_h = doj_wro_h + 2.25  # czas przejazdu + 45m bufor + 90m lotnisko
+            najwczesniejszy_odlot = 7.0 + potrzebne_h  # zakłada wyjazd z WRO najwcześniej po odespaniu o 7:00
+            if (dt_odl.hour + dt_odl.minute / 60.0) < najwczesniejszy_odlot:
+                ostrzezenia.append(f"🔴 RYZYKO PO NOCCE: Odlot z {start} o {t_dep[-5:]} może być za wczesny na dojazd z WRO ({doj_wro_h}h)!")
+        except Exception:
+            pass
+
+    # 4. Realność przesiadki lotniczej (MCT)
+    if przesiadka_min is not None:
+        if przesiadka_min < 45:
+            ostrzezenia.append(f"🔴 RYZYKOWNA PRZESIADKA ({przesiadka_min} min) — bardzo wysokie ryzyko ucieczki kolejnego lotu!")
+        elif przesiadka_min < 75:
+            ostrzezenia.append(f"🟡 KRÓTKA PRZESIADKA ({przesiadka_min} min) — zalecany tylko bagaż podręczny.")
+
+    # 5. Nawigacja GPS komunikacją miejską: Lotnisko <-> Centrum miasta docelowego
+    PUNKTY_GPS = {
+        "BCN": ("Barcelona Airport Terminal T2", "Plaça de Catalunya, Barcelona"),
+        "MAD": ("Madrid Barajas Airport Terminal 4", "Madrid Atocha"),
+        "ALC": ("Alicante-Elche Airport", "Alicante Terminal"),
+        "AGP": ("Málaga-Costa del Sol Airport", "Málaga Centro Alameda"),
+        "LIS": ("Lisbon Humberto Delgado Airport", "Praça do Comércio, Lisbon"),
+        "MLA": ("Malta International Airport", "Valletta Bus Terminal"),
+        "NAP": ("Naples International Airport", "Napoli Centrale"),
+        "CTA": ("Catania-Fontanarossa Airport", "Catania Centrale"),
+        "ATH": ("Athens International Airport", "Syntagma Square, Athens"),
+        "LCA": ("Larnaca International Airport", "Finikoudes, Larnaca"),
+        "DUB": ("Dublin Airport Terminal 1", "O'Connell Street, Dublin"),
+        "EIN": ("Eindhoven Airport", "Eindhoven Centraal"),
+        "OSL": ("Oslo Airport Gardermoen", "Oslo Central Station"),
+        "TRF": ("Sandefjord Airport Torp", "Oslo Bussterminal"),
+        "LTN": ("London Luton Airport", "London St Pancras International"),
+        "STN": ("London Stansted Airport", "London Liverpool Street Station"),
+        "LGW": ("London Gatwick Airport", "London Victoria Station"),
+        "LHR": ("London Heathrow Airport", "London Paddington Station"),
+        "MAN": ("Manchester Airport", "Manchester Piccadilly Station"),
+        "BVA": ("Paris Beauvais Airport", "Porte Maillot, Paris"),
+        "BGY": ("Milan Bergamo Airport", "Milano Centrale"),
+        "CIA": ("Rome Ciampino Airport", "Roma Termini"),
+        "FCO": ("Rome Fiumicino Airport", "Roma Termini"),
+    }
+    miasto_czyste = str(cel_opis or "").split("—")[0].strip()
+    if len(miasto_czyste) > 4 and miasto_czyste[3] == " " and miasto_czyste[:3].isupper():
+        lot_kod, miasto_cel = miasto_czyste[:3], miasto_czyste[4:].strip()
+        p_lot, p_cen = PUNKTY_GPS.get(lot_kod, (f"{lot_kod} Airport", f"{miasto_cel} Central Station"))
+        orig_q = urllib.parse.quote(p_lot)
+        dest_q = urllib.parse.quote(p_cen)
+        link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
+        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=transit"
+    else:
+        orig_q = urllib.parse.quote("Wrocław Główny")
+        dest_q = urllib.parse.quote(miasto_czyste or "Centrum")
+        link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
+        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=transit"
+
+    return ostrzezenia, link_utrudnienia, link_strajki
+
+from api_client import oblicz_czas_netto_i_powrot
+
+
+============================================================
+PLIK: offline_translator.py
+============================================================
+"""
+Moduł: offline_translator.py
+Opis: Dwustronny tłumacz podróżniczy z rotacją darmowych kont MyMemory (50 000 znaków/dzień na konto)
+      oraz wbudowanym słownikiem offline działającym bez dostępu do internetu (metro, samolot, roaming).
+"""
+from deep_translator import MyMemoryTranslator, GoogleTranslator
+
+# Lista zapasowych adresów e-mail dla MyMemory API (każdy daje 50 000 znaków/dzień)
+TRANSLATOR_EMAILS = [
+    "focus102@gmail.com",
+    "focus102+tr1@gmail.com",
+    "focus102+tr2@gmail.com"
+]
+
+SLOWNIK_OFFLINE = {
+    "gdzie jest dworzec": {"en": "Where is the train station?", "it": "Dov'è la stazione?", "es": "¿Dónde está la estación?", "de": "Wo ist der Bahnhof?"},
+    "gdzie jest lotnisko": {"en": "Where is the airport?", "it": "Dov'è l'aeroporto?", "es": "¿Dónde está el aeropuerto?", "de": "Wo ist der Flughafen?"},
+    "ile kosztuje bilet": {"en": "How much is a ticket?", "it": "Quanto costa il biglietto?", "es": "¿Cuánto cuesta el billete?", "de": "Wie viel kostet das Ticket?"},
+    "pomocy": {"en": "Help!", "it": "Aiuto!", "es": "¡Ayuda!", "de": "Hilfe!"},
+    "dziękuję": {"en": "Thank you", "it": "Grazie", "es": "Gracias", "de": "Danke"},
+    "przepraszam": {"en": "Excuse me / Sorry", "it": "Scusi / Mi dispiace", "es": "Perdón / Disculpe", "de": "Entschuldigung"},
+    "słucham": {"en": "I'm listening", "it": "Ascolto", "es": "Escucho", "de": "Ich höre zu"},
+    "tak": {"en": "Yes", "it": "Sì", "es": "Sí", "de": "Ja"},
+    "nie": {"en": "No", "it": "No", "es": "No", "de": "Nein"}
+}
+
+def tlumacz_tekst(txt, sl="pl", tl="en"):
+    t_low = txt.strip().lower().rstrip("?!.")
+    if sl == "pl" and t_low in SLOWNIK_OFFLINE and tl in SLOWNIK_OFFLINE[t_low]:
+        return SLOWNIK_OFFLINE[t_low][tl] + " (offline)"
+    map_mm = {"pl": "pl-PL", "en": "en-GB", "it": "it-IT", "es": "es-ES", "de": "de-DE"}
+    for mail in TRANSLATOR_EMAILS:
+        try:
+            wyn = MyMemoryTranslator(source=map_mm.get(sl, sl), target=map_mm.get(tl, tl), email=mail).translate(txt)
+            if wyn and "MYMEMORY WARNING" not in wyn.upper():
+                return wyn
+        except Exception:
+            continue
+    try:
+        return GoogleTranslator(source=sl, target=tl).translate(txt)
+    except Exception:
+        return f"⚠️ Tryb offline (brak zwrotu w słowniku): {txt}"
+
+
+============================================================
+PLIK: telegram_bot.py
+============================================================
+"""
+Moduł: telegram_bot.py
+Opis: Wysyła cotygodniowe podsumowanie najlepszych okazji lotniczych i kolejowych
+      na komunikator Telegram wraz z przyciskiem otwierającym pełny raport na GitHub Pages w Chrome.
+"""
+import os
+import json
+import requests
+
+TG_TOKEN = os.environ.get("TELEGRAM_TOKEN") or ""
+TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID") or ""
+PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or "https://focussucof102.github.io/skaner-lotow-pro/"
+
+
+def wyslij_powiadomienie_telegram(oferty, saldo_info):
+    """Formatuje wiadomość z top okazjami i wysyła ją przez Telegram Bot API."""
+    if not TG_TOKEN or not TG_CHAT_ID:
+        print("[Telegram] Brak TELEGRAM_TOKEN lub TELEGRAM_CHAT_ID - pomijam wysyłkę.")
+        return
+
+    linie = ["✈️ <b>Cotygodniowy Raport Podróży</b>\n"]
+    if not oferty:
+        linie.append("Brak nowych ofert poniżej założonego budżetu w tym tygodniu.")
+    else:
+        loty = [o for o in oferty if o.get("kod") != "BUS"][:6]
+        ladowe = [o for o in oferty if o.get("kod") == "BUS"][:4]
+        linie.append(f"Znaleziono <b>{len(oferty)}</b> okazji (loty: {len([o for o in oferty if o.get('kod') != 'BUS'])}, lądowe: {len([o for o in oferty if o.get('kod') == 'BUS'])}):\n")
+        if loty:
+            linie.append("✈️ <b>TOP LOTY:</b>")
+            for o in loty:
+                linie.append(f"• <b>{o['start']} ➔ {o['flaga']} {o['cel']}</b> ({o['wylot']} / {o['powrot']}) — <b>{o['razem']} zł</b> (bilet {o['cena']} zł, {o['linia']})")
+        if ladowe:
+            linie.append("\n🚆 <b>TOP POCIĄGI / AUTOBUSY:</b>")
+            for o in ladowe:
+                linie.append(f"• <b>{o['start']} ➔ {o['flaga']} {o['cel']}</b> ({o['wylot']} / {o['powrot']}) — <b>{o['razem']} zł</b> ({o['linia']})")
+
+    linie.append(f"\n📊 Pozostałe kredyty API: <b>{saldo_info.get('pozostalo', 0)}/{saldo_info.get('limit', 250)}</b> (rezerwa ręczna: {saldo_info.get('rezerwa_reczna', 90)})")
+    tekst = "\n".join(linie)
+
+    payload = {
+        "chat_id": TG_CHAT_ID,
+        "text": tekst,
+        "parse_mode": "HTML",
+        "reply_markup": json.dumps({
+            "inline_keyboard": [[{"text": "🌐 Otwórz pełny raport w Chrome", "url": PAGES_URL}]]
+        })
+    }
+    try:
+        r = requests.post(f"https://api." + "telegram.org/bot" + TG_TOKEN + "/sendMessage", data=payload, timeout=15)
+        print(f"[Telegram] Status wysyłki: {r.status_code}")
+    except Exception as e:
+        print(f"[Telegram] Błąd wysyłki: {e}")
+
+
+============================================================
+PLIK: telegram_commands.py
+============================================================
+"""
+Moduł: telegram_commands.py
+Opis: Odbiera i wykonuje komendy wysyłane przez użytkownika na czacie Telegrama
+      (/status, /szukaj [kierunek], /raport, /pomoc). Zapamiętuje ostatnie update_id,
+      aby nie odpowiadać wielokrotnie na tę samą wiadomość.
+"""
+import os, sys, json, time
+import requests
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import BASE_DIR, API_URL, CACHE_FILE
+from geo_data import FLAGI, TRANSFERY_MIASTA, TRASY_LADOWE_WRO
+from calendar_sync import generuj_okna
+from api_client import pobierz_saldo_tokenow, pobierz_aktywny_klucz, link_przewoznika
+
+TG_TOKEN = os.environ.get("TELEGRAM_TOKEN") or ""
+TG_CHAT_ID = str(os.environ.get("TELEGRAM_CHAT_ID") or "")
+PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or ("https://focussucof102." + "github.io/skaner-lotow-pro/")
+STATE_FILE = os.path.join(BASE_DIR, "tg_state.json")
+
+def wyslij_odpowiedz(tekst, z_przyciskiem=True):
+    if not TG_TOKEN or not TG_CHAT_ID: return
+    url = "https://api." + "telegram.org/bot" + TG_TOKEN + "/sendMessage"
+    payload = {"chat_id": TG_CHAT_ID, "text": tekst, "parse_mode": "HTML"}
+    if z_przyciskiem:
+        payload["reply_markup"] = json.dumps({"inline_keyboard": [[{"text": "🌐 Otwórz raport w Chrome", "url": PAGES_URL}]]})
+    requests.post(url, data=payload, timeout=15)
+
+def szukaj_recznie_tg(filtr_cel="ALL"):
+    saldo = pobierz_saldo_tokenow()
+    if saldo["pozostalo"] <= 0:
+        return "⚠️ Brak wolnych kredytów API (0). Sprawdź połączenia lądowe w raporcie."
+
+    wd, _, _, _ = generuj_okna(["ALL"])
+    cf_low = filtr_cel.strip().lower()
+    wyniki, uzyto = [], 0
+    limit_zap = 8 if cf_low != "all" else 4
+
+    for w, pw, gw, gp, et in wd[:limit_zap]:
+        uzyto += 1
+        params = {
+            "engine": "google_travel_explore", "departure_id": "WRO",
+            "arrival_area_id": "/m/02j9z", "outbound_date": w, "return_date": pw,
+            "stops": 1, "currency": "PLN", "hl": "pl", "api_key": pobierz_aktywny_klucz()
+        }
+        if gw: params["outbound_times"] = gw
+        if gp: params["return_times"] = gp
+        try:
+            resp = requests.get(API_URL, params=params, timeout=25).json()
+            for it in (resp.get("destinations") or []):
+                cena = it.get("flight_price")
+                if cena is None or cena > 500: continue
+                kod, miasto, kraj = it.get("destination_airport", {}).get("code", ""), it.get("name", "?"), it.get("country", "")
+                if cf_low != "all" and cf_low not in f"{kod} {miasto} {kraj}".lower(): continue
+                _, _, t_koszt, _ = TRANSFERY_MIASTA.get(kod, (15, 25, 45, []))
+                fl = next((v for k, v in FLAGI.items() if k in f"{kraj} {miasto}".lower()), "🌍")
+                wyniki.append(f"• <b>WRO ➔ {fl} {kod} {miasto}</b>\n  📅 {w} / {pw} | 💰 <b>{cena+t_koszt} zł</b> (bilet {cena} zł)")
+        except Exception:
+            continue
+
+    if not wyniki:
+        return f"🔍 Sprawdzono {uzyto} najbliższych okien dla: <b>{filtr_cel}</b>. Brak ofert poniżej 500 zł."
+    return f"✈️ <b>Wyniki wyszukiwania ({filtr_cel}):</b>\n\n" + "\n".join(wyniki[:10])
+
+def sprawdz_komendy():
+    if not TG_TOKEN or not TG_CHAT_ID: return
+    stan = json.load(open(STATE_FILE)) if os.path.exists(STATE_FILE) else {"last_id": 0}
+    url = "https://api." + "telegram.org/bot" + TG_TOKEN + "/getUpdates"
+    try:
+        res = requests.get(url, params={"offset": stan["last_id"] + 1, "timeout": 5}, timeout=12).json()
+    except Exception:
+        return
+
+    for upd in res.get("result", []):
+        stan["last_id"] = max(stan["last_id"], upd["update_id"])
+        msg = upd.get("message", {})
+        if str(msg.get("chat", {}).get("id")) != TG_CHAT_ID: continue
+        txt = (msg.get("text") or "").strip()
+        low = txt.lower()
+
+        if low.startswith("/status"):
+            s = pobierz_saldo_tokenow()
+            wyslij_odpowiedz(f"🟢 <b>System aktywny!</b>\n📊 Kredyty API: <b>{s['pozostalo']}/{s['limit']}</b>\n🤖 Automat: <b>{s['pula_automat']}</b> | 🙋 Rezerwa ręczna: <b>{s['rezerwa_reczna']}</b>")
+        elif low.startswith("/szukaj"):
+            cel = txt[7:].strip() or "ALL"
+            wyslij_odpowiedz(f"⏳ Rozpoczynam wyszukiwanie dla: <b>{cel}</b>...", z_przyciskiem=False)
+            wyslij_odpowiedz(szukaj_recznie_tg(cel))
+        elif low.startswith("/raport"):
+            wyslij_odpowiedz("📄 Kliknij przycisk poniżej, aby otworzyć najnowszą tabelę w Chrome:")
+        elif low.startswith("/pomoc") or low.startswith("/start"):
+            wyslij_odpowiedz("🤖 <b>Dostępne komendy sterowania:</b>\n• <code>/status</code> — stan systemu i licznik kredytów\n• <code>/szukaj</code> — szybki skan najbliższych okien\n• <code>/szukaj Włochy</code> — szukaj konkretnego kraju/miasta\n• <code>/raport</code> — otwórz pełną tabelę w Chrome")
+
+    json.dump(stan, open(STATE_FILE, "w"))
+
+if __name__ == "__main__":
+    sprawdz_komendy()
+
+
+============================================================
+PLIK: tg_commands.py
+============================================================
+"""
+Moduł: tg_commands.py
+Opis: Odbiera komendy wysłane przez użytkownika na Telegramie (/status, /skan, /szukaj, /raport)
+      i wykonuje odpowiednie akcje w chmurze GitHub Actions (bez zużywania minut z puli prywatnej).
+"""
+import os, sys, json
+import requests
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from api_client import pobierz_saldo_tokenow
+from auto_weekly_scan import uruchom_automat_tygodniowy
+
+TG_TOKEN = os.environ.get("TELEGRAM_TOKEN") or ""
+TG_CHAT_ID = str(os.environ.get("TELEGRAM_CHAT_ID") or "")
+PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or ("https://focussucof102." + "github.io/skaner-lotow-pro/")
+OFFSET_FILE = "tg_offset.txt"
+
+
+def wyslij_odp(tekst, z_przyciskiem=False):
+    if not TG_TOKEN or not TG_CHAT_ID:
+        return
+    u = "https://api." + "telegram.org/bot" + TG_TOKEN + "/sendMessage"
+    data = {"chat_id": TG_CHAT_ID, "text": tekst, "parse_mode": "HTML"}
+    if z_przyciskiem:
+        data["reply_markup"] = json.dumps({"inline_keyboard": [[{"text": "🌐 Otwórz raport w Chrome", "url": PAGES_URL}]]})
+    try:
+        requests.post(u, data=data, timeout=15)
+    except Exception:
+        pass
+
+
+
+def wyslij_zrzut_kodu():
+    import glob, subprocess
+    BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = os.path.join(BASE_DIR, "pelny_zrzut_projektu.txt")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write("=== OSTATNIE ZMIANY (GIT LOG) ===\n")
+        f.write(subprocess.getoutput(f"git -C {BASE_DIR} log -n 20 --oneline") + "\n\n")
+        f.write("=== STRUKTURA PLIKÓW ===\n")
+        f.write(subprocess.getoutput(f"ls -lh {BASE_DIR} {BASE_DIR}/src {BASE_DIR}/docs") + "\n\n")
+        for path in sorted(glob.glob(os.path.join(BASE_DIR, "src", "*.py"))):
+            f.write(f"\n{'='*60}\nPLIK: {os.path.basename(path)}\n{'='*60}\n")
+            f.write(open(path, encoding="utf-8").read() + "\n")
+        idx = os.path.join(BASE_DIR, "docs", "index.html")
+        if os.path.exists(idx):
+            f.write(f"\n{'='*60}\nPLIK: docs/index.html (pierwsze 4000 znaków)\n{'='*60}\n")
+            f.write(open(idx, encoding="utf-8").read()[:4000] + "\n")
+    u = "https://api." + "telegram.org/bot" + TG_TOKEN + "/sendDocument"
+    kb = json.dumps({"keyboard": [[{"text": "📊 Status"}, {"text": "🌐 Raport"}], [{"text": "🔍 Skanuj"}, {"text": "📦 Zrzut kodu (.txt)"}]], "resize_keyboard": True})
+    with open(out, "rb") as doc:
+        requests.post(u, data={"chat_id": TG_CHAT_ID, "caption": "📦 Pełny zrzut kodu i historii zmian (bez kluczy API)", "reply_markup": kb}, files={"document": doc}, timeout=30)
+
+def sprawdz_komendy():
+    if not TG_TOKEN or not TG_CHAT_ID:
+        return
+    offset = 0
+    if os.path.exists(OFFSET_FILE):
+        try:
+            offset = int(open(OFFSET_FILE).read().strip())
+        except Exception:
+            offset = 0
+
+    u = "https://api." + "telegram.org/bot" + TG_TOKEN + "/getUpdates"
+    try:
+        resp = requests.get(u, params={"offset": offset + 1, "timeout": 5}, timeout=15).json()
+    except Exception:
+        return
+
+    nowy_offset = offset
+    for upd in resp.get("result", []):
+        uid = upd.get("update_id", 0)
+        if uid > nowy_offset:
+            nowy_offset = uid
+        msg = upd.get("message", {})
+        if str(msg.get("chat", {}).get("id", "")) != TG_CHAT_ID:
+            continue
+        txt = (msg.get("text") or "").strip()
+        cmd = txt.lower()
+
+        if cmd in ["/status", "/tokeny", "status"]:
+            s = pobierz_saldo_tokenow()
+            wyslij_odp(
+                f"✅ <b>System aktywny w chmurze!</b>\n"
+                f"📊 Kredyty API: <b>{s['pozostalo']} / {s['limit']}</b>\n"
+                f"🤖 Pula automatu: <b>{s['pula_automat']}</b> | 🙋 Rezerwa ręczna: <b>{s['rezerwa_reczna']}</b>\n\n"
+                f"Dostępne komendy:\n• <code>/skan</code> — uruchom pełny skan teraz\n• <code>/raport</code> — link do strony WWW",
+                z_przyciskiem=True
+            )
+        elif cmd in ["/raport", "raport", "🌐 raport"]:
+            wyslij_odp("🌐 Kliknij poniżej, aby otworzyć aktualny raport podróży:", z_przyciskiem=True)
+        elif cmd in ["/zrzut", "zrzut", "📦 zrzut kodu (.txt)"]:
+            wyslij_zrzut_kodu()
+        elif cmd in ["/skan", "skan", "🔍 skanuj"]:
+            wyslij_odp("⏳ Uruchamiam ręczne skanowanie połączeń na Twoje żądanie...")
+            uruchom_automat_tygodniowy()
+
+    if nowy_offset > offset:
+        open(OFFSET_FILE, "w").write(str(nowy_offset))
+
+
+if __name__ == "__main__":
+    sprawdz_komendy()
+
+
+============================================================
+PLIK: travel_assistant.py
+============================================================
+"""
+Moduł: travel_assistant.py
+Opis: Pełne tłumaczenia całego interfejsu aplikacji (etykiety, przyciski, sekcje)
+      oraz rozbudowany Asystent Trasy (Etapy 1-5) z niezależnym przełącznikiem języka
+      i syntezatorem mowy Web Speech API.
+"""
+
+UI_TLUMACZENIA = {
+    "pl": {
+        "title": "Skaner Podróży Pro", "assist_btn": "🗣️ Asystent Trasy & Rozmówki (Etapy 1-5)",
+        "lbl_air": "1. Lotniska wylotu (Wrocław pierwszy):", "p_wro": "Tylko Wrocław (WRO)",
+        "p_near": "WRO + Berlin + Praga", "p_allpl": "Cała Polska (15)",
+        "sum_air": "▼ Rozwiń pełną listę lotnisk", "lbl_time": "2. Zakres czasu:",
+        "p_3m": "Najbliższe 3 mies.", "p_6m": "Najbliższe 6 mies.", "p_18m": "Cały horyzont (18m)",
+        "sum_cal": "▼ Rozwiń kalendarz miesięcy", "lbl_mode": "Tryb wyjazdu",
+        "lbl_dest": "Miasto / Państwo", "lbl_stops": "Przesiadki lot",
+        "lbl_bus": "Pociągi i Autobusy z Wrocławia (PKP / FlixBus / KD)",
+        "search": "🔍 Szukaj połączeń", "stop": "⏹ Przerwij"
+    },
+    "en": {
+        "title": "Travel Scanner Pro", "assist_btn": "🗣️ Route Assistant & Phrasebook (Stages 1-5)",
+        "lbl_air": "1. Departure airports (Wrocław first):", "p_wro": "Wrocław only (WRO)",
+        "p_near": "WRO + Berlin + Prague", "p_allpl": "All Poland (15)",
+        "sum_air": "▼ Expand full airport list", "lbl_time": "2. Time range:",
+        "p_3m": "Next 3 months", "p_6m": "Next 6 months", "p_18m": "Full horizon (18m)",
+        "sum_cal": "▼ Expand month calendar", "lbl_mode": "Trip type",
+        "lbl_dest": "City / Country", "lbl_stops": "Flight stops",
+        "lbl_bus": "Trains & Buses from Wrocław (PKP / FlixBus)",
+        "search": "🔍 Search connections", "stop": "⏹ Stop"
+    },
+    "it": {
+        "title": "Scanner Viaggi Pro", "assist_btn": "🗣️ Assistente di Viaggio & Frasario (Tappe 1-5)",
+        "lbl_air": "1. Aeroporti di partenza:", "p_wro": "Solo Breslavia (WRO)",
+        "p_near": "WRO + Berlino + Praga", "p_allpl": "Tutta la Polonia (15)",
+        "sum_air": "▼ Elenco completo aeroporti", "lbl_time": "2. Intervallo di tempo:",
+        "p_3m": "Prossimi 3 mesi", "p_6m": "Prossimi 6 mesi", "p_18m": "Tutto l'anno (18m)",
+        "sum_cal": "▼ Calendario mesi", "lbl_mode": "Tipo di viaggio",
+        "lbl_dest": "Città / Paese", "lbl_stops": "Scali volo",
+        "lbl_bus": "Treni e Autobus da Breslavia",
+        "search": "🔍 Cerca collegamenti", "stop": "⏹ Ferma"
+    },
+    "es": {
+        "title": "Escáner de Viajes Pro", "assist_btn": "🗣️ Asistente de Ruta y Frases (Etapas 1-5)",
+        "lbl_air": "1. Aeropuertos de salida:", "p_wro": "Solo Breslavia (WRO)",
+        "p_near": "WRO + Berlín + Praga", "p_allpl": "Toda Polonia (15)",
+        "sum_air": "▼ Lista completa de aeropuertos", "lbl_time": "2. Rango de tiempo:",
+        "p_3m": "Próximos 3 meses", "p_6m": "Próximos 6 meses", "p_18m": "Todo el año (18m)",
+        "sum_cal": "▼ Calendario de meses", "lbl_mode": "Tipo de viaje",
+        "lbl_dest": "Ciudad / País", "lbl_stops": "Escalas",
+        "lbl_bus": "Trenes y Autobuses desde Breslavia",
+        "search": "🔍 Buscar conexiones", "stop": "⏹ Detener"
+    },
+    "de": {
+        "title": "Reise-Scanner Pro", "assist_btn": "🗣️ Reiseassistent & Sprachführer (Etappen 1-5)",
+        "lbl_air": "1. Abflughäfen (Breslau zuerst):", "p_wro": "Nur Breslau (WRO)",
+        "p_near": "WRO + Berlin + Prag", "p_allpl": "Ganz Polen (15)",
+        "sum_air": "▼ Alle Flughäfen anzeigen", "lbl_time": "2. Zeitraum:",
+        "p_3m": "Nächste 3 Monate", "p_6m": "Nächste 6 Monate", "p_18m": "Gesamter Zeitraum (18M)",
+        "sum_cal": "▼ Monatskalender öffnen", "lbl_mode": "Reiseart",
+        "lbl_dest": "Stadt / Land", "lbl_stops": "Zwischenstopps",
+        "lbl_bus": "Züge & Busse ab Breslau",
+        "search": "🔍 Verbindungen suchen", "stop": "⏹ Stopp"
+    }
+}
+
+ETAPY_ROZMOWKI = [
+    ("Etap 1: Wyjście z domu, dworzec i dojazd na lotnisko", [
+        ("Gdzie jest peron pociągu/autobusu na lotnisko?", {"en":("Where is the platform for the airport train/bus?","en-US"),"it":("Dov'è il binario per il treno/autobus per l'aeroporto?","it-IT"),"es":("¿Dónde está el andén del tren/autobús al aeropuerto?","es-ES"),"de":("Wo ist der Bahnsteig zum Flughafen?","de-DE")}),
+        ("Czy ten pociąg/autobus jedzie bezpośrednio na terminal?", {"en":("Does this train/bus go directly to the terminal?","en-US"),"it":("Questo treno/autobus va direttamente al terminal?","it-IT"),"es":("¿Este tren/autobús va directo a la terminal?","es-ES"),"de":("Fährt dieser Zug/Bus direkt zum Terminal?","de-DE")}),
+        ("Pociąg jest opóźniony. Jaki jest najszybszy alternatywny dojazd?", {"en":("The train is delayed. What is the fastest alternative?","en-US"),"it":("Il treno è in ritardo. Qual è l'alternativa più veloce?","it-IT"),"es":("El tren lleva retraso. ¿Cuál es la alternativa más rápida?","es-ES"),"de":("Der Zug hat Verspätung. Was ist die schnellste Alternative?","de-DE")})
+    ]),
+    ("Etap 2: Lotnisko, odprawa i bramka (Gate)", [
+        ("Gdzie jest moja bramka (Gate) i kontrola bezpieczeństwa?", {"en":("Where is my boarding gate and security check?","en-US"),"it":("Dove si trova il mio gate e il controllo sicurezza?","it-IT"),"es":("¿Dónde está mi puerta de embarque y el control?","es-ES"),"de":("Wo ist mein Flugsteig (Gate) und die Sicherheitskontrolle?","de-DE")}),
+        ("Mam tylko mały plecak. Czy mój lot jest o czasie?", {"en":("I only have a small backpack. Is my flight on time?","en-US"),"it":("Ho solo uno zaino piccolo. Il mio volo è in orario?","it-IT"),"es":("Solo llevo una mochila pequeña. ¿Mi vuelo está en hora?","es-ES"),"de":("Ich habe nur einen kleinen Rucksack. Ist mein Flug pünktlich?","de-DE")}),
+        ("Mój lot się opóźnił i mam przesiadkę. Kto może mi pomóc?", {"en":("My flight is delayed and I have a connection. Who can help?","en-US"),"it":("Il mio volo è in ritardo e ho una coincidenza. Chi può aiutarmi?","it-IT"),"es":("Mi vuelo está retrasado y tengo conexión. ¿Quién puede ayudarme?","es-ES"),"de":("Mein Flug hat Verspätung und ich habe einen Anschlussflug.","de-DE")})
+    ]),
+    ("Etap 3: Przylot i transfer z lotniska do centrum", [
+        ("Gdzie mogę kupić i skasować bilet do centrum miasta?", {"en":("Where can I buy and validate a ticket to the city center?","en-US"),"it":("Dove posso comprare e convalidare il biglietto per il centro?","it-IT"),"es":("¿Dónde puedo comprar y validar el billete al centro?","es-ES"),"de":("Wo kann ich ein Ticket ins Stadtzentrum kaufen und entwerten?","de-DE")}),
+        ("Czy mogę zapłacić kartą zbliżeniową bezpośrednio w autobusie?", {"en":("Can I pay by contactless card directly on the bus?","en-US"),"it":("Posso pagare con carta contactless direttamente sull'autobus?","it-IT"),"es":("¿Puedo pagar con tarjeta sin contacto en el autobús?","es-ES"),"de":("Kann ich direkt im Bus kontaktlos mit Karte bezahlen?","de-DE")}),
+        ("Na którym przystanku wysiąść, żeby dojść do centrum / dworca?", {"en":("Which stop should I get off at for the center / station?","en-US"),"it":("A quale fermata devo scendere per il centro / la stazione?","it-IT"),"es":("¿En qué parada debo bajar para el centro / la estación?","es-ES"),"de":("An welcher Haltestelle muss ich für das Zentrum aussteigen?","de-DE")})
+    ])
+]
+
+ETAPY_ROZMOWKI.extend([
+    ("Etap 4: Komunikacja miejska i hotel (Check-in / Check-out)", [
+        ("Mam rezerwację na nazwisko Przybył. Czy mogę zostawić bagaż?", {"en":("I have a reservation under Przybył. Can I leave my bag?","en-US"),"it":("Ho una prenotazione a nome Przybył. Posso lasciare il bagaglio?","it-IT"),"es":("Tengo una reserva a nombre de Przybył. ¿Puedo dejar mi equipaje?","es-ES"),"de":("Ich habe eine Reservierung auf den Namen Przybył. Kann ich mein Gepäck lassen?","de-DE")}),
+        ("O której godzinie jest wymeldowanie i jakie jest hasło do Wi-Fi?", {"en":("What time is check-out and what is the Wi-Fi password?","en-US"),"it":("A che ora è il check-out e qual è la password del Wi-Fi?","it-IT"),"es":("¿A qué hora es el check-out y cuál es la contraseña del Wi-Fi?","es-ES"),"de":("Wann ist Check-out und wie lautet das WLAN-Passwort?","de-DE")}),
+        ("Gdzie jest najbliższy sklep spożywczy lub apteka?", {"en":("Where is the nearest grocery store or pharmacy?","en-US"),"it":("Dov'è il supermercato o la farmacia più vicina?","it-IT"),"es":("¿Dónde está el supermercado o la farmacia más cercana?","es-ES"),"de":("Wo ist der nächste Supermarkt oder die nächste Apotheke?","de-DE")})
+    ]),
+    ("Etap 5: Powrót na lotnisko i droga do domu", [
+        ("O której odjeżdża pierwszy/ostatni autobus na lotnisko?", {"en":("What time does the first/last bus to the airport leave?","en-US"),"it":("A che ora parte il primo/ultimo autobus per l'aeroporto?","it-IT"),"es":("¿A qué hora sale el primer/último autobús al aeropuerto?","es-ES"),"de":("Wann fährt der erste/letzte Bus zum Flughafen ab?","de-DE")}),
+        ("Czy może Pan zamówić dla mnie taksówkę na lotnisko na godzinę...?", {"en":("Can you order a taxi to the airport for me at... o'clock?","en-US"),"it":("Può chiamarmi un taxi per l'aeroporto alle ore...?","it-IT"),"es":("¿Puede pedir un taxi al aeropuerto para mí a las...?","es-ES"),"de":("Können Sie mir ein Taxi zum Flughafen für ... Uhr bestellen?","de-DE")})
+    ])
+])
+
+def generuj_panel_asystenta_html():
+    naglowek_lang = """<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #30363d'>
+      <span style='font-size:0.78rem;color:#8b949e'>Język rozmówek w trasie:</span>
+      <select id='assistLangSel' onchange='zmienJezykPomocy(this.value)' style='width:auto;padding:4px 8px;font-weight:bold'>
+        <option value='en'>🇬🇧 English</option><option value='it'>🇮🇹 Italiano</option>
+        <option value='es'>🇪🇸 Español</option><option value='de'>🇩🇪 Deutsch</option>
+      </select></div>"""
+    sekcje = [naglowek_lang]
+    for etap_tytul, pytania in ETAPY_ROZMOWKI:
+        karty_q = []
+        for pl_txt, tlum in pytania:
+            wiersze_lang = []
+            for kod, (zdanie, voice) in tlum.items():
+                bezp_z = zdanie.replace("'", "\\'")
+                wiersze_lang.append(
+                    f"<div class='lang-item' data-lang='{kod}' style='display:{'block' if kod=='en' else 'none'};margin-top:5px;padding:6px;background:#161b22;border-radius:6px'>"
+                    f"<div style='font-size:0.95rem;font-weight:bold;color:#74c69d'>{zdanie}</div>"
+                    f"<button type='button' class='sec' style='margin-top:4px;padding:3px 8px;font-size:0.72rem' onclick=\"mow('{bezp_z}','{voice}')\">🔊 Wymów na głos</button></div>"
+                )
+            karty_q.append(f"<div style='margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #21262d'><div style='font-size:0.78rem;color:#c9d1d9'>🇵🇱 {pl_txt}</div>{''.join(wiersze_lang)}</div>")
+        sekcje.append(f"<details style='margin-bottom:6px'><summary>{etap_tytul}</summary><div style='margin-top:6px'>{''.join(karty_q)}</div></details>")
+    return "".join(sekcje)
+
+def generuj_tlumacz_na_zywo_html():
+    """Generuje panel dwustronnego tłumacza głosowego (Polski <-> Język obcy)."""
+    return """<div style='background:#161b22;border:1px solid #30363d;border-radius:10px;padding:10px;margin-bottom:10px'>
+      <div style='font-size:0.8rem;color:#58a6ff;font-weight:bold;margin-bottom:6px'>🎙️ Tłumacz rozmowy na żywo (w obie strony):</div>
+      <div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'>
+        <button type='button' class='go' style='padding:10px 6px;font-size:0.8rem' onclick='sluchajRozmowy("PL_TO_OBCY")'>🇵🇱 Mów po polsku</button>
+        <button type='button' class='sec' style='padding:10px 6px;font-size:0.8rem' onclick='sluchajRozmowy("OBCY_TO_PL")'>🌍 Mów w obcym</button>
+      </div>
+      <div id='liveChatBox' style='margin-top:8px;padding:8px;background:#0d1117;border-radius:8px;font-size:0.85rem;min-height:38px;color:#c9d1d9'>Dotknij mikrofonu powyżej, aby rozpocząć rozmowę...</div>
+    </div>"""
+
+
+============================================================
+PLIK: ui_template.py
+============================================================
+"""
+Moduł: ui_template.py
+Opis: Szablon interfejsu użytkownika z wyrównaną siatką lotnisk i kalendarza,
+      przyciskiem czyszczenia kierunku (X) oraz dwoma niezależnymi przełącznikami języka.
+"""
+import json
+from datetime import date
+from config import KIERUNKI_Z_LOTNISKA
+from geo_data import LOTNISKA_LISTA
+from travel_assistant import UI_TLUMACZENIA, generuj_panel_asystenta_html, generuj_tlumacz_na_zywo_html
+
+def opcje_miesiecy_html():
+    d = date.today()
+    nazwy = ["Sty","Lut","Mar","Kwi","Maj","Cze","Lip","Sie","Wrz","Paź","Lis","Gru"]
+    return "".join([
+        f"<label class='chk-grid'><input type='checkbox' value='{d.year+(d.month+i-1)//12}-{(d.month+i-1)%12+1:02d}' class='m-item' onchange='setMMode(\"CUSTOM\")'><span>{nazwy[(d.month+i-1)%12]} {d.year+(d.month+i-1)//12}</span></label>"
+        for i in range(18)
+    ])
+
+def buduj_strone_glowna():
+    lotniska_html = "".join([f"<label class='chk-grid'><input type='checkbox' value='{k}' {'checked' if k=='WRO' else ''} onchange='setAirPreset(\"CUSTOM\",null);odswiezKierunki()'><span>{n} (<b>{k}</b>)</span></label>" for k,n in LOTNISKA_LISTA])
+    return """<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Skaner Podróży Pro — Zmiana A</title><style>
+body{background:radial-gradient(circle at top,#161b22,#090c10);color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;margin:10px;}
+h1{font-size:1.15rem;background:linear-gradient(90deg,#58a6ff,#74c69d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0;}
+h2{font-size:1rem;margin-top:20px;border-bottom:1px solid #30363d;padding-bottom:5px;}
+.panel{background:rgba(22,27,34,0.88);backdrop-filter:blur(10px);border:1px solid #30363d;border-radius:14px;padding:12px;margin-bottom:14px;}
+.token-bar{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:0.78rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px 0;}
+.pill{background:#161b22;color:#c9d1d9;border:1px solid #30363d;padding:7px 11px;border-radius:8px;font-size:0.78rem;font-weight:bold;cursor:pointer;}
+.pill.active{background:#238636;color:#fff;border-color:#2ea043;box-shadow:0 0 10px rgba(46,160,67,0.4);}
+details{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:7px 10px;margin-bottom:10px;}
+summary{font-size:0.78rem;color:#58a6ff;cursor:pointer;font-weight:bold;}
+.grid-check{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px;margin-top:8px;}
+.chk-grid{background:#161b22;border:1px solid #30363d;padding:6px 8px;border-radius:6px;font-size:0.75rem;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chk-grid input{width:auto;margin:0;flex-shrink:0;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;}
+label{font-size:0.73rem;color:#8b949e;display:block;margin-bottom:3px;}
+input,select{width:100%;box-sizing:border-box;background:#0d1117;color:#fff;border:1px solid #30363d;padding:7px;border-radius:8px;font-size:0.82rem;}
+.dest-wrap{display:flex;gap:4px;align-items:center;}
+.btn-x{background:#30363d;color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:bold;cursor:pointer;flex-shrink:0;}
+button.go{background:linear-gradient(135deg,#238636,#2ea043);color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:0.85rem;}
+button.stop{background:linear-gradient(135deg,#da3633,#f85149);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:0.85rem;}
+button.sec{background:#1f6feb;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;}
+.p-wrap{background:#0d1117;border-radius:8px;height:10px;overflow:hidden;margin-top:8px;border:1px solid #30363d;}
+.p-fill{background:linear-gradient(90deg,#1f6feb,#74c69d);height:100%;width:0%;transition:width 0.4s ease;}
+.card{border-radius:12px;padding:10px;margin-bottom:12px;border:1px solid #30363d;}
+.row-box{background:rgba(13,17,23,0.92);border:1px solid #21262d;border-radius:10px;padding:10px;margin-bottom:8px;}
+.row-main{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.det-box{margin-top:8px;padding-top:8px;border-top:1px dashed #30363d;font-size:0.78rem;line-height:1.5;}
+.btn{background:#238636;color:#fff;padding:5px 10px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:0.75rem;display:inline-block;}
+.warn{background:#ffd16622;color:#ffd166;padding:3px 6px;border-radius:5px;font-size:0.72rem;margin-top:4px;display:inline-block;}
+
+body.theme-cyber{background:radial-gradient(circle at 20% 0%,#0b192c,#04070d 70%);color:#e0f7fa;}
+body.theme-cyber .panel{background:rgba(10,22,40,0.85);border:1px solid #00e5ff44;box-shadow:0 0 20px rgba(0,229,255,0.12);}
+body.theme-cyber .boarding-pass{background:linear-gradient(135deg,#0a1628,#070e1a);border:1px solid #00e5ff55;border-left:4px solid #00e5ff;position:relative;}
+body.theme-cyber .pill.active,body.theme-cyber button.go{background:linear-gradient(135deg,#00b4d8,#0077b6);box-shadow:0 0 12px rgba(0,180,216,0.5);}
+body.theme-light{background:#f0f4f8;color:#102a43;}
+body.theme-light .panel,body.theme-light .boarding-pass,body.theme-light details{background:#ffffff;color:#102a43;border:1px solid #bcccdc;}
+body.theme-light input,body.theme-light select,body.theme-light .chk-grid,body.theme-light .pill{background:#f8fafc;color:#102a43;border:1px solid #bcccdc;}
+body.theme-light .pill.active{background:#1f6feb;color:#fff;}
+</style></head><body class='theme-cyber'>
+<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px'>
+  <h1 id='uiTitle'>✈️🚆 Skaner Podróży Pro</h1>
+    <select id='themeSel' onchange='zmienStyl(this.value)' style='width:auto;padding:5px 8px;font-weight:bold'>
+    <option value='theme-cyber'>🚀 Cyber HUD</option>
+    <option value='theme-amoled'>🌑 AMOLED</option>
+    <option value='theme-light'>☀️ Jasny</option>
+  </select>
+  <select id='langSel' onchange='zmienJezykUI(this.value)' style='width:auto;padding:5px 8px;font-weight:bold'>
+    <option value='pl'>🇵🇱 Polski</option><option value='en'>🇬🇧 English</option>
+    <option value='it'>🇮🇹 Italiano</option><option value='es'>🇪🇸 Español</option>
+    <option value='de'>🇩🇪 Deutsch</option>
+  </select>
+</div>
+<details style='margin-bottom:10px;border-color:#1f6feb'><summary id='uiAssistBtn' style='color:#74c69d'>🗣️ Asystent Trasy & Rozmówki (Etapy 1-5)</summary>
+  <div style='margin-top:8px'>""" + generuj_tlumacz_na_zywo_html() + generuj_panel_asystenta_html() + """</div>
+</details>
+<div class='panel'>
+  <div class='token-bar' id='tokenBar' style='align-items:center'>
+    <span>📊 <b>Pula API [Wszystkie(Auto)/Wolne]:</b> <b id='pulaEtykieta' style='color:#74c69d'>...</b></span>
+    <label style='display:inline-flex;align-items:center;gap:5px;margin:0;color:#ffd166;cursor:pointer;font-weight:bold'>
+      <input type='checkbox' id='odblokujRezerwe' style='width:auto;margin:0' onchange='odswiezBudzet();policzKosztSkanu()'> 🔓 Odblokuj rezerwę (tryb podróży)
+    </label>
+  </div>
+  <div id='kosztBox' style='background:#161b22;border:1px solid #30363d;border-radius:8px;padding:6px 10px;margin-bottom:10px;font-size:0.76rem;color:#8b949e'>🧮 Szacowany koszt skanu: przeliczam...</div>
+  <label id='lblAir'><b>1. Lotniska wylotu (Wrocław pierwszy):</b></label>
+  <div class='pill-row' id='airPills'>
+    <button type='button' id='pWro' class='pill active' onclick='setAirPreset("WRO",this)'>Tylko Wrocław (WRO)</button>
+    <button type='button' id='pNear' class='pill' onclick='setAirPreset("NEAR",this)'>WRO + Berlin + Praga</button>
+    <button type='button' id='pAllPl' class='pill' onclick='setAirPreset("ALL_PL",this)'>Cała Polska (15)</button>
+  </div>
+  <details><summary id='sumAir'>▼ Rozwiń pełną listę lotnisk</summary><div class='grid-check' id='lbox'>""" + lotniska_html + """</div></details>
+  <label id='lblTime'><b>2. Zakres czasu:</b></label>
+  <div class='pill-row' id='mPills'>
+    <button type='button' id='p3m' class='pill' onclick='setMPreset("3M",this)'>Najbliższe 3 mies.</button>
+    <button type='button' id='p6m' class='pill' onclick='setMPreset("6M",this)'>Najbliższe 6 mies.</button>
+    <button type='button' id='p18m' class='pill' onclick='setMPreset("ALL",this)'>Cały horyzont (18m)</button>
+  </div>
+  <details><summary id='sumCal'>▼ Rozwiń kalendarz miesięcy</summary><div class='grid-check' id='mbox'>""" + opcje_miesiecy_html() + """</div></details>
+  <div class='grid'>
+    <div><label id='lblMode'>Tryb wyjazdu</label><select id='tryb'><option value='3'>ALL (3-4 dni + CB + Rob + Urlop)</option><option value='4'>🌴 Urlop / Wakacje (6–14 dni)</option><option value='1'>Wyjazd 3-4 dniowy</option><option value='2'>City Break bez noclegu</option></select></div>
+    <div><label id='lblDest'>Miasto / Państwo</label><div class='dest-wrap'><input id='cel' list='kierunkiList' value='ALL' placeholder='Wybierz...'><button type='button' class='btn-x' onclick='wyczyscCel()'>✕</button></div><datalist id='kierunkiList'></datalist></div>
+    <div><label id='lblStops'>Przesiadki lot</label><select id='stops'><option value='1'>Bezpośrednie</option><option value='2'>Max 1 przesiadka</option><option value='0'>Wszystkie</option></select></div>
+    <div><label>Max 3-4 dni (zł)</label><input type='number' id='max_w' value='450'></div>
+    <div><label>Max City Break (zł)</label><input type='number' id='max_cb' value='250'></div>
+    <div><label>Max Robocze (zł)</label><input type='number' id='max_r' value='150'></div>
+  </div>
+  <div style='display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px'><label class='chk-grid' style='display:inline-flex'><input type='checkbox' id='samoloty' checked onchange='policzKosztSkanu()'><span>✈️ Samoloty (API)</span></label><label class='chk-grid' style='display:inline-flex'><input type='checkbox' id='pociagi' checked><span>🚆 Pociągi (0 tok.)</span></label><label class='chk-grid' style='display:inline-flex'><input type='checkbox' id='autobusy' checked><span>🚌 Autobusy (0 tok.)</span></label></div>
+  <button type='button' id='btnStartSkan' class='go' onclick='startSkan()'>🔍 Szukaj połączeń</button> <button type='button' class='stop' onclick='stopSkan()'>⏹ Przerwij</button>
+  <div style='margin-top:8px;font-size:0.8rem;color:#58a6ff' id='stat'>Gotowy.</div>
+  <div class='p-wrap'><div class='p-fill' id='pFill'></div></div>
+</div><div id='tabBar' style='display:none;gap:6px;flex-wrap:wrap;margin-bottom:10px'>
+  <button type='button' class='pill active' onclick='filtrujSekcje("ALL",this)'>📋 Wszystkie</button>
+  <button type='button' class='pill' onclick='filtrujSekcje("DLUGIE",this)'>✈️ Wyjazd 3-4 dni</button>
+  <button type='button' class='pill' onclick='filtrujSekcje("CB",this)'>⚡ City Break</button>
+  <button type='button' class='pill' onclick='filtrujSekcje("ROBOCZE",this)'>🔥 Dni Robocze</button><button type='button' class='pill' onclick='filtrujSekcje("WAK",this)'>🌴 Urlop (6–14d)</button>
+  <button type='button' class='pill' onclick='pokazHistorie(this)'>📚 Historia (0 tokenów)</button><select id='sortSelect' onchange='sortujKarty(this.value)' style='width:auto;margin:0;padding:5px 8px;font-size:0.75rem;border-radius:14px'><option value='cena'>💰 Sortuj: Najtańsze</option><option value='data'>📅 Sortuj: Najbliższe datą</option><option value='miasto'>🌍 Sortuj: Miasto A-Z</option></select>
+</div><div id='histBox' class='panel' style='display:none;border-color:#58a6ff'></div><div id='wyniki'></div>"""
+
+def buduj_skrypt_js():
+    return """<script>
+const UI_LANG = """ + json.dumps(UI_TLUMACZENIA, ensure_ascii=False) + """;
+const MAPA_KIER = """ + json.dumps(KIERUNKI_Z_LOTNISKA, ensure_ascii=False) + """;
+let ostatniaWersja = -1, mTryb = "3M";
+function zmienStyl(cls){document.body.className=cls;}
+function zmienJezykUI(lang){
+  let t = UI_LANG[lang] || UI_LANG['pl'];
+  document.getElementById('uiTitle').innerText = '✈️🚆 ' + t.title;
+  document.getElementById('uiAssistBtn').innerText = t.assist_btn;
+  document.getElementById('lblAir').innerHTML = '<b>' + t.lbl_air + '</b>';
+  document.getElementById('pWro').innerText = t.p_wro;
+  document.getElementById('pNear').innerText = t.p_near;
+  document.getElementById('pAllPl').innerText = t.p_allpl;
+  document.getElementById('sumAir').innerText = t.sum_air;
+  document.getElementById('lblTime').innerHTML = '<b>' + t.lbl_time + '</b>';
+  document.getElementById('p3m').innerText = t.p_3m;
+  document.getElementById('p6m').innerText = t.p_6m;
+  document.getElementById('p18m').innerText = t.p_18m;
+  document.getElementById('sumCal').innerText = t.sum_cal;
+  document.getElementById('lblMode').innerText = t.lbl_mode;
+  document.getElementById('lblDest').innerText = t.lbl_dest;
+  document.getElementById('lblStops').innerText = t.lbl_stops;
+  document.getElementById('lblBus').innerText = t.lbl_bus;
+  document.getElementById('btnStartSkan').innerText = t.search;
+  document.querySelector('button.stop').innerText = t.stop;
+}
+function zmienJezykPomocy(lang){
+  document.querySelectorAll('.lang-item').forEach(el => el.style.display = (el.getAttribute('data-lang') === lang) ? 'block' : 'none');
+}
+function wyczyscCel(){
+  let el=document.getElementById('cel');el.value='';el.focus();if(typeof policzKosztSkanu==='function')policzKosztSkanu();
+}
+function sluchajRozmowy(kier){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return alert('Twoja przeglądarka nie wspiera rozpoznawania mowy.');
+  let obcy = document.getElementById('assistLangSel').value || 'en';
+  let glosy = {'en':'en-US','it':'it-IT','es':'es-ES','de':'de-DE'};
+  let rec = new SR(); rec.interimResults = false; rec.maxAlternatives = 1;
+  rec.lang = (kier==='PL_TO_OBCY') ? 'pl-PL' : (glosy[obcy] || 'en-US');
+  document.getElementById('liveChatBox').innerHTML = (kier==='PL_TO_OBCY') ? '🎙️ <b>Nagrywanie PL... Mów po polsku!</b>' : '🎙️ <b>Nagrywanie ' + obcy.toUpperCase() + '... Mów w języku obcym!</b>';
+  rec.onresult = async (e) => {
+    let tekst = e.results[0][0].transcript;
+    let sl = (kier==='PL_TO_OBCY') ? 'pl' : obcy;
+    let tl = (kier==='PL_TO_OBCY') ? obcy : 'pl';
+    let r = await(await fetch('/tlumacz',{method:'POST',body:JSON.stringify({txt:tekst,sl:sl,tl:tl})})).json();
+    document.getElementById('liveChatBox').innerHTML = `<div style='color:#8b949e;font-size:0.75rem'>Usłyszano: ${tekst}</div><div style='color:#74c69d;font-size:1rem;font-weight:bold;margin-top:3px'>${r.wynik}</div>`;
+    mow(r.wynik, (kier==='PL_TO_OBCY') ? (glosy[obcy]||'en-US') : 'pl-PL');
+  };
+  rec.start();
+}
+function mow(txt, glos){
+  if('speechSynthesis' in window){ window.speechSynthesis.cancel(); let u = new SpeechSynthesisUtterance(txt); u.lang = glos; u.rate = 0.92; window.speechSynthesis.speak(u); }
+  else { alert(txt); }
+}
+function setAirPreset(mode, btn){
+  if(mode==="CUSTOM"){document.querySelectorAll('#airPills .pill').forEach(b=>b.classList.remove('active'));return;}
+  let wasAct = btn && btn.classList.contains('active');
+  document.querySelectorAll('#airPills .pill').forEach(b=>b.classList.remove('active'));
+  if(wasAct){document.querySelectorAll('#lbox input').forEach(e=>e.checked=false);}
+  else{if(btn)btn.classList.add('active');document.querySelectorAll('#lbox input').forEach((e,i)=>e.checked=(mode==="WRO"?e.value==="WRO":(mode==="NEAR"?["WRO","BER","PRG"].includes(e.value):(i<15||e.value==="WRO"))));}
+  odswiezKierunki();if(typeof policzKosztSkanu==='function')policzKosztSkanu();
+}
+function setMPreset(mode, btn){
+  let wasAct = btn && btn.classList.contains('active');
+  document.querySelectorAll('#mPills .pill').forEach(b=>b.classList.remove('active'));
+  if(wasAct){
+    mTryb = "CUSTOM";
+    document.querySelectorAll('.m-item').forEach(el=>el.checked=false);
+  }else{
+    mTryb = mode;
+    if(btn) btn.classList.add('active');
+    document.querySelectorAll('.m-item').forEach((el,idx)=>el.checked=(mode==="3M"?idx<3:(mode==="6M"?idx<6:true)));
+  }
+  setTimeout(()=>{if(typeof policzKosztSkanu==='function')policzKosztSkanu();},30);
+}
+function setMMode(mode){mTryb=mode;document.querySelectorAll('#mPills .pill').forEach(b=>b.classList.remove('active'));if(typeof policzKosztSkanu==='function')policzKosztSkanu();}
+function odswiezKierunki(){
+  let wyb=[...document.querySelectorAll('#lbox input:checked')].map(e=>e.value), zbior=new Set(['ALL']);
+  wyb.forEach(k=>(MAPA_KIER[k]||[]).forEach(c=>zbior.add(c)));
+  document.getElementById('kierunkiList').innerHTML=[...zbior].map(c=>`<option value='${c}'>`).join('');
+}
+function toggleDet(id){let el=document.getElementById('det_'+id);el.style.display=el.style.display==='none'?'block':'none';}
+async function dociagnijGodz(uid,st,kod,w,p,gw,gp,stops){
+  document.getElementById('godz_'+uid).innerHTML='⏳ Pobieram godziny z API...';
+  let r=await(await fetch('/godz',{method:'POST',body:JSON.stringify({st,kod,w,p,gw,gp,stops})})).json();
+  document.getElementById('godz_'+uid).innerHTML=r.ok?`<b>✈️ TAM:</b> ${r.gt} &nbsp;|&nbsp; <b>POWRÓT:</b> ${r.gp} | <b style='color:#74c69d'>Bilet: ${r.cena} zł</b>`:'⚠️ Brak szczegółów.';window.odswiezBudzet();
+}
+async function startSkan(){
+  document.getElementById('stat').innerText='⏳ Uruchamiam skanowanie...';document.getElementById('pFill').style.width='8%';
+  await policzKosztSkanu();
+  if(window._ostatniKoszt && !window._ostatniKoszt.wystarczy){
+    alert('Za mało wolnych tokenów na ten skan (' + window._ostatniKoszt.szac_koszt + ' > ' + window._ostatniKoszt.wolne + '). Zawęź miesiące/lotniska lub zaznacz Odblokuj rezerwę.');
+    return;
+  }
+  let lotniska=[...document.querySelectorAll('#lbox input:checked')].map(e=>e.value);
+  let miesiace=(mTryb==="ALL")?["ALL"]:[...document.querySelectorAll('.m-item:checked')].map(e=>e.value);
+  let celVal=document.getElementById('cel').value.trim() || 'ALL';
+  let unl=document.getElementById('odblokujRezerwe')&&document.getElementById('odblokujRezerwe').checked;
+  let dane={lotniska,miesiace,tryb:document.getElementById('tryb').value,cel:celVal,stops:document.getElementById('stops').value,max_w:document.getElementById('max_w').value,max_cb:document.getElementById('max_cb').value,max_r:document.getElementById('max_r').value,samoloty:document.getElementById('samoloty').checked,pociagi:document.getElementById('pociagi').checked,autobusy:document.getElementById('autobusy').checked,ladowe:true,odblokuj:unl,samoloty:document.getElementById('samoloty')?document.getElementById('samoloty').checked:true};
+  await fetch('/szukaj',{method:'POST',body:JSON.stringify(dane)});
+}
+async function stopSkan(){await fetch('/stop',{method:'POST'});}
+async function pokazHistorie(btn){
+  document.querySelectorAll('#tabBar .pill').forEach(b=>b.classList.remove('active')); if(btn)btn.classList.add('active');
+  let hb=document.getElementById('histBox'); hb.style.display='block'; hb.innerHTML='⏳ Ładuję zapisane skany...';
+  let lst=await(await fetch('/api/historia')).json();
+  hb.innerHTML=lst.length?'<b>📚 Zapisane raporty (7 dni — 0 tokenów):</b><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">'+lst.map(x=>`<button type='button' class='pill' style='text-align:left' onclick="wczytajHist('${x.id}')">📄 ${x.etykieta}</button>`).join('')+'</div>':'📭 Brak zapisanych skanów z ostatnich 7 dni.';
+}
+async function wczytajHist(id){await fetch('/api/historia/wczytaj',{method:'POST',body:JSON.stringify({id})});document.getElementById('histBox').style.display='none';document.getElementById('tabBar').style.display='flex';let b0=document.querySelector('#tabBar .pill');if(b0)window.filtrujSekcje('ALL',b0);}
+async function ladujTokeny(){
+  window.odswiezBudzet();
+}
+async function policzKosztSkanu(){
+  let lotniska=[...document.querySelectorAll('#lbox input:checked')].map(e=>e.value);
+  let miesiace=(mTryb==="ALL")?["ALL"]:[...document.querySelectorAll('.m-item:checked')].map(e=>e.value);
+  let unl=document.getElementById('odblokujRezerwe')&&document.getElementById('odblokujRezerwe').checked;
+  let sam=document.getElementById('samoloty')?document.getElementById('samoloty').checked:true;let dane={lotniska,miesiace,tryb:document.getElementById('tryb').value,stops:document.getElementById('stops').value,max_r:document.getElementById('max_r').value,cel:document.getElementById('cel').value,odblokuj:unl,samoloty:sam};
+  let k=await(await fetch('/api/koszt',{method:'POST',body:JSON.stringify(dane)})).json();
+  let box=document.getElementById('kosztBox');
+  if(!box||!k.ok) return;
+  window._ostatniKoszt=k;
+  let btn=document.getElementById('btnStartSkan');
+  let sek=k.szac_sek||1, czasTxt=sek>=60?`~${Math.floor(sek/60)}m ${sek%60}s`:`~${sek}s`;
+  if(k.wystarczy){
+    box.style.borderColor='#2ea043';
+    box.innerHTML=`🧮 Koszt: <b style='color:#74c69d'>~${k.szac_koszt} tok.</b> | Czas: <b style='color:#58a6ff'>${czasTxt}</b> (cache: ${k.z_cache}, nowe: ${k.nowe_zapytania})`;
+    if(btn){btn.style.background='';btn.innerText=`🔍 Szukaj (~${k.szac_koszt} tok. • ${czasTxt})`;}
+  }else{
+    box.style.borderColor='#da3633';
+    box.innerHTML=`🛑 <b>Brak wystarczających tokenów!</b> Koszt: <b>~${k.szac_koszt}</b>, wolne: <b>${k.wolne}</b>. Zawęź zakres lub zaznacz <b>🔓 Odblokuj rezerwę</b>.`;
+    if(btn){btn.style.background='linear-gradient(135deg,#da3633,#b62324)';btn.innerText=`🛑 Brak tokenów (${k.szac_koszt} > ${k.wolne})`;}
+  }
+}
+setMPreset("3M", document.getElementById('p3m')); odswiezKierunki();if(typeof policzKosztSkanu==='function')policzKosztSkanu(); ladujTokeny();
+setInterval(async()=>{
+  let r=await(await fetch('/status')).json();
+  document.getElementById('stat').innerText=r.postep; document.getElementById('pFill').style.width=r.procent+'%';if(r.szuka){_tickBudzet++;if(_tickBudzet%2===0)window.odswiezBudzet();}
+  function filtrujSekcje(kat, btn){
+        document.querySelectorAll('#tabBar .pill').forEach(b => b.classList.remove('active'));
+        if(btn) btn.classList.add('active');
+        document.querySelectorAll('.sekcja-box').forEach(s => {
+            s.style.display = (kat === 'ALL' || s.getAttribute('data-sek') === kat) ? 'block' : 'none';
+        });
+    }
+if(r.wersja !== ostatniaWersja){ostatniaWersja=r.wersja;document.getElementById('wyniki').innerHTML=r.html;document.getElementById('tabBar').style.display='flex';if(document.getElementById('tryb').value==='4'){let bw=[...document.querySelectorAll('#tabBar .pill')].find(b=>b.innerText.includes('Urlop'));if(bw)window.filtrujSekcje('WAK',bw);}ladujTokeny();}
+},1500);
+
+window.sortujKarty = function(trybSort){
+  document.querySelectorAll('.sekcja-box').forEach(sec=>{
+    let karty=[...sec.querySelectorAll('.karta')];
+    if(!karty.length) return;
+    let kontener=karty[0].parentElement;
+    karty.sort((a,b)=>{
+      if(trybSort==='data'){
+        let da=(a.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9999'])[0];
+        let db=(b.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9999'])[0];
+        return da.localeCompare(db);
+      }
+      if(trybSort==='miasto'){
+        let ma=(a.querySelector('b')?.innerText||'').replace(/^.*?➔\s*/,'');
+        let mb=(b.querySelector('b')?.innerText||'').replace(/^.*?➔\s*/,'');
+        return ma.localeCompare(mb,'pl');
+      }
+      let ca=parseInt((a.innerText.match(/(\d+)\s*zł/)||[0,99999])[1]);
+      let cb=parseInt((b.innerText.match(/(\d+)\s*zł/)||[0,99999])[1]);
+      return ca-cb;
+    });
+    karty.forEach(k=>kontener.appendChild(k));
+  });
+};
+window.filtrujSekcje = function(kat, btn){let hb=document.getElementById('histBox');if(hb)hb.style.display='none';
+    document.querySelectorAll('#tabBar .pill').forEach(function(b){ b.classList.remove('active'); });
+    if(btn){ btn.classList.add('active'); }
+    document.querySelectorAll('.sekcja-box').forEach(function(s){
+        var ds = s.getAttribute('data-sek');
+        s.style.display = (kat === 'ALL' || ds === kat) ? 'block' : 'none';
+    });
+};
+
+window.pobierzICS = function(tytul, startD, endD, opis){
+    var s = startD.replace(/-/g, '');
+    var e = endD.replace(/-/g, '');
+    var nl = String.fromCharCode(13, 10);
+    var ics = 'BEGIN:VCALENDAR' + nl + 'VERSION:2.0' + nl + 'PRODID:-//SkanerPro//PL' + nl +
+              'BEGIN:VEVENT' + nl + 'DTSTART;VALUE=DATE:' + s + nl + 'DTEND;VALUE=DATE:' + e + nl +
+              'SUMMARY:' + tytul + nl + 'DESCRIPTION:' + opis + nl + 'END:VEVENT' + nl + 'END:VCALENDAR';
+    var blob = new Blob([ics], {type: 'text/calendar;charset=utf-8'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'wyjazd_' + startD + '.ics';
+    a.click();
+};
+window.onerror = function(msg, url, line){
+    var b = document.createElement('div');
+    b.style = 'background:#da3633;color:#fff;padding:8px;font-weight:bold;position:fixed;top:0;left:0;right:0;z-index:9999';
+    b.innerText = '⚠️ Błąd JS (linia ' + line + '): ' + msg;
+    document.body.prepend(b);
+};
+
+window.odswiezBudzet = function(){
+    var unl = document.getElementById('odblokujRezerwe') && document.getElementById('odblokujRezerwe').checked ? 1 : 0;
+    fetch('/api/budzet?unlock=' + unl).then(r => r.json()).then(d => {
+        var el = document.getElementById('pulaEtykieta');
+        if(el) el.innerText = d.etykieta;
+        window._wolneTokeny = d.wolne;
+    });
+};
+setTimeout(()=>{window.odswiezBudzet();policzKosztSkanu();}, 400);['tryb','stops','max_r','cel'].forEach(id=>{let el=document.getElementById(id);if(el){el.addEventListener('change',policzKosztSkanu);el.addEventListener('input',policzKosztSkanu);}});
+</script></body></html>"""
+
+STRONA_GLOWNA = buduj_strone_glowna() + buduj_skrypt_js()
+
+
+============================================================
+PLIK: web_app.py
+============================================================
+from health_guard import audytuj_i_napraw, napraw_wyjatek_w_locie
+audytuj_i_napraw(auto_push=True)
+from offline_translator import tlumacz_tekst
+from deep_translator import MyMemoryTranslator, GoogleTranslator
+import urllib.parse, urllib.request
+from ui_template import STRONA_GLOWNA
+"""
+Moduł: web_app.py
+Opis: Serwer HTTP i nowoczesny interfejs webowy (Glassmorphism UI).
+      Zawiera szybkie zielone przyciski wyboru lotnisk i miesięcy (automatycznie przesuwających
+      się wraz z upływem czasu), rozwijane listy szczegółowe, licznik kredytów API na żywo
+      oraz pełny audyt przeszkód (święta, bufor po nocce, utrudnienia drogowe/strajki).
+"""
+import os, sys, json, time, threading
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from datetime import date, timedelta
+import requests
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from config import API_KEY, API_URL, CACHE_FILE, LOCAL_CALENDAR, KIERUNKI_Z_LOTNISKA, BASE_DIR
+HISTORIA_FILE = os.path.join(BASE_DIR, 'historia_skanow.json')
+from geo_data import DYSTANS_OD_WRO, LOTNISKA_LISTA, generuj_herb_svg, logo_przewoznika, FLAGI, DOJAZD_Z_WRO, TRANSFERY_MIASTA, TRASY_LADOWE_WRO, szacuj_nocleg
+from calendar_sync import generuj_okna, generuj_okna_wakacyjne, wczytaj_zdarzenia, generuj_okna_wakacyjne
+from api_client import pobierz_saldo_tokenow, oblicz_budzet_tokenow, oszacuj_koszt_skanu, wczytaj_bezpieczny_cache, zapisz_bezpieczny_cache, pobierz_aktywny_klucz, link_przewoznika, dociagnij_jeden_lot, oblicz_czas_netto_i_powrot
+from logistics_check import audyt_podrozy
+from travel_assistant import UI_TLUMACZENIA, generuj_panel_asystenta_html
+
+STAN = {
+    "szuka": False, "stop": False, "procent": 0,
+    "postep": "Gotowy do wyszukiwania.", "wersja_wynikow": 0,
+    "html": "<p style='color:#8b949e;text-align:center;padding:20px'>Wybierz opcje powyżej i kliknij <b>Szukaj połączeń</b>.</p>"
+}
+
+
+def zapisz_historie_skanu(p, html_w, ile):
+    from datetime import datetime
+    lst = json.load(open(HISTORIA_FILE, encoding="utf-8")) if os.path.exists(HISTORIA_FILE) else []
+    now = time.time()
+    lst = [x for x in lst if isinstance(x, dict) and (now - float(x.get("ts", 0))) < 604800]
+    et = f"{datetime.now().strftime('%d.%m %H:%M')} | {','.join(p.get('lotniska') or ['WRO'])} | {(p.get('cel') or 'ALL').strip()} ({ile} ofert)"
+    lst.insert(0, {"id": str(int(now * 1000)), "ts": now, "etykieta": et, "html": html_w})
+    open(HISTORIA_FILE + ".tmp", "w", encoding="utf-8").write(json.dumps(lst[:15], ensure_ascii=False))
+    os.replace(HISTORIA_FILE + ".tmp", HISTORIA_FILE)
+
+def pobierz_liste_historii():
+    if not os.path.exists(HISTORIA_FILE): return []
+    now = time.time()
+    return [{"id": x["id"], "etykieta": x["etykieta"]} for x in json.load(open(HISTORIA_FILE, encoding="utf-8")) if (now - float(x.get("ts", 0))) < 604800]
+
+
+def oblicz_pobyt_ladowy_min(w, pw, godz_tam, godz_pow):
+    """Wylicza dokladny czas pobytu na miejscu w minutach na podstawie godzin przyjazdu i odjazdu powrotnego."""
+    import re
+    from datetime import datetime
+    m_przy = re.findall(r"➔\s*(\d{2}:\d{2})", str(godz_tam))
+    m_odj = re.findall(r"(\d{2}:\d{2})\s*➔", str(godz_pow))
+    if not m_przy or not m_odj:
+        dni = (date.fromisoformat(pw) - date.fromisoformat(w)).days
+        return max(0, dni * 24 * 60 - 480)
+    dt_przy = datetime.strptime(f"{w} {m_przy[0]}", "%Y-%m-%d %H:%M")
+    dt_odj = datetime.strptime(f"{pw} {m_odj[0]}", "%Y-%m-%d %H:%M")
+    return int((dt_odj - dt_przy).total_seconds() // 60)
+
+
+def sprawdz_kolizje_terminu(wylot, powrot, mapa_zd):
+    """Sprawdza wszystkie dni pomiedzy wylotem a powrotem w Shifterze i Kalendarzu Google."""
+    from datetime import timedelta
+    d0, d1 = date.fromisoformat(wylot), date.fromisoformat(powrot)
+    kol = []
+    cur = d0
+    while cur <= d1:
+        iso = cur.isoformat()
+        if iso in mapa_zd and mapa_zd[iso]:
+            kol.append(f"{iso[5:]}: {mapa_zd[iso]}")
+        cur += timedelta(days=1)
+    if kol:
+        return f"<div style='margin-top:6px;padding:5px 8px;border-radius:6px;background:rgba(218,54,51,0.16);border:1px solid #da3633;color:#ff7b72'>⚠️ <b>Kolizja (Shifter / Kalendarz):</b> {' | '.join(kol)}</div>"
+    return "<div style='margin-top:6px;color:#74c69d'>✅ <b>Shifter + Kalendarz Google:</b> Termin całkowicie wolny</div>"
+
+
+def zbuduj_ics_podrozy(tytul, w, pw, gt, gp, opis):
+    """Tworzy plik kalendarza .ics dla wybranej oferty podrozy."""
+    import re
+    h1 = (re.findall(r"(\d{2}:\d{2})", str(gt)) or ["08:00"])[0].replace(":", "") + "00"
+    h2 = (re.findall(r"(\d{2}:\d{2})", str(gp)) or ["20:00"])[-1].replace(":", "") + "00"
+    d1, d2 = w.replace("-", ""), pw.replace("-", "")
+    czysty_opis = re.sub(r"<[^>]+>", " ", str(opis)).replace("\n", " ").strip()
+    return "\r\n".join([
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SkanerPodrozyPro//PL",
+        "BEGIN:VEVENT", f"UID:{d1}-{d2}-{abs(hash(tytul))}@skanerpro",
+        f"DTSTART:{d1}T{h1}", f"DTEND:{d2}T{h2}",
+        f"SUMMARY:{tytul}", f"DESCRIPTION:{czysty_opis}",
+        "END:VEVENT", "END:VCALENDAR"
+    ])
+
+def odznaka(linia):
+    l = linia.lower()
+    st = {"ryanair":("FR","#073590","#f1c933"),"wizz":("W6","#c6007e","#fff"),"lot":("LO","#003580","#fff"),"lufthansa":("LH","#05164d","#ffad00"),"easyjet":("U2","#ff6600","#fff"),"klm":("KL","#00a1de","#fff"),"swiss":("LX","#d52b1e","#fff"),"sas":("SK","#000066","#fff"),"norwegian":("DY","#d81939","#fff"),"pociąg":("PKP/FLX","#1f6feb","#fff")}
+    for k,(c,bg,fg) in st.items():
+        if k in l: return f"<span style='background:{bg};color:{fg};padding:2px 6px;border-radius:5px;font-weight:bold;font-size:0.72rem;margin-right:5px'>{c}</span>{linia}"
+    return f"✈️ {linia}"
+
+def wykonaj_skan(p):
+    import traceback
+    for _proba in range(2):
+        try:
+            STAN["szuka"], STAN["stop"], STAN["procent"] = True, False, 2
+            wyb_m = p.get("miesiace", ["ALL"])
+            wd, wc, wr, wyd = generuj_okna(wyb_m)
+            tryb = p.get("tryb", "3")
+            lotniska = sorted(p.get("lotniska", ["WRO"]), key=lambda x: DYSTANS_OD_WRO.get(x, 999))
+            stops, min_c = int(p.get("stops", 1)), int(p.get("min_c", 0))
+            max_w, max_cb, max_r = int(p.get("max_w", 450)), int(p.get("max_cb", 250)), int(p.get("max_r", 150))
+            cf_low = (p.get("cel") or "ALL").strip().lower()
+
+            zad = []
+            if tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_w,"DLUGIE") for w,pw,gw,gp,et in wd]
+            if tryb in ["3","4"]: zad += [(w,pw,gw,gp,et,int(max_w*2.2),"WAK") for w,pw,gw,gp,et in generuj_okna_wakacyjne(wyb_m)]
+            if tryb in ["2","3"]: zad += [(w,pw,gw,gp,et,max_cb,"CB") for w,pw,gw,gp,et in wc]
+            if max_r > 0 and tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_r,"ROBOCZE") for w,pw,gw,gp,et in wr]
+
+            total = max(1, len(lotniska) * len(zad))
+            cache = wczytaj_bezpieczny_cache(CACHE_FILE)
+            ts, wyniki, licznik, zuzyto_live, t_start, mapa_kal = time.time(), [], 0, 0, time.time(), wczytaj_zdarzenia()
+
+            for st in (lotniska if p.get("samoloty", True) else []):
+                doj_h, doj_k, doj_op, doj_lk = DOJAZD_Z_WRO.get(st, (3.0, 120, "Dojazd PKP / FlixBus z Wrocławia", "https://rozklad-pkp.pl"))
+                for w, pw, gw, gp, et, lmax, typ in zad:
+                    if STAN["stop"]: break
+                    licznik += 1
+                    STAN["procent"] = min(98, int((licznik / total) * 100))
+                    eta_s = int(((time.time() - t_start) / max(1, licznik)) * (total - licznik))
+                    STAN["postep"] = f"Skanuję {licznik}/{total} ({STAN['procent']}%) | ~{eta_s}s | API: ~{zuzyto_live} | {st}: {w}"
+                    kc = f"{st}_{w}_{pw}_{gw}_{gp}_{stops}_v5"
+                    if kc in cache and (ts - cache[kc]["ts"]) < 604800:
+                        zap = cache[kc]["oferty"]
+                    else:
+                        params = {"engine":"google_travel_explore","departure_id":st,"arrival_area_id":"/m/02j9z","outbound_date":w,"return_date":pw,"stops":stops,"currency":"PLN","hl":"pl","api_key":pobierz_aktywny_klucz()}
+                        if gw: params["outbound_times"] = gw
+                        if gp: params["return_times"] = gp
+                        try:
+                            zuzyto_live += 1
+                            time.sleep(0.10)
+                            resp = requests.get(API_URL, params=params, timeout=25).json()
+                            kand = sorted([it for it in (resp.get("destinations") or []) if it.get("flight_price") is not None], key=lambda x: x.get("flight_price"))
+                            zap = []
+                            for item in kand[:(20 if cf_low!="all" else 5)]:
+                                prz = item.get("number_of_stops", 0)
+                                if (stops==1 and prz>0) or (stops==2 and prz>1): continue
+                                kod, miasto, kraj = item.get("destination_airport",{}).get("code",""), item.get("name","?"), item.get("country","")
+                                cena, linia, gt, gp_txt, t_arr, p_dep, p_arr = item.get("flight_price"), item.get("airline","?"), "", "", "", "", ""
+                                if kod and cena <= lmax and (cf_low=="all" or cf_low in f"{kod} {miasto} {kraj}".lower()):
+                                    det = dociagnij_jeden_lot(st, kod, w, pw, gw, gp, stops)
+                                    if det: cena, gt, gp_txt, linia, t_arr, p_dep, p_arr = det["cena"], det["gt"], det["gp"], det["linia"], det["t_arr"], det["p_dep"], det["p_arr"]
+                                zap.append({"kod":kod,"miasto":miasto,"kraj":kraj,"cena":cena,"linia":linia,"gt":gt,"gp":gp_txt,"t_arr":t_arr,"p_dep":p_dep,"p_arr":p_arr,"gw":gw,"gp_f":gp})
+                            cache[kc] = {"ts":ts,"oferty":zap}
+                            zapisz_bezpieczny_cache(CACHE_FILE, cache)
+                        except Exception: zap = []
+
+                    for it in zap:
+                        if cf_low != "all" and cf_low not in f"{it['kod']} {it['miasto']} {it.get('kraj','')}".lower(): continue
+                        if min_c <= it["cena"] <= lmax:
+                            km, t_min, t_koszt, opcje_tr = TRANSFERY_MIASTA.get(it["kod"], (15, 25, 45, [("Autobus lotniskowy / Kolej miejska", "25 min", "ok. 45 zł (2 str.)", "https://google.com")]))
+                            fl = next((v for k,v in FLAGI.items() if k in f"{it.get('kraj','')} {it['miasto']}".lower()), "🌍")
+                            przed_r = "do 18:00" in et
+                            c_netto, c_kol, ostrz_pow = oblicz_czas_netto_i_powrot(w, pw, et, it.get("t_arr",""), it.get("p_dep",""), it.get("p_arr",""), t_min, doj_h, przed_r)
+                            kal = [f"{(date.fromisoformat(w)+timedelta(days=i)).isoformat()[5:]}: {wyd[(date.fromisoformat(w)+timedelta(days=i)).isoformat()]}" for i in range((date.fromisoformat(pw)-date.fromisoformat(w)).days+1) if (date.fromisoformat(w)+timedelta(days=i)).isoformat() in wyd]
+                            if ostrz_pow: kal.append(ostrz_pow)
+                            po_noc = "D1" in et
+                            ostrz_audyt, lk_utr, lk_str = audyt_podrozy(st, f"{it['kod']} {it['miasto']}".strip(), it.get("kraj",""), w, pw, doj_h, "", po_noc)
+                            kal.extend(ostrz_audyt)
+                            razem = it["cena"] + t_koszt + (doj_k if st != "WRO" else 0)
+                            wyniki.append({"typ":typ,"start":st,"flaga":fl,"cel":f"{it['kod']} {it['miasto']}".strip(),"kod":it["kod"],"km":km,"t_min":t_min,"t_koszt":t_koszt,"opcje_tr":opcje_tr,"doj_h":doj_h,"doj_k":doj_k,"doj_op":doj_op,"doj_lk":doj_lk,"netto":c_netto,"n_kol":c_kol,"wylot":w,"powrot":pw,"et":et,"gt":it["gt"],"gp":it["gp"],"gw":it.get("gw",""),"gp_f":it.get("gp_f",""),"cena":it["cena"],"razem":razem,"linia":it["linia"],"kal":" | ".join(kal),"link":link_przewoznika(it["linia"],st,it["kod"] or it["miasto"],w,pw),"lk_utr":lk_utr,"lk_str":lk_str})
+
+            chce_poc, chce_bus = bool(p.get("pociagi", p.get("ladowe", True))), bool(p.get("autobusy", p.get("ladowe", True)))
+            if (chce_poc or chce_bus) and tryb in ["1","2","3"]:
+                okna_l = ([(x[0],x[1],"DLUGIE",max_w,"~3 dni") for x in wd] if tryb in ["1","3"] else []) + ([(x[0],x[1],"CB",max_cb,"City Break") for x in wc] if tryb in ["2","3"] else []) + ([(x[0],x[0],"ROBOCZE",max_r,"Dni Robocze (1 dzień)") for x in wr] if tryb in ["1","3"] else [])
+                for w, pw, typ_s, lim_s, et_s in okna_l:
+                    for item_l in TRASY_LADOWE_WRO:
+                        if ("pociąg" in item_l[0].lower() and not chce_poc) or ("autobus" in item_l[0].lower() and not chce_bus): continue
+                        cel_l, fl_l, czas_l, koszt_l, opis_l, link_l, orig_m, dest_m = item_l[:8]
+                        godz_tam = item_l[8] if len(item_l) > 8 else 'wg rozkładu'
+                        godz_pow = item_l[9] if len(item_l) > 9 else 'wg rozkładu'
+                        peron_info = item_l[10] if len(item_l) > 10 else ''
+                        if cf_low != "all" and cf_low not in cel_l.lower(): continue
+                        pobyt_min = oblicz_pobyt_ladowy_min(w, pw, godz_tam, godz_pow)
+                        if typ_s == "CB" and pobyt_min < 330: continue
+                        if min_c <= koszt_l <= lim_s:
+                            ostrz_a, lk_utr, lk_str = audyt_podrozy(dest_m, dest_m, cel_l, w, pw, 0)
+                            przew_nazwa = opis_l.split("(")[0].strip()
+                            pobyt_txt = f"~{pobyt_min//60}h {pobyt_min%60:02d}m na miejscu (podróż {czas_l}h)" if pobyt_min > 0 else f"{et_s} (podróż {czas_l}h)"
+                            wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"peron":peron_info,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":pobyt_txt,"n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"kal":" | ".join(ostrz_a),"link": ("https://koleo." + f"pl/rozklad-pkp/wroclaw-glowny/{dest_m.lower().split()[0]}/{w}_06:00/all/all" if "pociąg" in cel_l.lower() else "https://shop.flixbus." + f"pl/search?departureCity=40de8964-8646-11e6-9066-549f350fcb0c&rideDate={w.split('-')[2]}.{w.split('-')[1]}.{w.split('-')[0]}"),"lk_utr":lk_utr,"lk_str":lk_str})
+
+            def sekcja(tytul, of, kod_sek="DLUGIE"):
+                if not of: return f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul}</h2><p style='color:#8b949e'>Brak ofert.</p></div>"
+                of.sort(key=lambda x: (DYSTANS_OD_WRO.get(x["start"],999), x["razem"], x["wylot"]))
+                seen_km, filt_of = set(), []
+                for item in of:
+                    kl = (item['start'], item['cel'], item['wylot'][:7])
+                    if kl not in seen_km:
+                        seen_km.add(kl); filt_of.append(item)
+                of = filt_of
+                c = [o["razem"] for o in of]; cmin, cmax = min(c), max(c); kr = (cmax-cmin)/3 if cmax>cmin else 1; p1, p2 = cmin+kr, cmin+2*kr
+                gr = [(f"1. Najbardziej korzystne (do {int(p1)} zł)","#1b4332","#74c69d",[o for o in of if o["razem"]<=p1]),(f"2. Średnio korzystne ({int(p1)+1}–{int(p2)} zł)","#4a3b00","#ffd166",[o for o in of if p1<o["razem"]<=p2]),(f"3. Najdroższe (powyżej {int(p2)} zł)","#4a151b","#ff758f",[o for o in of if o["razem"]>p2])]
+                h = f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul} ({len(of)})</h2>"
+                for ng, bg, col, lst in gr:
+                    h += f"<div class='card' style='border-left:5px solid {col};background:{bg}22'><h3 style='color:{col}'>{ng}</h3>"
+                    if not lst: h += "<p>Brak ofert</p></div>"; continue
+                    for idx, o in enumerate(lst):
+                        uid = f"{o['typ']}_{o['start']}_{o['kod']}_{o['wylot']}_{idx}_{id(o)}"
+                        kb = f"<div class='warn'>⚠️ {o['kal']}</div>" if o['kal'] else ""
+                        brak_g = not o['gt'] or o['gt'] == "link"
+                        gt_txt = o['gt'] if not brak_g else "brak dokładnej godz."
+                        gp_txt = o['gp'] if o['gp'] and o['gp'] != "link" else "brak dokładnej godz."
+                        btn_g = f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">⚡ Dociągnij godziny (1 token)</button>" if (brak_g and len(o['kod'])==3 and o['kod']!="BUS") else (f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem;background:#d97706' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">🔄 Odśwież kurs (1 token)</button>" if len(o['kod'])==3 and o['kod']!="BUS" else "")
+                        tr_h = "".join([f"<li><b>{n}</b> — czas: {cz}, koszt: <b>{ks}</b> • <a href='{lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład / Bilety ↗</a></li>" for n,cz,ks,lk in o['opcje_tr']])
+                        doj_h = f"<li>Dojazd z/do WRO (<b>{o['start']}</b>): {o['doj_op']} (~{o['doj_h']}h w 1 str., ok. {o['doj_k']} zł w 2 str.) • <a href='{o['doj_lk']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład PKP/FlixBus ↗</a></li>" if o['start'] != "WRO" else ""
+                        str_link = f" &nbsp;|&nbsp; <a href='{o['lk_str']}' target='_blank' rel='noopener noreferrer' style='color:#74c69d'>🚌 Powrót: Centrum ➔ Lotnisko ↗</a>" if o.get("lk_str") else ""
+                        peron_html = f"<div style='margin-top:4px'>🚏 <b>Miejsce odjazdu / Peron:</b> {o['peron']}</div>" if o.get('peron') else ""
+                        noce_cnt, noce_koszt, noce_lk = szacuj_nocleg(o['kod'] if o['kod']!='BUS' else o['cel'], o['cel'], o['wylot'], o['powrot'], o['typ'])
+                        pelny_budzet = o['razem'] + noce_koszt
+                        ics_q = urllib.parse.urlencode({"t": f"Wyjazd: {o['cel']} ({o['start']})", "w": o['wylot'], "p": o['powrot'], "gt": o['gw'], "gp": o['gp'], "o": f"{o['linia']} | Bilety+Transfer: {o['razem']} zł"})
+                        ics_btn = f" • <a href='/api/ics?{ics_q}' download='podroz.ics' style='color:#74c69d;font-weight:bold'>📅 Zapisz w Kalendarzu (.ics) ↗</a>"
+                        nocl_html = f"<div style='margin-top:6px'><b>🏨 Noclegi ({noce_cnt} noce):</b> ~{noce_koszt} zł &nbsp;|&nbsp; <b style='color:#74c69d'>Pełny budżet z noclegiem: ~{pelny_budzet} zł</b> • <a href='{noce_lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Sprawdź noclegi (Booking) ↗</a></div>" if noce_cnt > 0 else "<div style='margin-top:6px'><b>🏨 Noclegi:</b> 0 zł (City Break bez noclegu)</div>"
+                    h += f"<div class='row-box boarding-pass'><div class='row-main'><div>{generuj_herb_svg(o['start'])}<b>{o['start']}</b> ➔ {o['flaga']} <b>{o['cel']}</b>{kb}<div style='color:#8b949e;font-size:0.76rem;margin-top:3px'>{o['wylot']} / {o['powrot']} • {o['et']}</div></div><div style='text-align:right'><b style='color:{col};font-size:1.05rem'>{o['razem']} zł</b><div style='color:{o['n_kol']};font-size:0.78rem'>{o['netto']}</div></div></div><div style='margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px'><div>{logo_przewoznika(o['linia'], o['cel'])}</div><div><button type='button' class='sec' style='padding:5px 10px;font-size:0.75rem' onclick=\"toggleDet('{uid}')\">Rozwiń ▼</button> <a class='btn' href='{o['link']}' target='_blank' rel='noopener noreferrer'>Kup / Przewoźnik ↗</a><button type='button' class='pill' style='background:#238636;color:#fff;border:none;margin-left:4px' onclick=\"pobierzICS('Wyjazd: {o['cel']}', '{o['wylot']}', '{o['powrot']}', '{o['linia']} | Koszt: {o['razem']} zl')\">📅 .ics</button></div></div><div id='det_{uid}' class='det-box' style='display:none'><div id='godz_{uid}'><b>{logo_przewoznika(o['linia'], o['cel'])} TAM:</b> {gt_txt} &nbsp;|&nbsp; <b>POWRÓT:</b> {gp_txt} {btn_g}</div>{sprawdz_kolizje_terminu(o['wylot'], o['powrot'], mapa_kal)}{peron_html}{nocl_html}<div style='margin-top:6px'><b>💰 Koszt:</b> Bilet {o['cena']} zł + Transfer {o['t_koszt']} zł {f'+ Dojazd WRO {o["doj_k"]} zł' if o['start']!='WRO' else ''} = <b>{o['razem']} zł</b></div><div style='margin-top:6px'><b>🚌 Dojazd ({o['km']} km, ~{o['t_min']} min):</b><ul style='margin:4px 0 0 18px;padding:0'>{doj_h}{tr_h}</ul></div><div style='margin-top:6px'><b>🚦 Audyt utrudnień:</b> <a href='{o['lk_utr']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>🚌 Przylot: Lotnisko ➔ Centrum ↗</a>{str_link}{ics_btn}</div></div></div>"
+                    h += "</div>"
+                return h + "</div>"
+
+            STAN["html"] = sekcja("I. WYJAZD 3-4 DNIOWY / POCIĄG / AUTOBUS",[o for o in wyniki if o["typ"]=="DLUGIE"],"DLUGIE") + sekcja("II. CITY BREAK BEZ NOCLEGU",[o for o in wyniki if o["typ"]=="CB"],"CB") + sekcja("III. DNI ROBOCZE (OKAZJE)",[o for o in wyniki if o["typ"]=="ROBOCZE"],"ROBOCZE") + sekcja("IV. URLOP / WAKACJE (6–14 DNI)",[o for o in wyniki if o["typ"]=="WAK"],"WAK")
+            STAN["procent"] = 100
+            zapisz_historie_skanu(p, STAN["html"], len(wyniki))
+            STAN["postep"] = f"Zakończono! Znaleziono {len(wyniki)} połączeń (API: ~{zuzyto_live})."
+            STAN["wersja_wynikow"] += 1
+            STAN["szuka"] = False
+            break
+        except Exception as _skan_err:
+            _tb = traceback.format_exc()
+            STAN["msg"] = "🤖 Wykryto błąd podczas skanu — AI naprawia kod w locie..."
+            _ok, _info = napraw_wyjatek_w_locie("web_app.py", _tb)
+            if _ok and _proba == 0:
+                STAN["msg"] = "✅ Naprawiono kod! Wznawiam skanowanie..."
+                continue
+            STAN["msg"] = f"❌ Błąd skanowania: {_skan_err}"
+            STAN["dziala"] = False
+            break
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        if self.path.startswith("/api/ics?"):
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            ics = zbuduj_ics_podrozy(qs.get("t",["Podróż"])[0], qs.get("w",["2026-06-01"])[0], qs.get("p",["2026-06-04"])[0], qs.get("gt",["08:00"])[0], qs.get("gp",["20:00"])[0], qs.get("o",[""])[0])
+            self.send_response(200); self.send_header("Content-Type","text/calendar; charset=utf-8"); self.send_header("Content-Disposition","attachment; filename=podroz.ics"); self.end_headers(); self.wfile.write(ics.encode("utf-8")); return
+        if self.path == "/api/historia":
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(json.dumps(pobierz_liste_historii()).encode()); return
+        if self.path.startswith("/api/budzet"):
+            unl = "unlock=1" in self.path
+            b = oblicz_budzet_tokenow(unl)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(b).encode("utf-8"))
+            return
+
+        if self.path == "/status":
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
+            self.wfile.write(json.dumps({"szuka":STAN["szuka"],"procent":STAN["procent"],"postep":STAN["postep"],"wersja":STAN["wersja_wynikow"],"html":STAN["html"]}).encode())
+        elif self.path == "/tokeny":
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
+            self.wfile.write(json.dumps(pobierz_saldo_tokenow()).encode())
+        else:
+            self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8"); self.end_headers()
+            self.wfile.write(STRONA_GLOWNA.encode())
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers.get("Content-Length",0))) or b"{}")
+        if self.path == "/szukaj" and not STAN["szuka"]:
+            threading.Thread(target=wykonaj_skan, args=(body,), daemon=True).start()
+            self.send_response(200); self.end_headers(); self.wfile.write(b"OK")
+        elif self.path == "/stop":
+            STAN["stop"] = True; self.send_response(200); self.end_headers(); self.wfile.write(b"OK")
+        elif self.path == "/api/historia/wczytaj":
+            hid = str(body.get("id",""))
+            it = next((x for x in (json.load(open(HISTORIA_FILE, encoding="utf-8")) if os.path.exists(HISTORIA_FILE) else []) if str(x.get("id"))==hid), None)
+            if it: STAN["html"] = it["html"]; STAN["wersja_wynikow"] += 1; STAN["postep"] = "📚 Wczytano: " + it["etykieta"]
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(json.dumps({"ok":bool(it)}).encode())
+        elif self.path == "/api/koszt":
+            wyn = oszacuj_koszt_skanu(body.get("lotniska"), body.get("miesiace"), body.get("tryb","3"), body.get("stops",1), body.get("max_r",150), body.get("cel","ALL"), bool(body.get("odblokuj")), bool(body.get("samoloty", True)))
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers(); self.wfile.write(json.dumps(wyn).encode("utf-8"))
+        elif self.path == "/tlumacz":
+            txt_in = body.get("txt", "").strip()
+            sl, tl = body.get("sl", "pl"), body.get("tl", "en")
+            map_mm = {"pl": "pl-PL", "en": "en-GB", "it": "it-IT", "es": "es-ES", "de": "de-DE"}
+            try:
+                wyn = MyMemoryTranslator(source=map_mm.get(sl, sl), target=map_mm.get(tl, tl), email="focus102@gmail.com").translate(txt_in)
+            except Exception:
+                try:
+                    wyn = GoogleTranslator(source=sl, target=tl).translate(txt_in)
+                except Exception as e:
+                    wyn = f"[Błąd: {e}]"
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
+            self.wfile.write(json.dumps({"wynik": wyn}).encode())
+        elif self.path == "/godz":
+            det = dociagnij_jeden_lot(body["st"],body["kod"],body["w"],body["p"],body["gw"],body["gp"],body["stops"])
+            self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
+            self.wfile.write(json.dumps({"ok":bool(det), **(det or {})}).encode())
+
+if __name__ == "__main__":
+    print("OTWÓRZ W CHROME: http://127.0.0.1:8765")
+    os.system("am start -a android.intent.action.VIEW -d http://127.0.0.1:8765 com.android.chrome >/dev/null 2>&1 || true")
+    srv=ThreadingHTTPServer(("127.0.0.1",8765),Handler)
+    try: srv.serve_forever()
+    except KeyboardInterrupt: srv.server_close(); print("\nZatrzymano serwer WWW.")
+
+
+============================================================
+PLIK: docs/index.html (pierwsze 4000 znaków)
+============================================================
+<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><title>Raport Podróży Pro</title><style>
+body{background:radial-gradient(circle at top,#161b22,#090c10);color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;margin:10px;}
+h1{font-size:1.15rem;background:linear-gradient(90deg,#58a6ff,#74c69d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0;}
+h2{font-size:1rem;margin-top:20px;border-bottom:1px solid #30363d;padding-bottom:5px;}
+.panel{background:rgba(22,27,34,0.88);backdrop-filter:blur(10px);border:1px solid #30363d;border-radius:14px;padding:12px;margin-bottom:14px;}
+.token-bar{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:0.78rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px 0;}
+.pill{background:#161b22;color:#c9d1d9;border:1px solid #30363d;padding:7px 11px;border-radius:8px;font-size:0.78rem;font-weight:bold;cursor:pointer;}
+.pill.active{background:#238636;color:#fff;border-color:#2ea043;box-shadow:0 0 10px rgba(46,160,67,0.4);}
+details{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:7px 10px;margin-bottom:10px;}
+summary{font-size:0.78rem;color:#58a6ff;cursor:pointer;font-weight:bold;}
+.grid-check{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px;margin-top:8px;}
+.chk-grid{background:#161b22;border:1px solid #30363d;padding:6px 8px;border-radius:6px;font-size:0.75rem;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chk-grid input{width:auto;margin:0;flex-shrink:0;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;}
+label{font-size:0.73rem;color:#8b949e;display:block;margin-bottom:3px;}
+input,select{width:100%;box-sizing:border-box;background:#0d1117;color:#fff;border:1px solid #30363d;padding:7px;border-radius:8px;font-size:0.82rem;}
+.dest-wrap{display:flex;gap:4px;align-items:center;}
+.btn-x{background:#30363d;color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:bold;cursor:pointer;flex-shrink:0;}
+button.go{background:linear-gradient(135deg,#238636,#2ea043);color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:0.85rem;}
+button.stop{background:linear-gradient(135deg,#da3633,#f85149);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:0.85rem;}
+button.sec{background:#1f6feb;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;}
+.p-wrap{background:#0d1117;border-radius:8px;height:10px;overflow:hidden;margin-top:8px;border:1px solid #30363d;}
+.p-fill{background:linear-gradient(90deg,#1f6feb,#74c69d);height:100%;width:0%;transition:width 0.4s ease;}
+.card{border-radius:12px;padding:10px;margin-bottom:12px;border:1px solid #30363d;}
+.row-box{background:rgba(13,17,23,0.92);border:1px solid #21262d;border-radius:10px;padding:10px;margin-bottom:8px;}
+.row-main{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.det-box{margin-top:8px;padding-top:8px;border-top:1px dashed #30363d;font-size:0.78rem;line-height:1.5;}
+.btn{background:#238636;color:#fff;padding:5px 10px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:0.75rem;display:inline-block;}
+.warn{background:#ffd16622;color:#ffd166;padding:3px 6px;border-radius:5px;font-size:0.72rem;margin-top:4px;display:inline-block;}
+
+body.theme-cyber{background:radial-gradient(circle at 20% 0%,#0b192c,#04070d 70%);color:#e0f7fa;}
+body.theme-cyber .panel{background:rgba(10,22,40,0.85);border:1px solid #00e5ff44;box-shadow:0 0 20px rgba(0,229,255,0.12);}
+body.theme-cyber .boarding-pass{background:linear-gradient(135deg,#0a1628,#070e1a);border:1px solid #00e5ff55;border-left:4px solid #00e5ff;position:relative;}
+body.

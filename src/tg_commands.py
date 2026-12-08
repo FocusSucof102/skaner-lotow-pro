@@ -29,6 +29,28 @@ def wyslij_odp(tekst, z_przyciskiem=False):
         pass
 
 
+
+def wyslij_zrzut_kodu():
+    import glob, subprocess
+    BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    out = os.path.join(BASE_DIR, "pelny_zrzut_projektu.txt")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write("=== OSTATNIE ZMIANY (GIT LOG) ===\n")
+        f.write(subprocess.getoutput(f"git -C {BASE_DIR} log -n 20 --oneline") + "\n\n")
+        f.write("=== STRUKTURA PLIKÓW ===\n")
+        f.write(subprocess.getoutput(f"ls -lh {BASE_DIR} {BASE_DIR}/src {BASE_DIR}/docs") + "\n\n")
+        for path in sorted(glob.glob(os.path.join(BASE_DIR, "src", "*.py"))):
+            f.write(f"\n{'='*60}\nPLIK: {os.path.basename(path)}\n{'='*60}\n")
+            f.write(open(path, encoding="utf-8").read() + "\n")
+        idx = os.path.join(BASE_DIR, "docs", "index.html")
+        if os.path.exists(idx):
+            f.write(f"\n{'='*60}\nPLIK: docs/index.html (pierwsze 4000 znaków)\n{'='*60}\n")
+            f.write(open(idx, encoding="utf-8").read()[:4000] + "\n")
+    u = "https://api." + "telegram.org/bot" + TG_TOKEN + "/sendDocument"
+    kb = json.dumps({"keyboard": [[{"text": "📊 Status"}, {"text": "🌐 Raport"}], [{"text": "🔍 Skanuj"}, {"text": "📦 Zrzut kodu (.txt)"}]], "resize_keyboard": True})
+    with open(out, "rb") as doc:
+        requests.post(u, data={"chat_id": TG_CHAT_ID, "caption": "📦 Pełny zrzut kodu i historii zmian (bez kluczy API)", "reply_markup": kb}, files={"document": doc}, timeout=30)
+
 def sprawdz_komendy():
     if not TG_TOKEN or not TG_CHAT_ID:
         return
@@ -65,9 +87,11 @@ def sprawdz_komendy():
                 f"Dostępne komendy:\n• <code>/skan</code> — uruchom pełny skan teraz\n• <code>/raport</code> — link do strony WWW",
                 z_przyciskiem=True
             )
-        elif cmd in ["/raport", "raport"]:
+        elif cmd in ["/raport", "raport", "🌐 raport"]:
             wyslij_odp("🌐 Kliknij poniżej, aby otworzyć aktualny raport podróży:", z_przyciskiem=True)
-        elif cmd in ["/skan", "skan"]:
+        elif cmd in ["/zrzut", "zrzut", "📦 zrzut kodu (.txt)"]:
+            wyslij_zrzut_kodu()
+        elif cmd in ["/skan", "skan", "🔍 skanuj"]:
             wyslij_odp("⏳ Uruchamiam ręczne skanowanie połączeń na Twoje żądanie...")
             uruchom_automat_tygodniowy()
 
