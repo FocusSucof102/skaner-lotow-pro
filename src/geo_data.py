@@ -277,12 +277,16 @@ def szacuj_pogode(kod_lub_cel, wylot, powrot=None):
     return res
 
 FLIXBUS_UUID = {
-    "WRO": "40de8964-8646-11e6-9066-549f350fcb0c",
-    "PRAG": "40de1ad1-8646-11e6-9066-549f350fcb0c",
-    "DREZN": "40d901a5-8646-11e6-9066-549f350fcb0c",
-    "BERLIN": "40d8f682-8646-11e6-9066-549f350fcb0c",
-    "WIED": "40de5778-8646-11e6-9066-549f350fcb0c",
-    "BUDAP": "40de652d-8646-11e6-9066-549f350fcb0c"
+    "WRO": ("40de69f1-8646-11e6-9066-549f350fcb0c", "Wroclaw"),
+    "PRAG": ("40de1ad1-8646-11e6-9066-549f350fcb0c", "Praha"),
+    "DREZN": ("40d901a5-8646-11e6-9066-549f350fcb0c", "Dresden"),
+    "BERLIN": ("40d8f682-8646-11e6-9066-549f350fcb0c", "Berlin"),
+    "WIED": ("40de5778-8646-11e6-9066-549f350fcb0c", "Wien"),
+    "BUDAP": ("40de652d-8646-11e6-9066-549f350fcb0c", "Budapest"),
+    "KTW": ("40de68e2-8646-11e6-9066-549f350fcb0c", "Katowice"),
+    "POZ": ("40de6969-8646-11e6-9066-549f350fcb0c", "Poznan"),
+    "KRK": ("40de6828-8646-11e6-9066-549f350fcb0c", "Krakow"),
+    "WAW": ("40de66e5-8646-11e6-9066-549f350fcb0c", "Warszawa")
 }
 KOLEO_STACJE = {
     "PRAG": "praha-hlavni-nadrazi",
@@ -296,13 +300,16 @@ KOLEO_STACJE = {
 }
 
 def generuj_link_ladowy(cel_lub_kod, w, pw=""):
+    import urllib.parse
     s = str(cel_lub_kod or "").upper()
-    kl = next((k for k in ("PRAG","DREZN","BERLIN","WIED","BUDAP","POZ","KRK","WAW") if k in s), "PRAG")
+    kl = next((k for k in ("PRAG","DREZN","BERLIN","WIED","BUDAP","KTW","POZ","KRK","WAW") if k in s), "PRAG")
     d1 = f"{w[8:10]}.{w[5:7]}.{w[0:4]}"
     d2 = f"{pw[8:10]}.{pw[5:7]}.{pw[0:4]}" if pw else d1
     if "AUTOBUS" in s or "FLIX" in s or "KTW" in s:
-        arr_id = FLIXBUS_UUID.get(kl, FLIXBUS_UUID["PRAG"])
-        return ("https://shop.flixbus." + f"pl/search?departureCity={FLIXBUS_UUID['WRO']}&arrivalCity={arr_id}&rideDate={d1}&backRideDate={d2}&adult=1&_locale=pl")
+        dep_id, dep_naz = FLIXBUS_UUID["WRO"]
+        arr_id, arr_naz = FLIXBUS_UUID.get(kl, FLIXBUS_UUID["PRAG"])
+        route_q = urllib.parse.quote(f"{dep_naz}-{arr_naz}")
+        return ("https://shop.flixbus." + f"pl/search?departureCity={dep_id}&arrivalCity={arr_id}&route={route_q}&rideDate={d1}&backRideDate={d2}&adult=1&_locale=pl")
     st_cel = KOLEO_STACJE.get(kl, "praha-hlavni-nadrazi")
     d1_k = f"{w[8:10]}-{w[5:7]}-{w[0:4]}"
     return ("https://koleo." + f"pl/rozklad-pkp/wroclaw-glowny/{st_cel}/{d1_k}_06:00/all/all")
