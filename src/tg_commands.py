@@ -1,3 +1,10 @@
+import os
+_ep = "/data/data/com.termux/files/home/loty_pro/.env"
+if os.path.exists(_ep):
+    for _l in open(_ep, encoding="utf-8"):
+        if "=" in _l and not _l.strip().startswith("#"):
+            _k, _v = _l.strip().split("=", 1)
+            os.environ.setdefault(_k.strip(), _v.strip().strip('"').strip("'"))
 import config
 """
 Moduł: tg_commands.py
