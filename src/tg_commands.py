@@ -1,3 +1,4 @@
+import config
 """
 Moduł: tg_commands.py
 Opis: Odbiera komendy wysłane przez użytkownika na Telegramie (/status, /skan, /szukaj, /raport)
