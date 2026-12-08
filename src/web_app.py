@@ -19,6 +19,7 @@ import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import API_KEY, API_URL, CACHE_FILE, LOCAL_CALENDAR, KIERUNKI_Z_LOTNISKA, BASE_DIR
 HISTORIA_FILE = os.path.join(BASE_DIR, 'historia_skanow.json')
+from emergency_kit import generuj_info_ratunkowe_kraju
 from verify_realism import uruchom_audyt_prawdziwosci
 from sightseeing_planner import generuj_plan_zwiedzania_html
 from geo_data import DYSTANS_OD_WRO, LOTNISKA_LISTA, generuj_herb_svg, logo_przewoznika, FLAGI, DOJAZD_Z_WRO, TRANSFERY_MIASTA, TRASY_LADOWE_WRO, szacuj_nocleg, szacuj_pogode, generuj_link_ladowy
@@ -130,7 +131,7 @@ def zbuduj_dodatki_karty(uid, o, pog_txt, noce_cnt, pelny_budzet, srednia_c):
     plan_h = generuj_plan_zwiedzania_html(uid, o.get('kod',''), o.get('cel',''), pob_h, dw_start)
     kiesz_h = f"<div style='margin-top:6px'><b>💶 Kieszonkowe na miejscu ({dni} dni × ~{stawka_dzien} zł):</b> ~{kiesz} zł &nbsp;|&nbsp; <b style='color:#ffd166'>Całkowity koszt wyjazdu (wszystko wliczone): ~{budzet_caly} zł</b></div>"
     pack_h = f"<div style='margin-top:6px'><b>🎒 Checklista pakowania:</b> {' • '.join(rzeczy)}</div>"
-    return kiesz_h + pack_h + plan_h
+    return kiesz_h + pack_h + generuj_info_ratunkowe_kraju(o.get('kod') if o.get('kod')!='BUS' else o.get('cel')) + plan_h
 
 def wykonaj_skan(p):
     import traceback

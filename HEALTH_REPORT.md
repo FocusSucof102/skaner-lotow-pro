@@ -1,5 +1,5 @@
 # 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)
-- **Data audytu:** 2026-12-08 18:53:46
+- **Data audytu:** 2026-12-08 19:03:11
 - **Nadzór AI (Gemini):** 🟢 AKTYWNY
 - **Status ogólny:** 🟢 SPRAWNY (100% modułów OK)
 
@@ -14,6 +14,7 @@
 - ✅ auto_weekly_scan.py: składnia Python OK.
 - ✅ calendar_sync.py: składnia Python OK.
 - ✅ config.py: składnia Python OK.
+- ✅ emergency_kit.py: składnia Python OK.
 - ✅ geo_data.py: składnia Python OK.
 - ✅ health_guard.py: składnia Python OK.
 - ✅ logistics_check.py: składnia Python OK.

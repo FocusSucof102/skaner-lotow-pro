@@ -42,7 +42,7 @@ def uruchom_audyt_prawdziwosci(sprawdz_live_api=False):
         parts = k.split("_")
         if len(parts) >= 3 and v.get("oferty"):
             for of in v["oferty"]:
-                if of.get("kod") and of.get("cena"):
+                if of.get("kod") and of.get("cena") and parts[1] >= date.today().isoformat():
                     probki.append((parts[0], parts[1], parts[2], of, wiek_h))
 
     raport.append(f"2️⃣ <b>Świeżość cen lotów:</b> świeże (&lt;24h): <b>{swieze}</b> okien | cache (1–7 dni): <b>{stare}</b> okien | trasy lądowe: <b>{len(TRASY_LADOWE_WRO)}</b> rozkładów.")
