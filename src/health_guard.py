@@ -71,7 +71,9 @@ def audytuj_i_napraw(auto_push=False):
     # 3. Kontrola JS w ui_template.py
     p_ui = os.path.join(SRC_DIR, "ui_template.py")
     if os.path.exists(p_ui):
-        ui = open(p_ui, encoding="utf-8").read()
+        if SRC_DIR not in sys.path: sys.path.insert(0, SRC_DIR)
+        import ui_template as _uit
+        ui = _uit.STRONA_GLOWNA
         s_js, e_js = ui.find("<script>"), ui.rfind("</script>")
         if s_js != -1 and e_js != -1:
             js_code = ui[s_js + 8:e_js]
