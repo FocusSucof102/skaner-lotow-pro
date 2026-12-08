@@ -51,7 +51,7 @@ FLAGI = {
     "szwecja": "🇸🇪", "sweden": "🇸🇪", "dania": "🇩🇰", "denmark": "🇩🇰",
     "finlandia": "🇫🇮", "irlandia": "🇮🇪", "malta": "🇲🇹", "cypr": "🇨🇾",
     "chorwacja": "🇭🇷", "albania": "🇦🇱", "bułgaria": "🇧🇬", "rumunia": "🇷🇴",
-    "węgry": "🇭🇺", "austria": "🇦🇹", "szwajcaria": "🇨🇭", "czechy": "🇨🇿"
+    "węgry": "🇭🇺", "hungary": "🇭🇺", "austria": "🇦🇹", "szwajcaria": "🇨🇭", "switzerland": "🇨🇭", "czechy": "🇨🇿", "czechia": "🇨🇿", "czech republic": "🇨🇿", "romania": "🇷🇴", "croatia": "🇭🇷", "albania": "🇦🇱", "bulgaria": "🇧🇬", "ireland": "🇮🇪", "malta": "🇲🇹", "cyprus": "🇨🇾", "finland": "🇫🇮"
 }
 
 # Dojazd z Wrocławia na lotnisko wylotu i powrót do WRO:
