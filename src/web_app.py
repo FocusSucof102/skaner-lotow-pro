@@ -193,7 +193,7 @@ def wykonaj_skan(p):
 
             def sekcja(tytul, of, kod_sek="DLUGIE"):
                 if not of: return f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul}</h2><p style='color:#8b949e'>Brak ofert.</p></div>"
-                of.sort(key=lambda x: (DYSTANS_OD_WRO.get(x["start"],999), x["razem"], x["wylot"]))
+                of.sort(key=lambda x: (x["wylot"], x["razem"]))
                 seen_km, filt_of = set(), []
                 for item in of:
                     kl = (item['start'], item['cel'], item['wylot'][:7])
