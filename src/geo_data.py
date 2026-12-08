@@ -138,15 +138,15 @@ TRANSFERY_MIASTA = {
 
 # Rozdzielone połączenia kolejowe i autobusowe z Wrocławia (każdy przewoźnik osobno z własnym rozkładem i GPS)
 TRASY_LADOWE_WRO = [
-    ("Drezno (DE) — Autobus", "🇩🇪", 3.8, 195, "FlixBus 1350 (Wrocław MDA -> Dresden Hbf Bayrische Str.)", "https://flixbus.pl", "Dresden Hbf", "DE", "06:25 ➔ 10:15 lub 08:50 ➔ 12:40 (FlixBus 1350)", "16:30 ➔ 19:50 lub 18:15 ➔ 21:45 (FlixBus 1350)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
-    ("Drezno (DE) — Pociąg", "🇩🇪", 3.4, 175, "KD D99 + Trilex RE1 (Wrocław Gł. -> Zgorzelec -> Dresden Hbf)", "https://kolejedolnoslaskie.pl", "Dresden Hbf", "DE", "06:45 ➔ 10:08 lub 14:45 ➔ 18:08 (KD D99 / RE1)", "17:50 ➔ 21:15 (RE1 / KD D99)", "Wrocław Główny • Peron I / II (tory 1–4) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>"),
-    ("Praga (CZ) — Autobus", "🇨🇿", 4.5, 165, "FlixBus 1352 (Wrocław MDA -> Praha Florenc)", "https://flixbus.pl", "Praha Florenc", "CZ", "07:30 ➔ 12:00 lub 15:15 ➔ 19:45 (FlixBus 1352)", "17:30 ➔ 22:00 (FlixBus 1352)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
-    ("Praga (CZ) — Pociąg", "🇨🇿", 4.5, 180, "KD D26 + ČD Ex (Wrocław Gł. -> Lichkov -> Praha hl.n.)", "https://kolejedolnoslaskie.pl", "Praha hl.n.", "CZ", "06:18 ➔ 10:48 lub 14:18 ➔ 18:48 (KD D26 / ČD Ex)", "17:12 ➔ 21:42 (ČD Ex / KD D26)", "Wrocław Główny • Peron II / III (tory 3–6) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>"),
-    ("Berlin (DE) — Autobus", "🇩🇪", 4.2, 185, "FlixBus 1350 (Wrocław MDA -> Berlin ZOB / BER)", "https://flixbus.pl", "Berlin ZOB", "DE", "07:45 ➔ 11:55 lub 15:00 ➔ 19:10 (FlixBus 1350)", "17:40 ➔ 21:55 (FlixBus 1350)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
-    ("Berlin (DE) — Pociąg", "🇩🇪", 4.0, 230, "PKP Intercity EC 57 / EC 59 Wawel (Wrocław Gł. -> Berlin Hbf)", "https://intercity.pl", "Berlin Hbf", "DE", "07:10 ➔ 11:12 (EC 57 Wawel) / 15:10 ➔ 19:12 (EC 59)", "16:48 ➔ 20:50 (EC 56 Wawel)", "Wrocław Główny • Peron II / III (tory 3–6) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>"),
-    ("Wiedeń (AT) — Autobus", "🇦🇹", 5.2, 190, "FlixBus 1360 (Wrocław MDA -> Wien Erdberg)", "https://flixbus.pl", "Wien Erdberg", "AT", "07:00 ➔ 12:15 lub 14:30 ➔ 19:45 (FlixBus 1360)", "16:30 ➔ 21:45 (FlixBus 1360)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
-    ("Wiedeń (AT) — Pociąg", "🇦🇹", 5.5, 260, "PKP Intercity IC 107 Sobieski / EC 105 (Wrocław Gł. -> Wien Hbf)", "https://intercity.pl", "Wien Hbf", "AT", "06:25 ➔ 11:55 (IC 107 / EC 105)", "16:10 ➔ 21:40 (EC 104 / IC 106)", "Wrocław Główny • Peron III / IV (tory 5–8) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>"),
-    ("Budapeszt (HU) — Pociąg", "🇭🇺", 7.5, 290, "PKP Intercity EC 131 Bathory (Wrocław Gł. -> Budapest-Nyugati)", "https://intercity.pl", "Budapest-Nyugati", "HU", "06:25 ➔ 13:55 (EC 131 Bathory)", "14:05 ➔ 21:40 (EC 130 Bathory)", "Wrocław Główny • Peron III / IV (tory 5–8) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>")
+    ("Drezno (DE) — Autobus", "🇩🇪", 3.8, 215, "FlixBus bezp. (Wrocław MDA -> Dresden Hbf Bayrische Str.)", "https://flixbus.pl", "Dresden Hbf", "DE", "06:40 ➔ 10:25 lub 09:15 ➔ 13:00 (FlixBus bezp.)", "16:45 ➔ 20:30 lub 18:30 ➔ 22:15 (FlixBus bezp.)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Drezno (DE) — Pociąg", "🇩🇪", 3.4, 215, "KD D99 + Trilex RE1 (Wrocław Gł. -> Zgorzelec -> Dresden Hbf)", "https://kolejedolnoslaskie.pl", "Dresden Hbf", "DE", "06:45 ➔ 10:08 lub 14:45 ➔ 18:08 (KD D99 / RE1)", "17:50 ➔ 21:15 (RE1 / KD D99)", "Wrocław Główny • Peron I / II (tory 1–4) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>"),
+    ("Praga (CZ) — Autobus", "🇨🇿", 4.5, 210, "FlixBus bezp. (Wrocław MDA -> Praha Florenc)", "https://flixbus.pl", "Praha Florenc", "CZ", "07:15 ➔ 11:45 lub 09:30 ➔ 14:00 (FlixBus bezp.)", "17:30 ➔ 22:00 (FlixBus bezp.)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Praga (CZ) — Pociąg", "🇨🇿", 4.5, 245, "KD D26 + ČD Ex (Wrocław Gł. -> Lichkov -> Praha hl.n.)", "https://kolejedolnoslaskie.pl", "Praha hl.n.", "CZ", "06:18 ➔ 10:48 lub 14:18 ➔ 18:48 (KD D26 / ČD Ex)", "17:12 ➔ 21:42 (ČD Ex / KD D26)", "Wrocław Główny • Peron II / III (tory 3–6) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>"),
+    ("Berlin (DE) — Autobus", "🇩🇪", 4.3, 225, "FlixBus bezp. (Wrocław MDA -> Berlin ZOB / BER)", "https://flixbus.pl", "Berlin ZOB", "DE", "07:30 ➔ 11:50 lub 10:00 ➔ 14:20 (FlixBus bezp.)", "17:30 ➔ 21:50 (FlixBus bezp.)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Berlin (DE) — Pociąg", "🇩🇪", 4.0, 285, "PKP Intercity EC 57 / EC 59 Wawel (Wrocław Gł. -> Berlin Hbf)", "https://intercity.pl", "Berlin Hbf", "DE", "07:10 ➔ 11:12 (EC 57 Wawel) / 15:10 ➔ 19:12 (EC 59)", "16:48 ➔ 20:50 (EC 56 Wawel)", "Wrocław Główny • Peron II / III (tory 3–6) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>"),
+    ("Wiedeń (AT) — Autobus", "🇦🇹", 8.2, 345, "FlixBus (Wrocław MDA -> Wien Erdberg VIB, 1 przesiadka / powrót bezp.)", "https://flixbus.pl", "Wien Erdberg", "AT", "06:50 ➔ 16:30 (9h40m, 1 przes.) lub 09:30 ➔ 19:15", "09:45 ➔ 16:30 (6h45m bezp.) lub 15:30 ➔ 00:55 (+1d)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Wiedeń (AT) — Pociąg", "🇦🇹", 5.5, 330, "PKP Intercity IC 107 Sobieski / EC 105 (Wrocław Gł. -> Wien Hbf)", "https://intercity.pl", "Wien Hbf", "AT", "06:25 ➔ 11:55 (IC 107 / EC 105)", "16:10 ➔ 21:40 (EC 104 / IC 106)", "Wrocław Główny • Peron III / IV (tory 5–8) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>"),
+    ("Budapeszt (HU) — Pociąg", "🇭🇺", 7.5, 380, "PKP Intercity EC 131 Bathory (Wrocław Gł. -> Budapest-Nyugati)", "https://intercity.pl", "Budapest-Nyugati", "HU", "06:25 ➔ 13:55 (EC 131 Bathory)", "14:05 ➔ 21:40 (EC 130 Bathory)", "Wrocław Główny • Peron III / IV (tory 5–8) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>")
 ]
 
 def logo_przewoznika(linia, cel=""):
@@ -182,11 +182,11 @@ def logo_przewoznika(linia, cel=""):
 
 
 NOCLEG_ZA_NOC_PLN = {
-    "STN": 340, "LTN": 340, "LGW": 340, "LHR": 360, "MAN": 260, "DUB": 330,
-    "BVA": 310, "ORY": 330, "CDG": 330, "NCE": 300, "OSL": 340, "TRF": 340,
-    "EIN": 290, "AMS": 350, "BGY": 230, "CIA": 240, "FCO": 240, "NAP": 190,
-    "CTA": 180, "BRI": 180, "BCN": 250, "MAD": 230, "ALC": 190, "AGP": 200,
-    "LIS": 220, "MLA": 190, "ATH": 185, "LCA": 190, "PRG": 185, "VIE": 240, "BER": 230
+    "STN": 480, "LTN": 480, "LGW": 480, "LHR": 510, "MAN": 360, "DUB": 470,
+    "BVA": 450, "ORY": 460, "CDG": 460, "NCE": 410, "OSL": 460, "TRF": 460,
+    "EIN": 390, "AMS": 490, "BGY": 340, "CIA": 350, "FCO": 350, "NAP": 280,
+    "CTA": 260, "BRI": 260, "BCN": 360, "MAD": 340, "ALC": 280, "AGP": 290,
+    "LIS": 320, "MLA": 270, "ATH": 270, "LCA": 270, "PRG": 270, "VIE": 340, "BER": 330
 }
 
 CENTRUM_NOCLEG_MAP = {

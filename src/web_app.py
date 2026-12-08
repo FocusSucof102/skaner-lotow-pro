@@ -112,7 +112,7 @@ def zbuduj_dodatki_karty(uid, o, pog_txt, noce_cnt, pelny_budzet, srednia_c):
     m_h = re.findall(r"~([0-9]+)h", str(o.get('netto','')))
     pob_h = int(m_h[0]) if m_h else (dni * 10)
     k = str(o.get('kod') or o.get('cel') or '').upper()
-    stawka_dzien = 260 if any(x in k for x in ('STN','LTN','LGW','LHR','MAN','DUB','OSL','TRF','NYO','CPH','BVA','ORY','CDG','AMS','EIN')) else (140 if any(x in k for x in ('PRG','BUD','PRAGA','BUDAP')) else 185)
+    stawka_dzien = 340 if any(x in k for x in ('STN','LTN','LGW','LHR','MAN','DUB','OSL','TRF','NYO','CPH','BVA','ORY','CDG','AMS','EIN')) else (180 if any(x in k for x in ('PRG','BUD','PRAGA','BUDAP')) else 240)
     kiesz = dni * stawka_dzien
     budzet_caly = pelny_budzet + kiesz
     czy_lot = (o.get('kod') != 'BUS')
@@ -182,7 +182,7 @@ def wykonaj_skan(p):
                             resp = requests.get(API_URL, params=params, timeout=25).json()
                             kand = sorted([it for it in (resp.get("destinations") or []) if it.get("flight_price") is not None], key=lambda x: x.get("flight_price"))
                             zap = []
-                            for item in kand[:(20 if cf_low!="all" else 5)]:
+                            for item in kand[:(25 if cf_low!="all" else 12)]:
                                 prz = item.get("number_of_stops", 0)
                                 if (stops==1 and prz>0) or (stops==2 and prz>1): continue
                                 kod, miasto, kraj = item.get("destination_airport",{}).get("code",""), item.get("name","?"), item.get("country","")
@@ -202,7 +202,7 @@ def wykonaj_skan(p):
                     for it in zap:
                         if cf_low != "all" and cf_low not in f"{it['kod']} {it['miasto']} {it.get('kraj','')}".lower(): continue
                         if min_c <= it["cena"] <= lmax:
-                            km, t_min, t_koszt, opcje_tr = TRANSFERY_MIASTA.get(it["kod"], (15, 25, 45, [("Autobus lotniskowy / Kolej miejska", "25 min", "ok. 45 zł (2 str.)", "https://google.com")]))
+                            km, t_min, t_koszt, opcje_tr = TRANSFERY_MIASTA.get(it["kod"], (18, 30, 65, [("Autobus lotniskowy / Kolej miejska", "30 min", "ok. 65 zł (2 str.)", "https://google.com")]))
                             fl = next((v for k,v in FLAGI.items() if k in f"{it.get('kraj','')} {it['miasto']}".lower()), "🌍")
                             przed_r = "do 18:00" in et
                             c_netto, c_kol, ostrz_pow = oblicz_czas_netto_i_powrot(w, pw, et, it.get("t_arr",""), it.get("p_dep",""), it.get("p_arr",""), t_min, doj_h, przed_r)
@@ -213,7 +213,7 @@ def wykonaj_skan(p):
                             kal.extend(ostrz_audyt)
                             razem = it["cena"] + t_koszt + (doj_k if st != "WRO" else 0)
                             srednie_cel.setdefault(it["kod"], []).append(razem)
-                            wyniki.append({"typ":typ,"start":st,"flaga":fl,"cel":f"{it['kod']} {it['miasto']}".strip(),"kod":it["kod"],"km":km,"t_min":t_min,"t_koszt":t_koszt,"opcje_tr":opcje_tr,"doj_h":doj_h,"doj_k":doj_k,"doj_op":doj_op,"doj_lk":doj_lk,"netto":c_netto,"n_kol":c_kol,"wylot":w,"powrot":pw,"et":et,"gt":it["gt"],"gp":it["gp"],"gw":it.get("gw",""),"gp_f":it.get("gp_f",""),"cena":it["cena"],"razem":razem,"linia":it["linia"],"src_badge":(f"<span style='background:#1b4332;color:#74c69d;padding:2px 6px;border-radius:6px;font-size:0.7rem;margin-left:4px'>🟢 LIVE</span>" if wiek_dni==0 else f"<span style='background:#4a3b00;color:#ffd166;padding:2px 6px;border-radius:6px;font-size:0.7rem;margin-left:4px'>🟡 Cache {wiek_dni}d</span>"),"kal":" | ".join(kal),"link":link_przewoznika(it["linia"],st,it["kod"] or it["miasto"],w,pw),"lk_utr":lk_utr,"lk_str":lk_str})
+                            wyniki.append({"typ":typ,"start":st,"flaga":fl,"cel":f"{it['kod']} {it['miasto']}".strip(),"kod":it["kod"],"km":km,"t_min":t_min,"t_koszt":t_koszt,"opcje_tr":opcje_tr,"doj_h":doj_h,"doj_k":doj_k,"doj_op":doj_op,"doj_lk":doj_lk,"netto":c_netto,"n_kol":c_kol,"wylot":w,"powrot":pw,"et":et,"gt":it["gt"],"gp":it["gp"],"gw":it.get("gw",""),"gp_f":it.get("gp_f",""),"cena":it["cena"],"razem":razem,"linia":it["linia"],"src_badge":(f"<span style='background:#1b4332;color:#74c69d;padding:2px 6px;border-radius:6px;font-size:0.7rem;margin-left:4px'>🟢 LIVE</span>" if wiek_dni==0 else f"<span style='background:#4a3b00;color:#ffd166;padding:2px 6px;border-radius:6px;font-size:0.7rem;margin-left:4px'>🟡 Cena orientacyjna (Cache {wiek_dni}d — kliknij Odśwież kurs)</span>"),"kal":" | ".join(kal),"link":link_przewoznika(it["linia"],st,it["kod"] or it["miasto"],w,pw),"lk_utr":lk_utr,"lk_str":lk_str})
 
             chce_poc, chce_bus = bool(p.get("pociagi", p.get("ladowe", True))), bool(p.get("autobusy", p.get("ladowe", True)))
             if (chce_poc or chce_bus) and tryb in ["1","2","3"]:
