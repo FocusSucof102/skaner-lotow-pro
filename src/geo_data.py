@@ -213,3 +213,24 @@ def szacuj_nocleg(kod_lub_miasto, kraj, wylot, powrot, tryb_typ):
     q = urllib.parse.quote(cel_nocleg)
     lk = ("https://www.booking." + f"com/searchresults.pl.html?ss={q}&checkin={wylot}&checkout={powrot}&group_adults=1&no_rooms=1&order=distance_from_search&nflt=distance%3D3000")
     return noce, noce * stawka, lk
+
+POGODA_MIESIAC = {
+    "ES": (13,14,17,20,23,28,31,31,27,22,17,14), "PT": (15,16,18,20,22,25,28,28,26,22,18,15),
+    "IT": (11,12,15,19,24,28,31,31,26,21,16,12), "GR": (13,14,16,20,25,30,33,33,29,24,19,15),
+    "MT": (16,16,17,20,24,28,31,32,29,25,21,17), "CY": (17,17,19,23,27,31,34,34,32,28,23,19),
+    "FR": (8,9,13,16,20,23,26,26,22,17,11,8),   "GB": (8,8,11,14,17,20,23,22,19,15,11,8),
+    "IE": (8,8,10,12,15,18,20,19,17,14,10,8),   "NL": (6,7,10,14,18,21,23,22,19,15,10,7),
+    "BE": (6,7,11,15,19,21,23,23,19,15,10,7),   "DE": (3,5,9,14,19,22,24,24,19,14,8,4),
+    "CZ": (2,4,9,14,19,22,24,24,19,13,7,3),    "AT": (3,5,10,15,20,23,26,25,20,14,8,4),
+    "HU": (3,5,11,17,22,25,27,27,22,16,9,4),    "NO": (-2,-1,3,7,13,17,19,18,13,8,3,-1),
+    "SE": (-2,-1,2,7,13,17,20,19,14,8,3,0),    "DK": (3,3,6,11,16,20,22,21,17,12,7,4)
+}
+KOD_KRAJ_LOT = {"ALC":"ES","AGP":"ES","BCN":"ES","MAD":"ES","PMI":"ES","TFS":"ES","LIS":"PT","OPO":"PT","BGY":"IT","CIA":"IT","FCO":"IT","NAP":"IT","CTA":"IT","BRI":"IT","ATH":"GR","MLA":"MT","LCA":"CY","BVA":"FR","ORY":"FR","CDG":"FR","NCE":"FR","STN":"GB","LTN":"GB","LGW":"GB","LHR":"GB","MAN":"GB","DUB":"IE","EIN":"NL","AMS":"NL","CRL":"BE","BER":"DE","DRS":"DE","PRG":"CZ","VIE":"AT","BUD":"HU","OSL":"NO","TRF":"NO","NYO":"SE","CPH":"DK"}
+
+def szacuj_pogode(kod_lub_cel, wylot):
+    m = max(1, min(12, int(str(wylot)[5:7]))) - 1
+    k = str(kod_lub_cel or "").strip().upper()
+    kr = KOD_KRAJ_LOT.get(k) or ("CZ" if "PRAG" in k else ("DE" if any(x in k for x in ("BERLIN","DREZN")) else ("AT" if "WIED" in k else ("HU" if "BUDAP" in k else "IT"))))
+    t = POGODA_MIESIAC.get(kr, (12,)*12)[m]
+    ico = "☀️" if t >= 24 else ("🌤️" if t >= 17 else ("⛅" if t >= 10 else "🧥"))
+    return f"{ico} ~{t}°C"

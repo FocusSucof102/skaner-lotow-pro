@@ -17,107 +17,20 @@ def opcje_miesiecy_html():
         for i in range(18)
     ])
 
-def buduj_strone_glowna():
-    lotniska_html = "".join([f"<label class='chk-grid'><input type='checkbox' value='{k}' {'checked' if k=='WRO' else ''} onchange='setAirPreset(\"CUSTOM\",null);odswiezKierunki()'><span>{n} (<b>{k}</b>)</span></label>" for k,n in LOTNISKA_LISTA])
-    return """<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
-<title>Skaner Podróży Pro — Zmiana A</title><style>
-body{background:radial-gradient(circle at top,#161b22,#090c10);color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;margin:10px;}
-h1{font-size:1.15rem;background:linear-gradient(90deg,#58a6ff,#74c69d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0;}
-h2{font-size:1rem;margin-top:20px;border-bottom:1px solid #30363d;padding-bottom:5px;}
-.panel{background:rgba(22,27,34,0.88);backdrop-filter:blur(10px);border:1px solid #30363d;border-radius:14px;padding:12px;margin-bottom:14px;}
-.token-bar{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:0.78rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;}
-.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px 0;}
-.pill{background:#161b22;color:#c9d1d9;border:1px solid #30363d;padding:7px 11px;border-radius:8px;font-size:0.78rem;font-weight:bold;cursor:pointer;}
-.pill.active{background:#238636;color:#fff;border-color:#2ea043;box-shadow:0 0 10px rgba(46,160,67,0.4);}
-details{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:7px 10px;margin-bottom:10px;}
-summary{font-size:0.78rem;color:#58a6ff;cursor:pointer;font-weight:bold;}
-.grid-check{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px;margin-top:8px;}
-.chk-grid{background:#161b22;border:1px solid #30363d;padding:6px 8px;border-radius:6px;font-size:0.75rem;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.chk-grid input{width:auto;margin:0;flex-shrink:0;}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;}
-label{font-size:0.73rem;color:#8b949e;display:block;margin-bottom:3px;}
-input,select{width:100%;box-sizing:border-box;background:#0d1117;color:#fff;border:1px solid #30363d;padding:7px;border-radius:8px;font-size:0.82rem;}
-.dest-wrap{display:flex;gap:4px;align-items:center;}
-.btn-x{background:#30363d;color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:bold;cursor:pointer;flex-shrink:0;}
-button.go{background:linear-gradient(135deg,#238636,#2ea043);color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:0.85rem;}
-button.stop{background:linear-gradient(135deg,#da3633,#f85149);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:0.85rem;}
-button.sec{background:#1f6feb;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;}
-.p-wrap{background:#0d1117;border-radius:8px;height:10px;overflow:hidden;margin-top:8px;border:1px solid #30363d;}
-.p-fill{background:linear-gradient(90deg,#1f6feb,#74c69d);height:100%;width:0%;transition:width 0.4s ease;}
-.card{border-radius:12px;padding:10px;margin-bottom:12px;border:1px solid #30363d;}
-.row-box{background:rgba(13,17,23,0.92);border:1px solid #21262d;border-radius:10px;padding:10px;margin-bottom:8px;}
-.row-main{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
-.det-box{margin-top:8px;padding-top:8px;border-top:1px dashed #30363d;font-size:0.78rem;line-height:1.5;}
-.btn{background:#238636;color:#fff;padding:5px 10px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:0.75rem;display:inline-block;}
-.warn{background:#ffd16622;color:#ffd166;padding:3px 6px;border-radius:5px;font-size:0.72rem;margin-top:4px;display:inline-block;}
 
-body.theme-cyber{background:radial-gradient(circle at 20% 0%,#0b192c,#04070d 70%);color:#e0f7fa;}
-body.theme-cyber .panel{background:rgba(10,22,40,0.85);border:1px solid #00e5ff44;box-shadow:0 0 20px rgba(0,229,255,0.12);}
-body.theme-cyber .boarding-pass{background:linear-gradient(135deg,#0a1628,#070e1a);border:1px solid #00e5ff55;border-left:4px solid #00e5ff;position:relative;}
-body.theme-cyber .pill.active,body.theme-cyber button.go{background:linear-gradient(135deg,#00b4d8,#0077b6);box-shadow:0 0 12px rgba(0,180,216,0.5);}
-body.theme-light{background:#f0f4f8;color:#102a43;}
-body.theme-light .panel,body.theme-light .boarding-pass,body.theme-light details{background:#ffffff;color:#102a43;border:1px solid #bcccdc;}
-body.theme-light input,body.theme-light select,body.theme-light .chk-grid,body.theme-light .pill{background:#f8fafc;color:#102a43;border:1px solid #bcccdc;}
-body.theme-light .pill.active{background:#1f6feb;color:#fff;}
-</style></head><body class='theme-cyber'>
-<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px'>
-  <h1 id='uiTitle'>✈️🚆 Skaner Podróży Pro</h1>
-    <select id='themeSel' onchange='zmienStyl(this.value)' style='width:auto;padding:5px 8px;font-weight:bold'>
-    <option value='theme-cyber'>🚀 Cyber HUD</option>
-    <option value='theme-amoled'>🌑 AMOLED</option>
-    <option value='theme-light'>☀️ Jasny</option>
-  </select>
-  <select id='langSel' onchange='zmienJezykUI(this.value)' style='width:auto;padding:5px 8px;font-weight:bold'>
-    <option value='pl'>🇵🇱 Polski</option><option value='en'>🇬🇧 English</option>
-    <option value='it'>🇮🇹 Italiano</option><option value='es'>🇪🇸 Español</option>
-    <option value='de'>🇩🇪 Deutsch</option>
-  </select>
-</div>
-<details style='margin-bottom:10px;border-color:#1f6feb'><summary id='uiAssistBtn' style='color:#74c69d'>🗣️ Asystent Trasy & Rozmówki (Etapy 1-5)</summary>
-  <div style='margin-top:8px'>""" + generuj_tlumacz_na_zywo_html() + generuj_panel_asystenta_html() + """</div>
-</details>
-<div class='panel'>
-  <div class='token-bar' id='tokenBar' style='align-items:center'>
-    <span>📊 <b>Pula API [Wszystkie(Auto)/Wolne]:</b> <b id='pulaEtykieta' style='color:#74c69d'>...</b></span>
-    <label style='display:inline-flex;align-items:center;gap:5px;margin:0;color:#ffd166;cursor:pointer;font-weight:bold'>
-      <input type='checkbox' id='odblokujRezerwe' style='width:auto;margin:0' onchange='odswiezBudzet();policzKosztSkanu()'> 🔓 Odblokuj rezerwę (tryb podróży)
-    </label>
-  </div>
-  <div id='kosztBox' style='background:#161b22;border:1px solid #30363d;border-radius:8px;padding:6px 10px;margin-bottom:10px;font-size:0.76rem;color:#8b949e'>🧮 Szacowany koszt skanu: przeliczam...</div>
-  <label id='lblAir'><b>1. Lotniska wylotu (Wrocław pierwszy):</b></label>
-  <div class='pill-row' id='airPills'>
-    <button type='button' id='pWro' class='pill active' onclick='setAirPreset("WRO",this)'>Tylko Wrocław (WRO)</button>
-    <button type='button' id='pNear' class='pill' onclick='setAirPreset("NEAR",this)'>WRO + Berlin + Praga</button>
-    <button type='button' id='pAllPl' class='pill' onclick='setAirPreset("ALL_PL",this)'>Cała Polska (15)</button>
-  </div>
-  <details><summary id='sumAir'>▼ Rozwiń pełną listę lotnisk</summary><div class='grid-check' id='lbox'>""" + lotniska_html + """</div></details>
-  <label id='lblTime'><b>2. Zakres czasu:</b></label>
-  <div class='pill-row' id='mPills'>
-    <button type='button' id='p3m' class='pill' onclick='setMPreset("3M",this)'>Najbliższe 3 mies.</button>
-    <button type='button' id='p6m' class='pill' onclick='setMPreset("6M",this)'>Najbliższe 6 mies.</button>
-    <button type='button' id='p18m' class='pill' onclick='setMPreset("ALL",this)'>Cały horyzont (18m)</button>
-  </div>
-  <details><summary id='sumCal'>▼ Rozwiń kalendarz miesięcy</summary><div class='grid-check' id='mbox'>""" + opcje_miesiecy_html() + """</div></details>
-  <div class='grid'>
-    <div><label id='lblMode'>Tryb wyjazdu</label><select id='tryb'><option value='3'>ALL (3-4 dni + CB + Rob + Urlop)</option><option value='4'>🌴 Urlop / Wakacje (6–14 dni)</option><option value='1'>Wyjazd 3-4 dniowy</option><option value='2'>City Break bez noclegu</option></select></div>
-    <div><label id='lblDest'>Miasto / Państwo</label><div class='dest-wrap'><input id='cel' list='kierunkiList' value='ALL' placeholder='Wybierz...'><button type='button' class='btn-x' onclick='wyczyscCel()'>✕</button></div><datalist id='kierunkiList'></datalist></div>
-    <div><label id='lblStops'>Przesiadki lot</label><select id='stops'><option value='1'>Bezpośrednie</option><option value='2'>Max 1 przesiadka</option><option value='0'>Wszystkie</option></select></div>
-    <div><label>Max 3-4 dni (zł)</label><input type='number' id='max_w' value='450'></div>
-    <div><label>Max City Break (zł)</label><input type='number' id='max_cb' value='250'></div>
-    <div><label>Max Robocze (zł)</label><input type='number' id='max_r' value='150'></div>
-  </div>
-  <div style='display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px'><label class='chk-grid' style='display:inline-flex'><input type='checkbox' id='samoloty' checked onchange='policzKosztSkanu()'><span>✈️ Samoloty (API)</span></label><label class='chk-grid' style='display:inline-flex'><input type='checkbox' id='pociagi' checked><span>🚆 Pociągi (0 tok.)</span></label><label class='chk-grid' style='display:inline-flex'><input type='checkbox' id='autobusy' checked><span>🚌 Autobusy (0 tok.)</span></label></div>
-  <button type='button' id='btnStartSkan' class='go' onclick='startSkan()'>🔍 Szukaj połączeń</button> <button type='button' class='stop' onclick='stopSkan()'>⏹ Przerwij</button>
-  <div style='margin-top:8px;font-size:0.8rem;color:#58a6ff' id='stat'>Gotowy.</div>
-  <div class='p-wrap'><div class='p-fill' id='pFill'></div></div>
-</div><div id='tabBar' style='display:none;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center'>
+def pobierz_pasek_i_skrypt_filtrow(statyczny=False):
+    disp = "flex" if statyczny else "none"
+    hist_btn = "" if statyczny else "<button type='button' class='pill' onclick='pokazHistorie(this)'>📚 Historia</button>"
+    html_bar = f"""<div id='tabBar' style='display:{disp};gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center'>
   <button type='button' class='pill active' onclick='filtrujSekcje("ALL",this)'>📋 Wszystkie</button>
   <button type='button' class='pill' onclick='filtrujSekcje("DLUGIE",this)'>✈️ 3-4 dni</button>
   <button type='button' class='pill' onclick='filtrujSekcje("CB",this)'>⚡ City Break</button>
   <button type='button' class='pill' onclick='filtrujSekcje("ROBOCZE",this)'>🔥 Robocze</button>
   <button type='button' class='pill' onclick='filtrujSekcje("WAK",this)'>🌴 Urlop</button>
-  <button type='button' class='pill' onclick='pokazHistorie(this)'>📚 Historia</button>
+  {hist_btn}
   <div style='width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0d1117;border:1px solid #30363d;padding:6px 8px;border-radius:10px;margin-top:4px'>
+    <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fFav' onchange='zastosujWidok()'><span>⭐ Ulubione</span><span onclick='event.preventDefault();pokazOpisOpcji("fav")' style='color:#58a6ff;font-weight:bold;padding:0 4px'>ℹ️</span></label>
+    <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fBagaz' onchange='zastosujWidok()'><span>🧳 +Bagaż (140 zł)</span><span onclick='event.preventDefault();pokazOpisOpcji("bag")' style='color:#58a6ff;font-weight:bold;padding:0 4px'>ℹ️</span></label>
     <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fMaxPobyt' onchange='zastosujWidok()'><span>⏳ 1 najdłuższy/okres</span><span onclick='event.preventDefault();pokazOpisOpcji("max")' style='color:#58a6ff;font-weight:bold;padding:0 4px'>ℹ️</span></label>
     <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fBezKol' onchange='zastosujWidok()'><span>✅ Bez kolizji</span><span onclick='event.preventDefault();pokazOpisOpcji("kol")' style='color:#58a6ff;font-weight:bold;padding:0 4px'>ℹ️</span></label>
     <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fLoty' checked onchange='zastosujWidok()'><span>✈️ Loty</span><span onclick='event.preventDefault();pokazOpisOpcji("lot")' style='color:#58a6ff;font-weight:bold;padding:0 4px'>ℹ️</span></label>
@@ -129,9 +42,102 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
       <option value='data_desc'>📅 Data: najdalsze</option>
       <option value='pobyt_desc'>⏳ Pobyt: najdłuższy</option>
       <option value='miasto'>🌍 Miasto A-Z</option>
-    </select><span onclick='pokazOpisOpcji("sort")' style='color:#58a6ff;font-weight:bold;cursor:pointer;padding:4px'>ℹ️</span><div id='opisOpcjiBox' style='display:none;width:100%;font-size:0.75rem;color:#74c69d;background:#161b22;padding:6px 8px;border-radius:6px;border-left:3px solid #58a6ff'></div>
+    </select><span onclick='pokazOpisOpcji("sort")' style='color:#58a6ff;font-weight:bold;cursor:pointer;padding:4px'>ℹ️</span>
+    <div id='opisOpcjiBox' style='display:none;width:100%;font-size:0.75rem;color:#74c69d;background:#161b22;padding:6px 8px;border-radius:6px;border-left:3px solid #58a6ff'></div>
   </div>
-</div><div id='histBox' class='panel' style='display:none;border-color:#58a6ff'></div><div id='wyniki'></div>"""
+</div>"""
+    js_bar = """window.pokazOpisOpcji=function(k){const op={fav:"⭐ Ulubione: Pokazuje wyłącznie wyjazdy oznaczone gwiazdką (☆) na kartach.",bag:"🧳 +Bagaż (140 zł): Dolicza szacowany koszt bagażu kabinowego/10kg do każdego lotu.",max:"⏳ 1 najdłuższy/okres: Zostawia tylko 1 wariant z najdłuższym czasem na miejscu dla każdego miasta w danym wolnym okresie.",kol:"✅ Bez kolizji: Ukrywa terminy kolidujące z prywatnymi wydarzeniami w Shifterze lub Kalendarzu Google.",lot:"✈️ Loty: Pokazuje lub ukrywa połączenia lotnicze.",lad:"🚆 Lądowe: Pokazuje lub ukrywa pociągi i autobusy z Wrocławia.",sort:"🔃 Kolejność: Sortuje karty według ceny, daty wylotu, czasu pobytu lub miasta A-Z."};let b=document.getElementById('opisOpcjiBox');if(!b)return;b.style.display=(b.dataset.cur===k&&b.style.display==='block')?'none':'block';b.dataset.cur=k;b.innerText=op[k]||'';};window.toggleFav=function(btn,id){let favs=JSON.parse(localStorage.getItem('skaner_favs')||'[]');let i=favs.indexOf(id);if(i>=0){favs.splice(i,1);btn.innerText='☆';btn.style.color='';}else{favs.push(id);btn.innerText='⭐';btn.style.color='#ffd166';}localStorage.setItem('skaner_favs',JSON.stringify(favs));zastosujWidok();};window.odswiezGwiazdki=function(){let favs=JSON.parse(localStorage.getItem('skaner_favs')||'[]');document.querySelectorAll('.fav-btn').forEach(b=>{let on=favs.includes(b.dataset.fav);b.innerText=on?'⭐':'☆';b.style.color=on?'#ffd166':'';});};window.zastosujWidok=function(){odswiezGwiazdki();let m=document.getElementById('sortSelect')?.value||'cena_asc',ofv=document.getElementById('fFav')?.checked||false,obg=document.getElementById('fBagaz')?.checked||false,om=document.getElementById('fMaxPobyt')?.checked||false,nc=document.getElementById('fBezKol')?.checked||false,sl=document.getElementById('fLoty')?document.getElementById('fLoty').checked:true,sd=document.getElementById('fLad')?document.getElementById('fLad').checked:true,favs=JSON.parse(localStorage.getItem('skaner_favs')||'[]');let mp=k=>{let x=k.innerText.match(/~([0-9]+)h[ ]*([0-9]+)m/);if(x)return parseInt(x[1])*60+parseInt(x[2]);let d=k.innerText.match(/~([0-9]+)[ ]*dni/);return d?parseInt(d[1])*1440:0;},gd=k=>(k.innerText.match(/(20[0-9]{2}-[0-9]{2}-[0-9]{2})/)||['9999-99-99'])[1],gl=k=>(k.querySelectorAll('b')[1]?.innerText||'').trim(),gc=k=>{let b=k.querySelector('div[style*="text-align:right"] b');if(!b)return 99999;if(!b.dataset.base)b.dataset.base=parseInt(b.innerText)||0;let il=k.innerText.includes('Pociąg')||k.innerText.includes('Autobus')||k.innerText.includes('FlixBus');let c=parseInt(b.dataset.base)+((obg&&!il)?140:0);b.innerText=c+' zł';return c;};document.querySelectorAll('.sekcja-box').forEach(sec=>{let ks=[...sec.querySelectorAll('.row-box,.karta')];if(!ks.length)return;ks.forEach(k=>gc(k));let bm={};if(om)ks.forEach(k=>{let dMs=Date.parse(gd(k))||0,kl=gl(k)+'_'+Math.floor(dMs/(5*86400000)),p=mp(k);if(!bm[kl]||p>bm[kl].p)bm[kl]={p,el:k};});let pr=ks[0].parentElement;ks.sort((a,b)=>m==='cena_desc'?gc(b)-gc(a):(m==='data_asc'?gd(a).localeCompare(gd(b)):(m==='data_desc'?gd(b).localeCompare(gd(a)):(m==='pobyt_desc'?mp(b)-mp(a):(m==='miasto'?gl(a).localeCompare(gl(b),'pl'):gc(a)-gc(b))))));ks.forEach(k=>{pr.appendChild(k);let il=k.innerText.includes('Pociąg')||k.innerText.includes('Autobus')||k.innerText.includes('FlixBus');let fid=k.querySelector('.fav-btn')?.dataset.fav||'';let kl=gl(k)+'_'+Math.floor((Date.parse(gd(k))||0)/(5*86400000));let ok=((il&&sd)||(!il&&sl))&&(!nc||!k.innerText.includes('Kolizja'))&&(!ofv||favs.includes(fid))&&(!om||(bm[kl]?.el===k));k.style.display=ok?'':'none';});});};window.sortujKarty=window.zastosujWidok;"""
+    return html_bar, js_bar
+
+def buduj_strone_glowna():
+    lot_html = "".join([
+        f"<label class='chk-grid'><input type='checkbox' value='{k}' {'checked' if k=='WRO' else ''} onchange='setAirPreset(\"CUSTOM\");odswiezKierunki();policzKosztSkanu()'><span>{k} - {n}</span></label>"
+        for k, n in LOTNISKA_LISTA
+    ])
+    pasek_html, _ = pobierz_pasek_i_skrypt_filtrow(False)
+    return f"""<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><title>Skaner Podróży Pro</title><style>
+body{{background:radial-gradient(circle at top,#161b22,#090c10);color:#e6edf3;font-family:system-ui,-apple-system,sans-serif;margin:10px;}}
+h1{{font-size:1.15rem;background:linear-gradient(90deg,#58a6ff,#74c69d);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0;}}
+h2{{font-size:1rem;margin-top:20px;border-bottom:1px solid #30363d;padding-bottom:5px;}}
+.panel{{background:rgba(22,27,34,0.88);backdrop-filter:blur(10px);border:1px solid #30363d;border-radius:14px;padding:12px;margin-bottom:14px;}}
+.token-bar{{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:0.78rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;}}
+.pill-row{{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px 0;}}
+.pill{{background:#161b22;color:#c9d1d9;border:1px solid #30363d;padding:7px 11px;border-radius:8px;font-size:0.78rem;font-weight:bold;cursor:pointer;}}
+.pill.active{{background:#238636;color:#fff;border-color:#2ea043;box-shadow:0 0 10px rgba(46,160,67,0.4);}}
+details{{background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:7px 10px;margin-bottom:10px;}}
+summary{{font-size:0.78rem;color:#58a6ff;cursor:pointer;font-weight:bold;}}
+.grid-check{{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px;margin-top:8px;}}
+.chk-grid{{background:#161b22;border:1px solid #30363d;padding:6px 8px;border-radius:6px;font-size:0.75rem;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}}
+.chk-grid input{{width:auto;margin:0;flex-shrink:0;}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;}}
+label{{font-size:0.73rem;color:#8b949e;display:block;margin-bottom:3px;}}
+input,select{{width:100%;box-sizing:border-box;background:#0d1117;color:#fff;border:1px solid #30363d;padding:7px;border-radius:8px;font-size:0.82rem;}}
+.dest-wrap{{display:flex;gap:4px;align-items:center;}}
+.btn-x{{background:#30363d;color:#fff;border:none;border-radius:8px;padding:7px 10px;font-weight:bold;cursor:pointer;flex-shrink:0;}}
+button.go{{background:linear-gradient(135deg,#238636,#2ea043);color:#fff;border:none;padding:10px 18px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:0.85rem;}}
+button.stop{{background:linear-gradient(135deg,#da3633,#f85149);color:#fff;border:none;padding:10px 16px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:0.85rem;}}
+button.sec{{background:#1f6feb;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;}}
+.p-wrap{{background:#0d1117;border-radius:8px;height:10px;overflow:hidden;margin-top:8px;border:1px solid #30363d;}}
+.p-fill{{background:linear-gradient(90deg,#1f6feb,#74c69d);height:100%;width:0%;transition:width 0.4s ease;}}
+.card{{border-radius:12px;padding:10px;margin-bottom:12px;border:1px solid #30363d;}}
+.row-box{{background:rgba(13,17,23,0.92);border:1px solid #21262d;border-radius:10px;padding:10px;margin-bottom:8px;}}
+.row-main{{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}}
+.det-box{{margin-top:8px;padding-top:8px;border-top:1px dashed #30363d;font-size:0.78rem;line-height:1.5;}}
+.btn{{background:#238636;color:#fff;padding:5px 10px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:0.75rem;display:inline-block;}}
+.warn{{background:#ffd16622;color:#ffd166;padding:3px 6px;border-radius:5px;font-size:0.72rem;margin-top:4px;display:inline-block;}}
+body.theme-cyber{{background:radial-gradient(circle at 20% 0%,#0b192c,#04070d 70%);color:#e0f7fa;}}
+body.theme-cyber .panel{{background:rgba(10,22,40,0.85);border:1px solid #00e5ff44;}}
+body.theme-cyber .boarding-pass{{background:linear-gradient(135deg,#0a1628,#070e1a);border:1px solid #00e5ff55;border-left:4px solid #00e5ff;}}
+</style></head><body>
+<div class='panel'>
+  <div style='display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap'>
+    <h1 id='uiTitle'>✈️🚆 Skaner Podróży Pro</h1>
+    <div style='display:flex;gap:6px'>
+      <select onchange='zmienStyl(this.value)' style='width:auto;padding:4px 6px;font-size:0.75rem'><option value=''>🌑 Klasyczny</option><option value='theme-cyber'>🌌 Cyberpunk</option></select>
+      <select onchange='zmienJezykUI(this.value)' style='width:auto;padding:4px 6px;font-size:0.75rem'><option value='pl'>🇵🇱 PL</option><option value='en'>🇬🇧 EN</option><option value='it'>🇮🇹 IT</option><option value='es'>🇪🇸 ES</option><option value='de'>🇩🇪 DE</option></select>
+    </div>
+  </div>
+  <div class='token-bar'>
+    <span>🎟️ Pula: <b id='pulaEtykieta' style='color:#74c69d'>...</b></span>
+    <label style='display:inline-flex;align-items:center;gap:4px;margin:0;color:#ffd166'><input type='checkbox' id='odblokujRezerwe' onchange='odswiezBudzet();policzKosztSkanu()' style='width:auto'> 🔓 Odblokuj rezerwę (160)</label>
+  </div>
+  <details style='margin-bottom:8px'><summary id='uiAssistBtn'>🗣️ Asystent Trasy & Rozmówki (Etapy 1-5)</summary>{generuj_tlumacz_na_zywo_html()}{generuj_panel_asystenta_html()}</details>
+  <label id='lblAir'><b>1. Lotniska wylotu (Wrocław pierwszy):</b></label>
+  <div class='pill-row' id='airPills'>
+    <button type='button' id='pWro' class='pill active' onclick='setAirPreset("WRO",this)'>Tylko Wrocław (WRO)</button>
+    <button type='button' id='pNear' class='pill' onclick='setAirPreset("NEAR",this)'>WRO + Berlin + Praga</button>
+    <button type='button' id='pAllPl' class='pill' onclick='setAirPreset("ALLPL",this)'>Cała Polska (15)</button>
+  </div>
+  <details><summary id='sumAir'>▼ Rozwiń pełną listę lotnisk</summary><div class='grid-check' id='lbox'>{lot_html}</div></details>
+  <label id='lblTime'><b>2. Zakres czasu:</b></label>
+  <div class='pill-row' id='mPills'>
+    <button type='button' id='p3m' class='pill active' onclick='setMPreset("3M",this)'>Najbliższe 3 mies.</button>
+    <button type='button' id='p6m' class='pill' onclick='setMPreset("6M",this)'>Najbliższe 6 mies.</button>
+    <button type='button' id='p18m' class='pill' onclick='setMPreset("ALL",this)'>Cały horyzont (18m)</button>
+  </div>
+  <details><summary id='sumCal'>▼ Rozwiń kalendarz miesięcy</summary><div class='grid-check'>{opcje_miesiecy_html()}</div></details>
+  <div class='grid'>
+    <div><label id='lblMode'>Tryb wyjazdu</label><select id='tryb'><option value='3'>Wszystkie (3-4d + CB + Urlop)</option><option value='1'>Wyjazd 3-4 dni</option><option value='2'>City Break</option><option value='4'>Urlop (6-14 dni)</option></select></div>
+    <div><label id='lblDest'>Miasto / Państwo</label><div class='dest-wrap'><input id='cel' list='kierunkiList' value='ALL'><button type='button' class='btn-x' onclick='wyczyscCel()'>✕</button></div><datalist id='kierunkiList'></datalist></div>
+    <div><label id='lblStops'>Przesiadki lot</label><select id='stops'><option value='1'>Bezpośrednie</option><option value='2'>Max 1 przesiadka</option></select></div>
+    <div><label>Budżet 3-4d (zł)</label><input id='max_w' type='number' value='450'></div>
+    <div><label>Budżet CB (zł)</label><input id='max_cb' type='number' value='250'></div>
+    <div><label>Budżet Robocze (zł)</label><input id='max_r' type='number' value='150'></div>
+  </div>
+  <div style='display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px'>
+    <label class='chk-grid'><input type='checkbox' id='samoloty' checked onchange='policzKosztSkanu()'><span>✈️ Samoloty (API)</span></label>
+    <label class='chk-grid'><input type='checkbox' id='pociagi' checked><span>🚆 Pociągi z WRO</span></label>
+    <label class='chk-grid'><input type='checkbox' id='autobusy' checked><span>🚌 Autobusy z WRO</span></label>
+  </div>
+  <div id='kosztBox' style='background:#0d1117;border:1px solid #2ea043;border-radius:8px;padding:7px 10px;font-size:0.78rem;margin-bottom:10px'>🧮 Obliczam koszt...</div>
+  <div style='display:flex;gap:8px'><button type='button' id='btnStartSkan' class='go' onclick='startSkan()'>🔍 Szukaj połączeń</button><button type='button' class='stop' onclick='stopSkan()'>⏹ Przerwij</button></div>
+  <div class='p-wrap'><div id='pFill' class='p-fill'></div></div>
+  <div id='stat' style='font-size:0.78rem;color:#8b949e;margin-top:6px'>Gotowy.</div>
+</div>
+{pasek_html}
+<div id='histBox' class='panel' style='display:none;border-color:#58a6ff'></div>
+<div id='wyniki'></div>
+"""
 
 def buduj_skrypt_js():
     return """<script>
@@ -278,65 +284,10 @@ setInterval(async()=>{
             s.style.display = (kat === 'ALL' || s.getAttribute('data-sek') === kat) ? 'block' : 'none';
         });
     }
-if(r.wersja !== ostatniaWersja){ostatniaWersja=r.wersja;document.getElementById('wyniki').innerHTML=r.html;document.getElementById('tabBar').style.display='flex';if(document.getElementById('tryb').value==='4'){let bw=[...document.querySelectorAll('#tabBar .pill')].find(b=>b.innerText.includes('Urlop'));if(bw)window.filtrujSekcje('WAK',bw);}ladujTokeny();}
+if(r.wersja !== ostatniaWersja){ostatniaWersja=r.wersja;document.getElementById('wyniki').innerHTML=r.html;zastosujWidok();document.getElementById('tabBar').style.display='flex';if(document.getElementById('tryb').value==='4'){let bw=[...document.querySelectorAll('#tabBar .pill')].find(b=>b.innerText.includes('Urlop'));if(bw)window.filtrujSekcje('WAK',bw);}ladujTokeny();}
 },1500);
 
-window.pokazOpisOpcji = function(k){
-  const opisy = {
-    max: "⏳ 1 najdłuższy/okres: Dla każdego miasta i każdego okresu wolnego w grafiku 4/4 zostawia wyłącznie 1 wariant z najdłuższym czasem na miejscu (ukrywa krótsze duplikaty z tego samego weekendu).",
-    kol: "✅ Bez kolizji: Ukrywa oferty, które pokrywają się z prywatnymi wydarzeniami wpisanymi w Shifterze lub Kalendarzu Google (np. lekarz, wesele).",
-    lot: "✈️ Loty: Pokazuje lub ukrywa połączenia lotnicze z API bez ponownego skanowania.",
-    lad: "🚆 Lądowe: Pokazuje lub ukrywa pociągi oraz autobusy z Wrocławia (PKP, Koleje Dolnośląskie, FlixBus).",
-    sort: "🔃 Kolejność: Układa przefiltrowane karty według ceny (Najtańsze / Najdroższe), daty wylotu (Najbliższe / Najdalsze), czasu na miejscu lub alfabetycznie."
-  };
-  let b = document.getElementById('opisOpcjiBox');
-  if(!b) return;
-  b.style.display = (b.dataset.cur === k && b.style.display === 'block') ? 'none' : 'block';
-  b.dataset.cur = k;
-  b.innerText = opisy[k] || '';
-};
-window.zastosujWidok = function(){
-  let sortMode = document.getElementById('sortSelect')?.value || 'cena_asc';
-  let onlyMax = document.getElementById('fMaxPobyt')?.checked || false;
-  let noCol = document.getElementById('fBezKol')?.checked || false;
-  let shLot = document.getElementById('fLoty') ? document.getElementById('fLoty').checked : true;
-  let shLad = document.getElementById('fLad') ? document.getElementById('fLad').checked : true;
-  let minPob = k => { let m = k.innerText.match(/~([0-9]+)h[ ]*([0-9]+)m/); if(m) return parseInt(m[1])*60+parseInt(m[2]); let d = k.innerText.match(/~([0-9]+)[ ]*dni/); return d ? parseInt(d[1])*1440 : 0; };
-  let getCena = k => parseInt((k.innerText.match(/([0-9]+)[ ]*zł/)||[0,99999])[1]);
-  let getData = k => (k.innerText.match(/(20[0-9]{2}-[0-9]{2}-[0-9]{2})/)||['9999-99-99'])[1];
-  let getCel = k => (k.querySelectorAll('b')[1]?.innerText||'').trim();
-  document.querySelectorAll('.sekcja-box').forEach(sec => {
-    let karty = [...sec.querySelectorAll('.row-box, .karta')];
-    if(!karty.length) return;
-    let bestMap = {};
-    if(onlyMax){
-      karty.forEach(k => {
-        let dt = getData(k), kl = getCel(k)+'_'+dt.slice(0,8)+Math.floor(parseInt(dt.slice(8,10)||'1')/5);
-        let p = minPob(k);
-        if(!bestMap[kl] || p > bestMap[kl].p) bestMap[kl] = {p, el: k};
-      });
-    }
-    let kontener = karty[0].parentElement;
-    karty.sort((a,b) => {
-      if(sortMode==='cena_desc') return getCena(b)-getCena(a);
-      if(sortMode==='data_asc') return getData(a).localeCompare(getData(b));
-      if(sortMode==='data_desc') return getData(b).localeCompare(getData(a));
-      if(sortMode==='pobyt_desc') return minPob(b)-minPob(a);
-      if(sortMode==='miasto') return getCel(a).localeCompare(getCel(b),'pl');
-      return getCena(a)-getCena(b);
-    });
-    karty.forEach(k => {
-      kontener.appendChild(k);
-      let isLad = k.innerText.includes('Pociąg') || k.innerText.includes('Autobus') || k.innerText.includes('FlixBus');
-      let okT = (isLad && shLad) || (!isLad && shLot);
-      let okC = !noCol || !k.innerText.includes('Kolizja');
-      let dt = getData(k), kl = getCel(k)+'_'+dt.slice(0,8)+Math.floor(parseInt(dt.slice(8,10)||'1')/5);
-      let okM = !onlyMax || (bestMap[kl] && bestMap[kl].el === k);
-      k.style.display = (okT && okC && okM) ? '' : 'none';
-    });
-  });
-};
-window.sortujKarty = window.zastosujWidok;
+""" + pobierz_pasek_i_skrypt_filtrow(False)[1] + """
 window.filtrujSekcje = function(kat, btn){let hb=document.getElementById('histBox');if(hb)hb.style.display='none';
     document.querySelectorAll('#tabBar .pill').forEach(function(b){ b.classList.remove('active'); });
     if(btn){ btn.classList.add('active'); }
