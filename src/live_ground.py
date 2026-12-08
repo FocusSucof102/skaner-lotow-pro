@@ -102,15 +102,25 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odsw
             if ag and "pieszo" not in ag.lower() and ag not in linie:
                 linie.append(ag)
         op_linie = " + ".join(linie[:3]) if linie else ("FlixBus" if czy_bus else "PKP / Koleje")
-        dep_t = (t0.get("departure_time") or {}).get("text") or godz_h
+        kroki_tr = [k.get("transit_details") or k for k in kroki if (k.get("transit_details") or k.get("travel_mode") == "TRANSIT")]
+        pierwszy_tr = kroki_tr[0] if kroki_tr else {}
+        ostatni_tr = kroki_tr[-1] if kroki_tr else {}
+        dep_t = (pierwszy_tr.get("departure_time") or t0.get("departure_time") or {}).get("text") or godz_h
+        arr_raw = (ostatni_tr.get("arrival_time") or t0.get("arrival_time") or {}).get("text") or ""
         try:
-            h_dep_clean = dep_t.strip()[:5]
+            h_dep_clean = dep_t.strip().zfill(5)[:5]
             dt_dep_real = datetime.strptime(f"{dt_iso} {h_dep_clean}", "%Y-%m-%d %H:%M")
         except Exception:
             dt_dep_real = dt_start
             h_dep_clean = godz_h
-        dt_arr_real = dt_dep_real + timedelta(seconds=dur_sec)
-        arr_t = (t0.get("arrival_time") or {}).get("text") or dt_arr_real.strftime("%H:%M")
+        if arr_raw and len(arr_raw.strip()) >= 4:
+            h_arr_clean = arr_raw.strip().zfill(5)[:5]
+            dt_arr_real = datetime.strptime(f"{dt_iso} {h_arr_clean}", "%Y-%m-%d %H:%M")
+            if dt_arr_real < dt_dep_real:
+                dt_arr_real += timedelta(days=1)
+        else:
+            dt_arr_real = dt_dep_real + timedelta(seconds=dur_sec)
+        arr_t = dt_arr_real.strftime("%H:%M")
         plus_d = " (+1d)" if dt_arr_real.date() > dt_dep_real.date() else ""
         opis = f"{h_dep_clean} ➔ {arr_t[:5]}{plus_d} ({op_linie}, {czas_txt})"
         return opis, dt_dep_real.strftime("%Y-%m-%d %H:%M"), dt_arr_real.strftime("%Y-%m-%d %H:%M")
