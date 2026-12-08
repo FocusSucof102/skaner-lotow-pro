@@ -39,7 +39,7 @@ def zapisz_historie_skanu(p, html_w, ile):
     lst = [x for x in lst if isinstance(x, dict) and (now - float(x.get("ts", 0))) < 604800]
     et = f"{datetime.now().strftime('%d.%m %H:%M')} | {','.join(p.get('lotniska') or ['WRO'])} | {(p.get('cel') or 'ALL').strip()} ({ile} ofert)"
     lst.insert(0, {"id": str(int(now * 1000)), "ts": now, "etykieta": et, "html": html_w})
-    open(HISTORIA_FILE + ".tmp", "w", encoding="utf-8").write(json.dumps(lst[:15], ensure_ascii=False))
+    open(HISTORIA_FILE + ".tmp", "w", encoding="utf-8").write(json.dumps(lst[:5], ensure_ascii=False))
     os.replace(HISTORIA_FILE + ".tmp", HISTORIA_FILE)
 
 def pobierz_liste_historii():

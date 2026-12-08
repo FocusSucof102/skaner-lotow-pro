@@ -21,7 +21,7 @@ from auto_weekly_scan import uruchom_automat_tygodniowy
 TG_TOKEN = os.environ.get("TELEGRAM_TOKEN") or ""
 TG_CHAT_ID = str(os.environ.get("TELEGRAM_CHAT_ID") or "")
 PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or ("https://focussucof102." + "github.io/skaner-lotow-pro/")
-OFFSET_FILE = "tg_offset.txt"
+OFFSET_FILE = "/data/data/com.termux/files/home/loty_pro/tg_offset.txt"
 
 
 def wyslij_odp(tekst, z_przyciskiem=False):
@@ -80,6 +80,7 @@ def sprawdz_komendy():
         uid = upd.get("update_id", 0)
         if uid > nowy_offset:
             nowy_offset = uid
+            open(OFFSET_FILE, "w").write(str(nowy_offset))
         msg = upd.get("message", {})
         if str(msg.get("chat", {}).get("id", "")) != TG_CHAT_ID:
             continue
