@@ -61,7 +61,46 @@ window.zmienPlanZwiedzania=function(uid,kat,btn){btn.parentElement.querySelector
 window.odswiezPasekFlag=function(cnt){let fb=document.getElementById('flagBar');if(!fb)return;const nazwy={'🇪🇸':'Hiszpania','🇮🇹':'Włochy','🇬🇧':'Wlk. Brytania','🇵🇹':'Portugalia','🇬🇷':'Grecja','🇫🇷':'Francja','🇩🇪':'Niemcy','🇳🇱':'Holandia','🇧🇪':'Belgia','🇱🇺':'Luksemburg','🇳🇴':'Norwegia','🇸🇪':'Szwecja','🇩🇰':'Dania','🇫🇮':'Finlandia','🇮🇸':'Islandia','🇮🇪':'Irlandia','🇲🇹':'Malta','🇨🇾':'Cypr','🇭🇷':'Chorwacja','🇸🇮':'Słowenia','🇧🇦':'Bośnia i Herc.','🇷🇸':'Serbia','🇲🇪':'Czarnogóra','🇦🇱':'Albania','🇲🇰':'Mac. Płn.','🇧🇬':'Bułgaria','🇷🇴':'Rumunia','🇲🇩':'Mołdawia','🇺🇦':'Ukraina','🇭🇺':'Węgry','🇦🇹':'Austria','🇨🇿':'Czechy','🇸🇰':'Słowacja','🇨🇭':'Szwajcaria','🇱🇻':'Łotwa','🇱🇹':'Litwa','🇪🇪':'Estonia','🇵🇱':'Polska','🇹🇷':'Turcja','🇬🇪':'Gruzja','🇦🇲':'Armenia','🇦🇿':'Azerbejdżan','🇲🇦':'Maroko','🇹🇳':'Tunezja','🇪🇬':'Egipt','🇮🇱':'Izrael','🇯🇴':'Jordania','🇦🇪':'ZEA'};cnt=cnt||{};let keys=Object.keys(cnt).sort((x,y)=>cnt[y]-cnt[x]);if(!keys.length){fb.innerHTML='';return;}let html=`<button type='button' class='pill ${!window._wybranaFlaga?'active':''}' style='padding:4px 8px;font-size:0.73rem' onclick="wybierzFlage('')">🌍 Wszystkie kraje</button>`;keys.forEach(fl=>{let act=(window._wybranaFlaga===fl)?'active':'';html+=`<button type='button' class='pill ${act}' style='padding:4px 8px;font-size:0.73rem' onclick="wybierzFlage('${fl}')">${fl} ${nazwy[fl]||''} (${cnt[fl]})</button>`;});fb.innerHTML=html;};
 window.wybierzFlage=function(fl){window._wybranaFlaga=(window._wybranaFlaga===fl)?'':fl;zastosujWidok();};
 window.zastosujWidok=function(){odswiezGwiazdki();odswiezPlanZwiedzania();let m=document.getElementById('sortSelect')?.value||'cena_asc',ofv=document.getElementById('fFav')?.checked||false,obg=document.getElementById('fBagaz')?.checked||false,om=document.getElementById('fMaxPobyt')?.checked||false,nc=document.getElementById('fBezKol')?.checked||false,sl=document.getElementById('fLoty')?document.getElementById('fLoty').checked:true,sd=document.getElementById('fLad')?document.getElementById('fLad').checked:true,favs=JSON.parse(localStorage.getItem('skaner_favs')||'[]'),maxB=parseInt(document.getElementById('fMaxBudzet')?.value||0);let mp=k=>{let x=k.innerText.match(/~([0-9]+)h[ ]*([0-9]+)m/);if(x)return parseInt(x[1])*60+parseInt(x[2]);let d=k.innerText.match(/~([0-9]+)[ ]*dni/);return d?parseInt(d[1])*1440:0;},gd=k=>(k.innerText.match(/(20[0-9]{2}-[0-9]{2}-[0-9]{2})/)||['9999-99-99'])[1],gl=k=>(k.querySelectorAll('b')[1]?.innerText||'').trim(),gc=k=>{let b=k.querySelector('div[style*="text-align:right"] b');if(!b)return 99999;if(!b.dataset.base)b.dataset.base=parseInt(b.innerText)||0;let il=(k.dataset.kind==='land')||(!k.dataset.kind&&(k.querySelectorAll('b')[1]?.innerText||'').match(/Pociąg|Autobus/));let c=parseInt(b.dataset.base)+((obg&&!il)?140:0);b.innerText=c+' zł';return c;};let dostepneFlagi={},kandydaci=[];document.querySelectorAll('.sekcja-box').forEach(sec=>{let sekWid=(sec.style.display!=='none');let ks=[...sec.querySelectorAll('.row-box,.karta')];if(!ks.length)return;ks.forEach(k=>{gc(k);if(!k.dataset.flaga){let m=(k.querySelector('.row-main')?.innerHTML||'').match(/➔\s*([^<\s]+)/);k.dataset.flaga=m?m[1]:'';}});let bm={};if(om)ks.forEach(k=>{let dMs=Date.parse(gd(k))||0,kl=gl(k)+'_'+Math.floor(dMs/(5*86400000)),p=mp(k);if(!bm[kl]||p>bm[kl].p)bm[kl]={p,el:k};});let pr=ks[0].parentElement;ks.sort((a,b)=>m==='cena_desc'?gc(b)-gc(a):(m==='data_asc'?gd(a).localeCompare(gd(b)):(m==='data_desc'?gd(b).localeCompare(gd(a)):(m==='pobyt_desc'?mp(b)-mp(a):(m==='miasto'?gl(a).localeCompare(gl(b),'pl'):gc(a)-gc(b))))));ks.forEach(k=>{pr.appendChild(k);let il=(k.dataset.kind==='land')||(!k.dataset.kind&&(k.querySelectorAll('b')[1]?.innerText||'').match(/Pociąg|Autobus/));let fid=k.querySelector('.fav-btn')?.dataset.fav||'';let kl=gl(k)+'_'+Math.floor((Date.parse(gd(k))||0)/(5*86400000));let calkM=k.innerText.match(/wszystko wliczone\): ~([0-9]+)/);let calkC=calkM?parseInt(calkM[1]):gc(k);let baseOk=((il&&sd)||(!il&&sl))&&(!nc||!k.innerText.includes('Kolizja'))&&(!ofv||favs.includes(fid))&&(!om||(bm[kl]?.el===k))&&(!maxB||calkC<=maxB);if(sekWid&&baseOk&&k.dataset.flaga)dostepneFlagi[k.dataset.flaga]=(dostepneFlagi[k.dataset.flaga]||0)+1;kandydaci.push({k,baseOk});});});if(window._wybranaFlaga&&!dostepneFlagi[window._wybranaFlaga])window._wybranaFlaga='';kandydaci.forEach(({k,baseOk})=>{k.style.display=(baseOk&&(!window._wybranaFlaga||k.dataset.flaga===window._wybranaFlaga))?'':'none';});odswiezPasekFlag(dostepneFlagi);};
-window.sortujKarty=window.zastosujWidok;"""
+window.sortujKarty=window.zastosujWidok;
+
+window.sprawdzIntegralnosciUI = function(){
+    var bledy = [];
+    var wymaganeFn = ['zastosujWidok','odswiezPasekFlag','wybierzFlage','filtrujSekcje','odswiezBudzet','toggleDet','pobierzICS'];
+    wymaganeFn.forEach(function(fn){
+        if(typeof window[fn] !== 'function') bledy.push('Brak funkcji: ' + fn);
+    });
+    var karty = document.querySelectorAll('.row-box');
+    var fb = document.getElementById('flagBar');
+    if(karty.length > 0 && fb && fb.querySelectorAll('button').length === 0){
+        bledy.push('Pasek flag (#flagBar) jest pusty mimo obecności ' + karty.length + ' ofert!');
+    }
+    var bezFlagi = 0;
+    karty.forEach(function(k){ if(!k.dataset.flaga) bezFlagi++; });
+    if(bezFlagi > 0) bledy.push(bezFlagi + ' ofert nie ma przypisanej flagi kraju (data-flaga).');
+    var ex = document.getElementById('watchdogBanner');
+    if(bledy.length > 0){
+        if(!ex){
+            ex = document.createElement('div');
+            ex.id = 'watchdogBanner';
+            ex.style = 'background:#da3633;color:#fff;padding:8px 12px;font-size:0.78rem;font-weight:bold;position:sticky;top:0;z-index:9999;border-bottom:2px solid #ffd166';
+            document.body.prepend(ex);
+        }
+        ex.innerHTML = '🚨 <b>Strażnik UI wykrył usterkę:</b> ' + bledy.join(' • ');
+    } else if(ex){
+        ex.remove();
+    }
+};
+var _origZast = window.zastosujWidok;
+window.zastosujWidok = function(){
+    try { _origZast(); } catch(e) {
+        var b = document.createElement('div');
+        b.style = 'background:#da3633;color:#fff;padding:8px;font-weight:bold;position:fixed;top:0;left:0;right:0;z-index:9999';
+        b.innerText = '🚨 Błąd w zastosujWidok(): ' + e.message;
+        document.body.prepend(b);
+    }
+    window.sprawdzIntegralnosciUI();
+};
+"""
     return html_bar, js_bar
 
 def buduj_strone_glowna():

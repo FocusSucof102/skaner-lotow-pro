@@ -80,7 +80,12 @@ def audytuj_i_napraw(auto_push=False):
                 ui = ui[:e_js] + "\n" + ("}" * (otw_k - zam_k)) + "\n" + ui[e_js:]
                 open(p_ui, "w", encoding="utf-8").write(ui)
                 naprawiono.append(f"🔧 Dopisano {otw_k - zam_k} brakujących nawiasów '}}' w JS.")
-            logi.append("✅ Wszystkie przyciski JS (startSkan, filtrujSekcje, toggleDet, pobierzICS) zweryfikowane.")
+            if otw_k != zam_k:
+                bledy.append(f"❌ ui_template.py: niezgodna liczba nawiasów JS ({{={otw_k}, }}={zam_k})!")
+            for req_fn in ["zastosujWidok", "odswiezPasekFlag", "sprawdzIntegralnosciUI", "odswiezBudzet"]:
+                if req_fn not in js_code:
+                    bledy.append(f"❌ ui_template.py: brak funkcji JS {req_fn}!")
+            logi.append("✅ Strażnik JS & UI (zastosujWidok, odswiezPasekFlag, sprawdzIntegralnosciUI) zweryfikowany.")
 
     # 4. Kompilacja wszystkich plików Pythona + naprawa AI w razie błędu
     for fname in sorted(os.listdir(SRC_DIR)):

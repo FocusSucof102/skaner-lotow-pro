@@ -1,11 +1,9 @@
 import os, json, time
-from datetime import datetime
 import requests
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GROUND_CACHE = os.path.join(BASE_DIR, "baza_ladowe.json")
 
-# Oficjalne UUID miast FlixBus (zweryfikowane na shop.flixbus.pl)
 FLIX_IDS = {
     "WRO": "40de69f1-8646-11e6-9066-549f350fcb0c",
     "PRAG": "40de1ad1-8646-11e6-9066-549f350fcb0c",
@@ -15,14 +13,9 @@ FLIX_IDS = {
     "BUDAP": "40de652d-8646-11e6-9066-549f350fcb0c",
 }
 
-# Oficjalne ID stacji kolejowych UIC (Wroclaw Glowny -> europejskie dworce glowne)
 DB_STATIONS = {
-    "WRO": "5100069",
-    "PRAG": "5400014",
-    "DREZN": "8010085",
-    "BERLIN": "8011160",
-    "WIED": "8103000",
-    "BUDAP": "5500003",
+    "WRO": "5100069", "PRAG": "5400014", "DREZN": "8010085",
+    "BERLIN": "8011160", "WIED": "8103000", "BUDAP": "5500003",
 }
 
 def _wczytaj_cache():
@@ -41,16 +34,22 @@ def _zapisz_cache(d):
         pass
 
 def pobierz_flixbus_live(klucz_miasta, wylot_iso, powrot_iso):
-    """Pobiera prawdziwe kursy, godziny i ceny w PLN z API FlixBus dla konkretnych dat."""
     if klucz_miasta not in FLIX_IDS:
         return None
     cache = _wczytaj_cache()
-    ck = f"FLX_{klucz_miasta}_{wylot_iso}_{powrot_iso}"
+    ck = f"FLX2_{klucz_miasta}_{wylot_iso}_{powrot_iso}"
     now = time.time()
     if ck in cache and (now - cache[ck].get("ts", 0)) < 86400:
         return cache[ck]["dane"]
 
-    hdrs = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
+    sess = requests.Session()
+    sess.headers.update({
+        "User-Agent": "Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8",
+        "Origin": "https://shop.flixbus." + "pl",
+        "Referer": "https://shop.flixbus." + "pl/",
+    })
     url = "https://api.flixbus." + "com/search/service/v4/search"
 
     def _jeden_kierunek(from_id, to_id, dt_iso):
@@ -60,7 +59,7 @@ def pobierz_flixbus_live(klucz_miasta, wylot_iso, powrot_iso):
             "departure_date": d_pl, "products": '{"adult":1}',
             "currency": "PLN", "locale": "pl", "search_by": "cities", "include_after_midnight_rides": 1
         }
-        r = requests.get(url, params=params, headers=hdrs, timeout=8).json()
+        r = sess.get(url, params=params, timeout=10).json()
         opcje = []
         for trip in (r.get("trips") or []):
             for res in (trip.get("results") or {}).values():
@@ -102,11 +101,10 @@ def pobierz_flixbus_live(klucz_miasta, wylot_iso, powrot_iso):
         return None
 
 def pobierz_pociag_live(klucz_miasta, wylot_iso, powrot_iso):
-    """Pobiera prawdziwe godziny pociagow (PKP/KD/CD/OBB) z API Deutsche Bahn / HAFAS."""
     if klucz_miasta not in DB_STATIONS:
         return None
     cache = _wczytaj_cache()
-    ck = f"TRN_{klucz_miasta}_{wylot_iso}_{powrot_iso}"
+    ck = f"TRN2_{klucz_miasta}_{wylot_iso}_{powrot_iso}"
     now = time.time()
     if ck in cache and (now - cache[ck].get("ts", 0)) < 86400:
         return cache[ck]["dane"]

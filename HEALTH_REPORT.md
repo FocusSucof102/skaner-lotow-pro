@@ -1,14 +1,14 @@
 # 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)
-- **Data audytu:** 2026-12-08 20:59:13
+- **Data audytu:** 2026-12-08 21:06:46
 - **Nadzór AI (Gemini):** 🟢 AKTYWNY
-- **Status ogólny:** 🟢 SPRAWNY (100% modułów OK)
+- **Status ogólny:** 🔴 WYMAGA UWAGI
 
 ## Wykonane naprawy automatyczne:
 - Brak usterek do naprawy.
 
 ## Wyniki weryfikacji modułów:
 - ✅ logistics_check.py: link Nawigacji GPS & Trasy poprawny.
-- ✅ Wszystkie przyciski JS (startSkan, filtrujSekcje, toggleDet, pobierzICS) zweryfikowane.
+- ✅ Strażnik JS & UI (zastosujWidok, odswiezPasekFlag, sprawdzIntegralnosciUI) zweryfikowany.
 - ✅ __init__.py: składnia Python OK.
 - ✅ api_client.py: składnia Python OK.
 - ✅ auto_weekly_scan.py: składnia Python OK.
@@ -31,3 +31,5 @@
 - ✅ web_app.py: składnia Python OK.
 - ✅ Test E2E API: aktywna pula 755 kredytów SerpApi (loty gotowe).
 - ✅ Test E2E Logistyka: funkcje obliczeń czasu i audytu zweryfikowane.
+- ❌ ui_template.py: brak funkcji JS odswiezPasekFlag!
+- ❌ ui_template.py: brak funkcji JS sprawdzIntegralnosciUI!
