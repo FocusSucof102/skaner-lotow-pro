@@ -10,7 +10,8 @@ def generuj_info_ratunkowe_kraju(kod_lub_cel):
     k = str(kod_lub_cel or "").upper()
     kr = next((v for key, v in MAPA_KODOW_KRAJOW.items() if key in k), "")
     odyseusz_url = "https://odyseusz.msz." + "gov.pl/"
-    reopen_url = "https://reopen.europa." + "eu/pl"
+    iso3_map = {"ES":"ESP","IT":"ITA","CZ":"CZE","DE":"DEU","AT":"AUT","HU":"HUN","GR":"GRC","MT":"MLT","NO":"NOR","PT":"PRT","FR":"FRA"}
+    reopen_url = ("https://reopen.europa." + f"eu/pl/from-to/PL/{iso3_map[kr]}") if kr in iso3_map else ("https://reopen.europa." + "eu/pl")
 
     if kr not in INFO_KRAJE:
         return (
@@ -39,11 +40,11 @@ def generuj_info_ratunkowe_kraju(kod_lub_cel):
       </div>
       <div style='margin-top:4px;padding:5px 7px;background:#0d1117;border-radius:6px;border-left:3px solid #58a6ff'>
         <div>🇵🇱 <b>Źródło 1 — Systemy Państwowe RP (MSZ / Odyseusz):</b> {dok_pl}</div>
-        <div style='margin-top:2px'><a href='{msz_url}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Informacje MSZ RP ↗</a> &nbsp;|&nbsp; <a href='{odyseusz_url}' target='_blank' rel='noopener noreferrer' style='color:#ffd166'>Zgłoś podróż w Odyseuszu ↗</a></div>
+        <div style='margin-top:2px'><a href='{msz_url}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>MSZ RP: {naz} ↗</a> &nbsp;|&nbsp; <a href='{odyseusz_url}' target='_blank' rel='noopener noreferrer' style='color:#ffd166'>Zgłoś podróż w Odyseuszu ↗</a></div>
       </div>
       <div style='margin-top:4px;padding:5px 7px;background:#0d1117;border-radius:6px;border-left:3px solid #74c69d'>
         <div>🌍 <b>Źródło 2 — System Państwa Docelowego ({sys_cel_naz}):</b> {dok_cel}</div>
-        <div style='margin-top:2px'><a href='{sys_cel_url}' target='_blank' rel='noopener noreferrer' style='color:#74c69d'>Oficjalny serwis rządowy ↗</a> &nbsp;|&nbsp; <a href='{reopen_url}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Katalog dokumentów UE ↗</a></div>
+        <div style='margin-top:2px'><a href='{sys_cel_url}' target='_blank' rel='noopener noreferrer' style='color:#74c69d'>Serwis rządowy {naz} ↗</a> &nbsp;|&nbsp; <a href='{reopen_url}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Wymogi wjazdu UE: {naz} ↗</a></div>
       </div>
       <div style='margin-top:4px;padding:4px 7px;background:rgba(255,209,102,0.12);border-radius:6px;color:#ffd166'>
         ⚖️ <b>Porównanie źródeł i różnice:</b> {roznice}
