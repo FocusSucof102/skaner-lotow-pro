@@ -22,6 +22,7 @@ HISTORIA_FILE = os.path.join(BASE_DIR, 'historia_skanow.json')
 from emergency_kit import generuj_info_ratunkowe_kraju
 from verify_realism import uruchom_audyt_prawdziwosci
 from sightseeing_planner import generuj_plan_zwiedzania_html
+from live_ground import pobierz_flixbus_live, pobierz_pociag_live
 from geo_data import DYSTANS_OD_WRO, LOTNISKA_LISTA, generuj_herb_svg, logo_przewoznika, FLAGI, DOJAZD_Z_WRO, TRANSFERY_MIASTA, TRASY_LADOWE_WRO, szacuj_nocleg, szacuj_pogode, generuj_link_ladowy
 from calendar_sync import generuj_okna, generuj_okna_wakacyjne, wczytaj_zdarzenia, generuj_okna_wakacyjne
 from api_client import pobierz_saldo_tokenow, oblicz_budzet_tokenow, oszacuj_koszt_skanu, wczytaj_bezpieczny_cache, zapisz_bezpieczny_cache, pobierz_aktywny_klucz, link_przewoznika, dociagnij_jeden_lot, oblicz_czas_netto_i_powrot
@@ -225,13 +226,31 @@ def wykonaj_skan(p):
                         godz_pow = item_l[9] if len(item_l) > 9 else 'wg rozkładu'
                         peron_info = item_l[10] if len(item_l) > 10 else ''
                         if cf_low != "all" and cf_low not in cel_l.lower(): continue
-                        pobyt_min = oblicz_pobyt_ladowy_min(w, pw, godz_tam, godz_pow)
+                        kl_m = next((k for k in ("PRAG","DREZN","BERLIN","WIED","BUDAP") if k in cel_l.upper()), "")
+                        czy_bus_trasa = ("autobus" in cel_l.lower())
+                        live_info = pobierz_flixbus_live(kl_m, w, pw) if czy_bus_trasa else pobierz_pociag_live(kl_m, w, pw)
+                        if live_info:
+                            godz_tam = live_info["gt"]
+                            godz_pow = live_info["gp"]
+                            if live_info.get("cena"):
+                                koszt_l = live_info["cena"]
+                            dt_a = datetime.strptime(live_info["t_arr"], "%Y-%m-%d %H:%M")
+                            dt_d = datetime.strptime(live_info["p_dep"], "%Y-%m-%d %H:%M")
+                            pobyt_min = int((dt_d - dt_a).total_seconds() // 60)
+                            t_arr_aud, p_dep_aud = live_info["t_arr"], live_info["p_dep"]
+                            badge_l = "<span style='background:#1b4332;color:#74c69d;padding:2px 6px;border-radius:6px;font-size:0.7rem;margin-left:4px'>🟢 LIVE (" + ("FlixBus" if czy_bus_trasa else "PKP/DB") + ")</span>"
+                        else:
+                            pobyt_min = oblicz_pobyt_ladowy_min(w, pw, godz_tam, godz_pow)
+                            h_pr_tmp = (godz_tam.split("➔")[1].strip()[:5] if "➔" in str(godz_tam) else "12:00")
+                            h_od_tmp = (godz_pow.split("➔")[0].strip()[-5:] if "➔" in str(godz_pow) else "17:30")
+                            t_arr_aud, p_dep_aud = f"{w} {h_pr_tmp}", f"{pw} {h_od_tmp}"
+                            badge_l = "<span style='background:#1f6feb33;color:#58a6ff;padding:2px 6px;border-radius:6px;font-size:0.7rem;margin-left:4px'>🔵 Szacunek</span>"
                         if typ_s == "CB" and pobyt_min < 330: continue
                         if min_c <= koszt_l <= lim_s:
-                            h_pr_tmp = (godz_tam.split("➔")[1].strip()[:5] if "➔" in str(godz_tam) else "12:00"); h_od_tmp = (godz_pow.split("➔")[0].strip()[-5:] if "➔" in str(godz_pow) else "17:30"); ostrz_a, lk_utr, lk_str = audyt_podrozy(dest_m, dest_m, cel_l, w, pw, 0, "", False, None, f"{w} {h_pr_tmp}", f"{pw} {h_od_tmp}")
+                            ostrz_a, lk_utr, lk_str = audyt_podrozy(dest_m, dest_m, cel_l, w, pw, 0, "", False, None, t_arr_aud, p_dep_aud)
                             przew_nazwa = opis_l.split("(")[0].strip()
-                            h_pr = (godz_tam.split("➔")[1].strip()[:5] if "➔" in str(godz_tam) else "12:00"); h_od = (godz_pow.split("➔")[0].strip()[-5:] if "➔" in str(godz_pow) else "17:30"); pobyt_txt = f"~{pobyt_min//60}h {pobyt_min%60:02d}m na miejscu ({w[5:]} {h_pr} ➔ {pw[5:]} {h_od})" if pobyt_min > 0 else f"{et_s} (podróż {czas_l}h)"
-                            wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"peron":peron_info,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":pobyt_txt,"n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"src_badge":"<span style='background:#1f6feb33;color:#58a6ff;padding:2px 6px;border-radius:6px;font-size:0.7rem;margin-left:4px'>🔵 Szacunek</span>","kal":" | ".join(ostrz_a),"link": generuj_link_ladowy(cel_l, w, pw),"lk_utr":lk_utr,"lk_str":lk_str})
+                            pobyt_txt = f"~{pobyt_min//60}h {pobyt_min%60:02d}m na miejscu ({t_arr_aud[5:]} ➔ {p_dep_aud[5:]})" if pobyt_min > 0 else f"{et_s} (podróż {czas_l}h)"
+                            wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"peron":peron_info,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":pobyt_txt,"n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"src_badge":badge_l,"kal":" | ".join(ostrz_a),"link": generuj_link_ladowy(cel_l, w, pw),"lk_utr":lk_utr,"lk_str":lk_str})
 
             def sekcja(tytul, of, kod_sek="DLUGIE"):
                 if not of: return f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul}</h2><p style='color:#8b949e'>Brak ofert.</p></div>"
