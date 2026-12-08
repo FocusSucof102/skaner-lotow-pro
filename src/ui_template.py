@@ -115,7 +115,7 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
   <button type='button' class='pill' onclick='filtrujSekcje("DLUGIE",this)'>✈️ Wyjazd 3-4 dni</button>
   <button type='button' class='pill' onclick='filtrujSekcje("CB",this)'>⚡ City Break</button>
   <button type='button' class='pill' onclick='filtrujSekcje("ROBOCZE",this)'>🔥 Dni Robocze</button><button type='button' class='pill' onclick='filtrujSekcje("WAK",this)'>🌴 Urlop (6–14d)</button>
-  <button type='button' class='pill' onclick='pokazHistorie(this)'>📚 Historia (0 tokenów)</button><select id='sortSelect' onchange='sortujKarty(this.value)' style='width:auto;margin:0;padding:5px 8px;font-size:0.75rem;border-radius:14px'><option value='cena'>💰 Sortuj: Najtańsze</option><option value='data'>📅 Sortuj: Najbliższe datą</option><option value='miasto'>🌍 Sortuj: Miasto A-Z</option></select>
+  <button type='button' class='pill' onclick='pokazHistorie(this)'>📚 Historia (0 tokenów)</button><select id='sortSelect' onchange='sortujKarty(this.value)' style='width:auto;margin:0;padding:5px 8px;font-size:0.75rem;border-radius:14px'><option value='cena'>💰 Sortuj: Najtańsze</option><option value='data'>📅 Sortuj: Najbliższe datą</option><option value='miasto'>🌍 Sortuj: Miasto A-Z</option><option value='pobyt'>⏳ Najdłuższy pobyt (1/okres)</option></select>
 </div><div id='histBox' class='panel' style='display:none;border-color:#58a6ff'></div><div id='wyniki'></div>"""
 
 def buduj_skrypt_js():
@@ -267,6 +267,31 @@ if(r.wersja !== ostatniaWersja){ostatniaWersja=r.wersja;document.getElementById(
 },1500);
 
 window.sortujKarty = function(trybSort){
+  document.querySelectorAll('.sekcja-box').forEach(sec=>{
+    let karty=[...sec.querySelectorAll('.row-box, .karta')];
+    if(!karty.length) return;
+    karty.forEach(k=>k.style.display='');
+    let kontener=karty[0].parentElement;
+    let minPob=k=>{let m=k.innerText.match(/~(\d+)h\s*(\d+)m/);if(m)return parseInt(m[1])*60+parseInt(m[2]);let d=k.innerText.match(/~(\d+)\s*dni/);return d?parseInt(d[1])*1440:0;};
+    karty.sort((a,b)=>{
+      if(trybSort==='pobyt') return minPob(b)-minPob(a);
+      if(trybSort==='data') return ((a.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9999'])[0]).localeCompare((b.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9999'])[0]);
+      if(trybSort==='miasto') return (a.querySelector('b')?.innerText||'').replace(/^.*?➔\s*/,'').localeCompare((b.querySelector('b')?.innerText||'').replace(/^.*?➔\s*/,''),'pl');
+      return parseInt((a.innerText.match(/(\d+)\s*zł/)||[0,99999])[1])-parseInt((b.innerText.match(/(\d+)\s*zł/)||[0,99999])[1]);
+    });
+    let seen=new Set();
+    karty.forEach(k=>{
+      kontener.appendChild(k);
+      if(trybSort==='pobyt'){
+        let cel=(k.innerText.match(/➔\s*([^\n(]+)/)||['',''])[1].trim();
+        let dt=(k.innerText.match(/(20\d{2}-\d{2}-\d{2})/)||['',''])[1];
+        let kl=cel+'_'+dt.slice(0,8)+Math.floor(parseInt(dt.slice(8,10)||'1')/5);
+        if(seen.has(kl)) k.style.display='none'; else seen.add(kl);
+      }
+    });
+  });
+};
+window._oldSortujKarty = function(trybSort){
   document.querySelectorAll('.sekcja-box').forEach(sec=>{
     let karty=[...sec.querySelectorAll('.karta')];
     if(!karty.length) return;
