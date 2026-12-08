@@ -278,13 +278,15 @@ function odswiezKierunki(){
 function toggleDet(id){let el=document.getElementById('det_'+id);el.style.display=el.style.display==='none'?'block':'none';}
 async function dociagnijGodz(uid,st,kod,w,p,gw,gp,stops){
   let gBox=document.getElementById('godz_'+uid);
-  gBox.innerHTML='⏳ Pobieram aktualny rozkład i przeliczam całą kartę...';
+  gBox.innerHTML='⏳ Pobieram świeży rozkład i przeliczam całą kartę...';
   let r=await(await fetch('/godz',{method:'POST',body:JSON.stringify({st,kod,w,p,gw,gp,stops})})).json();
   if(!r.ok){gBox.innerHTML='⚠️ Brak szczegółów dla wybranego terminu.';return;}
   let cenaTxt=(r.cena!==undefined&&r.cena!==null)?` | <b style='color:#74c69d'>Bilet: ${r.cena} zł</b>`:'';
-  gBox.innerHTML=`<b>🟢 TAM:</b> ${r.gt} &nbsp;|&nbsp; <b>POWRÓT:</b> ${r.gp}${cenaTxt}`;
+  let btnRefresh=` <button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem;background:#d97706' onclick="dociagnijGodz('${uid}','${st}','${kod}','${w}','${p}','${gw}','${gp}',${stops})">🔄 Odśwież kurs (1 token)</button>`;
+  gBox.innerHTML=`<b>🟢 TAM:</b> ${r.gt} &nbsp;|&nbsp; <b>POWRÓT:</b> ${r.gp}${cenaTxt}${btnRefresh}`;
   let karta=gBox.closest('.row-box');
   if(karta){
+    let staraCena=parseInt(karta.querySelector('div[style*="text-align:right"] b')?.dataset.base||0);
     if(r.netto){
       let pobEl=karta.querySelector('div[style*="text-align:right"] div');
       if(pobEl)pobEl.innerText=r.netto;
@@ -300,6 +302,23 @@ async function dociagnijGodz(uid,st,kod,w,p,gw,gp,stops){
     });
     let det=document.getElementById('det_'+uid);
     if(det){
+      if(r.cena&&staraCena&&r.cena!==staraCena){
+        let diff=r.cena-staraCena;
+        det.innerHTML=det.innerHTML.replace(new RegExp('Bilet '+staraCena+' zł','g'),'Bilet '+r.cena+' zł')
+          .replace(new RegExp('= <b>'+staraCena+' zł</b>','g'),'= <b>'+r.cena+' zł</b>')
+          .replace(new RegExp('koszt: <b>'+staraCena+' zł','g'),'koszt: <b>'+r.cena+' zł');
+        det.querySelectorAll('b').forEach(bEl=>{
+          let m=bEl.innerText.match(/wszystko wliczone\): ~(\d+) zł/);
+          if(m)bEl.innerText='Całkowity koszt wyjazdu (wszystko wliczone): ~'+(parseInt(m[1])+diff)+' zł';
+          let m2=bEl.innerText.match(/Pełny budżet z noclegiem: ~(\d+) zł/);
+          if(m2)bEl.innerText='Pełny budżet z noclegiem: ~'+(parseInt(m2[1])+diff)+' zł';
+        });
+      }
+      if(r.pobyt_h){
+        det.querySelectorAll('b').forEach(bEl=>{
+          if(bEl.innerText.includes('Plan zwiedzania (~'))bEl.innerText=bEl.innerText.replace(/~\d+h/,'~'+r.pobyt_h+'h');
+        });
+      }
       let links=det.querySelectorAll('a[href*="https://google.com"]');
       if(r.lk_utr&&links[0])links[0].href=r.lk_utr;
       if(r.lk_str&&links[1])links[1].href=r.lk_str;

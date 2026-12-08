@@ -3,18 +3,27 @@ from datetime import datetime, timedelta
 import requests
 from config import API_URL
 from api_client import pobierz_aktywny_klucz
-from geo_data import TRASY_LADOWE_WRO, generuj_link_ladowy
+from geo_data import TRASY_LADOWE_WRO
 from logistics_check import audyt_podrozy
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GROUND_CACHE = os.path.join(BASE_DIR, "baza_ladowe.json")
 
 CELE_TRANSIT = {
-    "PRAG": ("Wrocław Główny, Poland", "Praha hlavní nádraží, Czechia", "Wrocław Dworzec Autobusowy, Poland", "ÚAN Florenc, Praha, Czechia"),
-    "DREZN": ("Wrocław Główny, Poland", "Dresden Hauptbahnhof, Germany", "Wrocław Dworzec Autobusowy, Poland", "Dresden Bayrische Straße, Germany"),
-    "BERLIN": ("Wrocław Główny, Poland", "Berlin Hauptbahnhof, Germany", "Wrocław Dworzec Autobusowy, Poland", "Berlin ZOB, Germany"),
-    "WIED": ("Wrocław Główny, Poland", "Wien Hauptbahnhof, Austria", "Wrocław Dworzec Autobusowy, Poland", "Vienna International Busterminal Erdberg, Austria"),
-    "BUDAP": ("Wrocław Główny, Poland", "Budapest-Nyugati, Hungary", "Wrocław Dworzec Autobusowy, Poland", "Budapest Népliget, Hungary"),
+    "PRAG": ("Wrocław Główny, Poland", "Praha hlavní nádraží, Czechia", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "ÚAN Florenc, Praha, Czechia"),
+    "DREZN": ("Wrocław Główny, Poland", "Dresden Hauptbahnhof, Germany", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Dresden Bayrische Straße, Germany"),
+    "BERLIN": ("Wrocław Główny, Poland", "Berlin Hauptbahnhof, Germany", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Berlin ZOB, Germany"),
+    "WIED": ("Wrocław Główny, Poland", "Wien Hauptbahnhof, Austria", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Vienna International Busterminal Erdberg, Austria"),
+    "BUDAP": ("Wrocław Główny, Poland", "Budapest-Nyugati, Hungary", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Budapest Népliget, Hungary"),
+}
+
+# Realne taryfy bazowe 2-str. (z oplata serwisowa) dla danego miasta i srodka transportu
+TARYFY_REALNE_2STR = {
+    ("PRAG", True): 172, ("PRAG", False): 235,
+    ("DREZN", True): 178, ("DREZN", False): 210,
+    ("BERLIN", True): 195, ("BERLIN", False): 275,
+    ("WIED", True): 345, ("WIED", False): 320,
+    ("BUDAP", True): 330, ("BUDAP", False): 370,
 }
 
 def _wczytaj_cache():
@@ -31,7 +40,7 @@ def _zapisz_cache(d):
 
 def pobierz_z_cache_ladowe(klucz_miasta, czy_bus, wylot_iso, powrot_iso):
     cache = _wczytaj_cache()
-    ck = f"SERP2_{'BUS' if czy_bus else 'TRN'}_{klucz_miasta}_{wylot_iso}_{powrot_iso}"
+    ck = f"SERP3_{'BUS' if czy_bus else 'TRN'}_{klucz_miasta}_{wylot_iso}_{powrot_iso}"
     return cache.get(ck, {}).get("dane")
 
 def pobierz_flixbus_live(klucz_miasta, wylot_iso, powrot_iso):
@@ -40,18 +49,18 @@ def pobierz_flixbus_live(klucz_miasta, wylot_iso, powrot_iso):
 def pobierz_pociag_live(klucz_miasta, wylot_iso, powrot_iso):
     return pobierz_z_cache_ladowe(klucz_miasta, False, wylot_iso, powrot_iso)
 
-def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso):
-    """Pobiera prawdziwy rozklad jazdy (FlixBus / PKP / KD) przez SerpApi Google Maps Transit i przelicza cala karte."""
+def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odswiezenie=True):
+    """Pobiera prawdziwy rozklad jazdy (autobus vs pociag) przez SerpApi Google Maps Transit i przelicza wszystkie dane."""
     s = str(cel_opis or "").upper()
     kl = next((k for k in CELE_TRANSIT if k in s), "PRAG")
     czy_bus = ("AUTOBUS" in s or "FLIX" in s)
     cache = _wczytaj_cache()
-    ck = f"SERP2_{'BUS' if czy_bus else 'TRN'}_{kl}_{wylot_iso}_{powrot_iso}"
-    if ck in cache and cache[ck].get("dane"):
+    ck = f"SERP3_{'BUS' if czy_bus else 'TRN'}_{kl}_{wylot_iso}_{powrot_iso}"
+    if not wymus_odswiezenie and ck in cache and cache[ck].get("dane"):
         return cache[ck]["dane"]
 
     tr_bazowa = next((t for t in TRASY_LADOWE_WRO if kl in t[0].upper() and (("autobus" in t[0].lower()) == czy_bus)), TRASY_LADOWE_WRO[0])
-    cena_bazowa = int(tr_bazowa[3])
+    cena_realna = TARYFY_REALNE_2STR.get((kl, czy_bus), int(tr_bazowa[3]))
     dest_m = tr_bazowa[7]
 
     st_p, cel_p, st_b, cel_b = CELE_TRANSIT[kl]
@@ -65,16 +74,25 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso):
         params = {
             "engine": "google_maps_directions",
             "start_addr": o_pt, "end_addr": d_pt,
-            "travel_mode": 3, "departure_time": ts,
+            "travel_mode": 3,
+            "transit_mode": "bus" if czy_bus else "rail",
+            "departure_time": ts,
             "hl": "pl", "api_key": klucz_api
         }
         r = requests.get(API_URL, params=params, timeout=20).json()
         trasy = r.get("directions") or []
         if not trasy:
             return None
-        # Wybieramy najszybsze polaczenie (najmniejszy duration)
-        t0 = sorted(trasy, key=lambda x: int(x.get("duration") or 999999))[0]
-        dur_sec = int(t0.get("duration") or 16200)
+        # Filtrujemy trasy zgodne ze srodkiem transportu (bez pociagow dla autobusu i odwrotnie)
+        pasujace = []
+        for t in trasy:
+            txt_t = json.dumps(t, ensure_ascii=False).lower()
+            if czy_bus and ("flixbus" in txt_t or "autobus" in txt_t or "bus" in txt_t):
+                pasujace.append(t)
+            elif not czy_bus and ("pkp" in txt_t or "kolej" in txt_t or "pociąg" in txt_t or "ec" in txt_t or "ic" in txt_t or "rail" in txt_t):
+                pasujace.append(t)
+        t0 = sorted(pasujace or trasy, key=lambda x: int(x.get("duration") or 999999))[0]
+        dur_sec = int(t0.get("duration") or 15600)
         czas_txt = t0.get("formatted_duration") or f"{dur_sec//3600}h {(dur_sec%3600)//60:02d}m"
         kroki = t0.get("trips") or t0.get("steps") or []
         linie = []
@@ -98,7 +116,7 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso):
         return opis, dt_dep_real.strftime("%Y-%m-%d %H:%M"), dt_arr_real.strftime("%Y-%m-%d %H:%M")
 
     try:
-        res1 = _zapytaj_kierunek(orig, dest, wylot_iso, "05:50")
+        res1 = _zapytaj_kierunek(orig, dest, wylot_iso, "05:55")
         res2 = _zapytaj_kierunek(dest, orig, powrot_iso, "14:30")
         if not res1 or not res2:
             return None
@@ -110,11 +128,12 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso):
         pobyt_txt = f"~{pobyt_min//60}h {pobyt_min%60:02d}m na miejscu ({t_arr1[5:]} ➔ {p_dep2[5:]})"
         _, lk_utr, lk_str = audyt_podrozy(dest_m, dest_m, cel_opis, wylot_iso, powrot_iso, 0, "", False, None, t_arr1, p_dep2)
         wynik = {
-            "cena": cena_bazowa,
+            "cena": cena_realna,
             "gt": gt,
             "gp": gp,
             "t_arr": t_arr1,
             "p_dep": p_dep2,
+            "pobyt_h": max(1, pobyt_min // 60),
             "netto": pobyt_txt,
             "lk_utr": lk_utr,
             "lk_str": lk_str,
