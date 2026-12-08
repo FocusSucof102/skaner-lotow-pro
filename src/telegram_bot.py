@@ -19,6 +19,8 @@ def wyslij_powiadomienie_telegram(oferty, saldo_info):
         return
 
     linie = ["✈️ <b>Cotygodniowy Raport Podróży</b>\n"]
+    if int(saldo_info.get("pula_automat", 0)) <= 0:
+        linie.append("⚠️ <i>Ze względu na brak wolnych tokenów API ze skanowania wyłączono nowe loty — raport obejmuje pociągi, autobusy oraz zapisane oferty z pamięci podręcznej.</i>\n")
     if not oferty:
         linie.append("Brak nowych ofert poniżej założonego budżetu w tym tygodniu.")
     else:

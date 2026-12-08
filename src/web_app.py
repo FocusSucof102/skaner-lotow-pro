@@ -151,6 +151,8 @@ def wykonaj_skan(p):
             if max_r > 0 and tryb in ["1","3"]: zad += [(w,pw,gw,gp,et,max_r,"ROBOCZE") for w,pw,gw,gp,et in wr]
 
             total = max(1, len(lotniska) * len(zad))
+            wolne_tok = oblicz_budzet_tokenow(bool(p.get("odblokuj")))["wolne"]
+            uwaga_brak_tok = " ⚠️ Brak wolnych tokenów API — wyłączono nowe loty (zeskanowano pociągi, autobusy i cache)." if (p.get("samoloty", True) and wolne_tok <= 0) else "" 
             srednie_cel = {}
             cache = wczytaj_bezpieczny_cache(CACHE_FILE)
             ts, wyniki, licznik, zuzyto_live, t_start, mapa_kal = time.time(), [], 0, 0, time.time(), wczytaj_zdarzenia()
@@ -164,9 +166,9 @@ def wykonaj_skan(p):
                     eta_s = int(((time.time() - t_start) / max(1, licznik)) * (total - licznik))
                     STAN["postep"] = f"Skanuję {licznik}/{total} ({STAN['procent']}%) | ~{eta_s}s | API: ~{zuzyto_live} | {st}: {w}"
                     kc = f"{st}_{w}_{pw}_{gw}_{gp}_{stops}_v5"
-                    if kc in cache and (ts - cache[kc]["ts"]) < 604800:
+                    if kc in cache and (wolne_tok <= 0 or (ts - cache[kc]["ts"]) < 604800):
                         zap = cache[kc]["oferty"]
-                    else:
+                    elif wolne_tok > zuzyto_live:
                         params = {"engine":"google_travel_explore","departure_id":st,"arrival_area_id":"/m/02j9z","outbound_date":w,"return_date":pw,"stops":stops,"currency":"PLN","hl":"pl","api_key":pobierz_aktywny_klucz()}
                         if gw: params["outbound_times"] = gw
                         if gp: params["return_times"] = gp
@@ -188,6 +190,9 @@ def wykonaj_skan(p):
                             cache[kc] = {"ts":ts,"oferty":zap}
                             zapisz_bezpieczny_cache(CACHE_FILE, cache)
                         except Exception: zap = []
+                    else:
+                        zap = []
+                        if not uwaga_brak_tok: uwaga_brak_tok = ' ⚠️ Wyczerpano wolną pulę tokenów w trakcie skanu — dokończono pociągami, autobusami i cache.'
 
                     for it in zap:
                         if cf_low != "all" and cf_low not in f"{it['kod']} {it['miasto']} {it.get('kraj','')}".lower(): continue
@@ -258,7 +263,7 @@ def wykonaj_skan(p):
             STAN["html"] = sekcja("I. WYJAZD 3-4 DNIOWY / POCIĄG / AUTOBUS",[o for o in wyniki if o["typ"]=="DLUGIE"],"DLUGIE") + sekcja("II. CITY BREAK BEZ NOCLEGU",[o for o in wyniki if o["typ"]=="CB"],"CB") + sekcja("III. DNI ROBOCZE (OKAZJE)",[o for o in wyniki if o["typ"]=="ROBOCZE"],"ROBOCZE") + sekcja("IV. URLOP / WAKACJE (6–14 DNI)",[o for o in wyniki if o["typ"]=="WAK"],"WAK")
             STAN["procent"] = 100
             zapisz_historie_skanu(p, STAN["html"], len(wyniki))
-            STAN["postep"] = f"Zakończono! Znaleziono {len(wyniki)} połączeń (API: ~{zuzyto_live})."
+            STAN["postep"] = f"Zakończono! Znaleziono {len(wyniki)} połączeń (API: ~{zuzyto_live}).{uwaga_brak_tok}"
             STAN["wersja_wynikow"] += 1
             STAN["szuka"] = False
             break
