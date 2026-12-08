@@ -62,7 +62,7 @@ def uruchom_automat_tygodniowy():
     zapisz_bezpieczny_cache(CACHE_FILE, cache)
     wyniki.sort(key=lambda x: x["razem"])
     import web_app, ui_template
-    web_app.wykonaj_skan({"lotniska":["WRO"],"miesiace":["ALL"],"tryb":"3","max_w":450,"max_cb":250,"max_r":180,"stops":1,"cel":cel_cmd,"samoloty":True,"pociagi":True,"autobusy":True,"ladowe":True})
+    web_app.wykonaj_skan({"lotniska":["WRO"],"miesiace":["6M"],"tryb":"3","max_w":450,"max_cb":250,"max_r":180,"stops":1,"cel":cel_cmd,"samoloty":True,"pociagi":True,"autobusy":True,"ladowe":True})
     strona = next((v for v in vars(ui_template).values() if isinstance(v, str) and "<!DOCTYPE html>" in v), "")
     css_blok = strona.split("<style>")[1].split("</style>")[0] if "<style>" in strona else ""
     nagl = f"<div style='background:#161b22;border:1px solid #30363d;border-radius:12px;padding:12px;margin-bottom:12px'><h2 style='margin:0 0 6px;font-size:1.1rem'>✈️ Raport Podróży z Chmury ({datetime.now().strftime('%d.%m.%Y %H:%M')})</h2><div style='color:#8b949e;font-size:0.84rem'>{web_app.STAN['postep']}</div></div>"
