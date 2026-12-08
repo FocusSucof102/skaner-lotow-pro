@@ -118,10 +118,10 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
   <button type='button' class='pill' onclick='filtrujSekcje("WAK",this)'>🌴 Urlop</button>
   <button type='button' class='pill' onclick='pokazHistorie(this)'>📚 Historia</button>
   <div style='width:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0d1117;border:1px solid #30363d;padding:6px 8px;border-radius:10px;margin-top:4px'>
-    <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fMaxPobyt' onchange='zastosujWidok()'><span>⏳ 1 najdłuższy/okres</span></label>
-    <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fBezKol' onchange='zastosujWidok()'><span>✅ Bez kolizji</span></label>
-    <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fLoty' checked onchange='zastosujWidok()'><span>✈️ Loty</span></label>
-    <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fLad' checked onchange='zastosujWidok()'><span>🚆 Lądowe</span></label>
+    <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fMaxPobyt' onchange='zastosujWidok()'><span>⏳ 1 najdłuższy/okres</span><span onclick='event.preventDefault();pokazOpisOpcji("max")' style='color:#58a6ff;font-weight:bold;padding:0 4px'>ℹ️</span></label>
+    <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fBezKol' onchange='zastosujWidok()'><span>✅ Bez kolizji</span><span onclick='event.preventDefault();pokazOpisOpcji("kol")' style='color:#58a6ff;font-weight:bold;padding:0 4px'>ℹ️</span></label>
+    <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fLoty' checked onchange='zastosujWidok()'><span>✈️ Loty</span><span onclick='event.preventDefault();pokazOpisOpcji("lot")' style='color:#58a6ff;font-weight:bold;padding:0 4px'>ℹ️</span></label>
+    <label class='chk-grid' style='margin:0;padding:4px 7px'><input type='checkbox' id='fLad' checked onchange='zastosujWidok()'><span>🚆 Lądowe</span><span onclick='event.preventDefault();pokazOpisOpcji("lad")' style='color:#58a6ff;font-weight:bold;padding:0 4px'>ℹ️</span></label>
     <select id='sortSelect' onchange='zastosujWidok()' style='width:auto;margin:0;padding:5px 8px;font-size:0.76rem;border-radius:8px'>
       <option value='cena_asc'>💰 Najtańsze</option>
       <option value='cena_desc'>💎 Najdroższe</option>
@@ -129,7 +129,7 @@ body.theme-light .pill.active{background:#1f6feb;color:#fff;}
       <option value='data_desc'>📅 Data: najdalsze</option>
       <option value='pobyt_desc'>⏳ Pobyt: najdłuższy</option>
       <option value='miasto'>🌍 Miasto A-Z</option>
-    </select>
+    </select><span onclick='pokazOpisOpcji("sort")' style='color:#58a6ff;font-weight:bold;cursor:pointer;padding:4px'>ℹ️</span><div id='opisOpcjiBox' style='display:none;width:100%;font-size:0.75rem;color:#74c69d;background:#161b22;padding:6px 8px;border-radius:6px;border-left:3px solid #58a6ff'></div>
   </div>
 </div><div id='histBox' class='panel' style='display:none;border-color:#58a6ff'></div><div id='wyniki'></div>"""
 
@@ -281,6 +281,20 @@ setInterval(async()=>{
 if(r.wersja !== ostatniaWersja){ostatniaWersja=r.wersja;document.getElementById('wyniki').innerHTML=r.html;document.getElementById('tabBar').style.display='flex';if(document.getElementById('tryb').value==='4'){let bw=[...document.querySelectorAll('#tabBar .pill')].find(b=>b.innerText.includes('Urlop'));if(bw)window.filtrujSekcje('WAK',bw);}ladujTokeny();}
 },1500);
 
+window.pokazOpisOpcji = function(k){
+  const opisy = {
+    max: "⏳ 1 najdłuższy/okres: Dla każdego miasta i każdego okresu wolnego w grafiku 4/4 zostawia wyłącznie 1 wariant z najdłuższym czasem na miejscu (ukrywa krótsze duplikaty z tego samego weekendu).",
+    kol: "✅ Bez kolizji: Ukrywa oferty, które pokrywają się z prywatnymi wydarzeniami wpisanymi w Shifterze lub Kalendarzu Google (np. lekarz, wesele).",
+    lot: "✈️ Loty: Pokazuje lub ukrywa połączenia lotnicze z API bez ponownego skanowania.",
+    lad: "🚆 Lądowe: Pokazuje lub ukrywa pociągi oraz autobusy z Wrocławia (PKP, Koleje Dolnośląskie, FlixBus).",
+    sort: "🔃 Kolejność: Układa przefiltrowane karty według ceny (Najtańsze / Najdroższe), daty wylotu (Najbliższe / Najdalsze), czasu na miejscu lub alfabetycznie."
+  };
+  let b = document.getElementById('opisOpcjiBox');
+  if(!b) return;
+  b.style.display = (b.dataset.cur === k && b.style.display === 'block') ? 'none' : 'block';
+  b.dataset.cur = k;
+  b.innerText = opisy[k] || '';
+};
 window.zastosujWidok = function(){
   let sortMode = document.getElementById('sortSelect')?.value || 'cena_asc';
   let onlyMax = document.getElementById('fMaxPobyt')?.checked || false;
