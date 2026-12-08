@@ -120,10 +120,12 @@ def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_
         link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
         link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=transit"
     else:
-        orig_q = urllib.parse.quote("Wrocław Główny")
-        dest_q = urllib.parse.quote(miasto_czyste or "Centrum")
-        link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
-        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=transit"
+        dworzec = str(start or miasto_czyste or "Central Station").strip()
+        centrum_cel = dworzec.split()[0] + " Old Town"
+        orig_q = urllib.parse.quote(dworzec)
+        dest_q = urllib.parse.quote(centrum_cel)
+        link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=walking"
+        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=walking"
 
     return ostrzezenia, link_utrudnienia, link_strajki
 
