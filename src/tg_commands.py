@@ -55,7 +55,7 @@ def wyslij_zrzut_kodu():
             f.write(f"\n{'='*60}\nPLIK: docs/index.html (pierwsze 4000 znaków)\n{'='*60}\n")
             f.write(open(idx, encoding="utf-8").read()[:4000] + "\n")
     u = "https://api." + "telegram.org/bot" + TG_TOKEN + "/sendDocument"
-    kb = json.dumps({"keyboard": [[{"text": "📊 Status"}, {"text": "🌐 Raport"}], [{"text": "🔍 Skanuj"}, {"text": "⏹ Stop Skan"}], [{"text": "📦 Zrzut kodu (.txt)"}]], "resize_keyboard": True})
+    kb = json.dumps({"keyboard": [[{"text": "📊 Status"}, {"text": "🌐 Raport"}], [{"text": "🔍 Skanuj"}, {"text": "⏹ Stop Skan"}], [{"text": "📦 Zrzut kodu (.txt)"}, {"text": "🧪 Audyt danych"}]], "resize_keyboard": True})
     with open(out, "rb") as doc:
         requests.post(u, data={"chat_id": TG_CHAT_ID, "caption": "📦 Pełny zrzut kodu i historii zmian (bez kluczy API)", "reply_markup": kb}, files={"document": doc}, timeout=30)
 
@@ -114,6 +114,9 @@ def sprawdz_komendy():
                 wyslij_odp("Użycie: <code>/alert Malaga 250</code>")
         elif cmd in ["/raport", "raport", "🌐 raport"]:
             wyslij_odp("🌐 Kliknij poniżej, aby otworzyć aktualny raport podróży:", z_przyciskiem=True)
+        elif cmd in ["/audyt", "audyt", "🧪 audyt danych"]:
+            from verify_realism import uruchom_audyt_prawdziwosci
+            wyslij_odp(uruchom_audyt_prawdziwosci(sprawdz_live_api=True))
         elif cmd in ["/zrzut", "zrzut", "📦 zrzut kodu (.txt)"]:
             wyslij_zrzut_kodu()
         elif cmd in ["/stop", "stop", "⏹ stop skan"]:
