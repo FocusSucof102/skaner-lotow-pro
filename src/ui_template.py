@@ -277,9 +277,36 @@ function odswiezKierunki(){
 }
 function toggleDet(id){let el=document.getElementById('det_'+id);el.style.display=el.style.display==='none'?'block':'none';}
 async function dociagnijGodz(uid,st,kod,w,p,gw,gp,stops){
-  document.getElementById('godz_'+uid).innerHTML='⏳ Pobieram godziny z API...';
+  let gBox=document.getElementById('godz_'+uid);
+  gBox.innerHTML='⏳ Pobieram aktualny rozkład i przeliczam całą kartę...';
   let r=await(await fetch('/godz',{method:'POST',body:JSON.stringify({st,kod,w,p,gw,gp,stops})})).json();
-  document.getElementById('godz_'+uid).innerHTML=r.ok?`<b>✈️ TAM:</b> ${r.gt} &nbsp;|&nbsp; <b>POWRÓT:</b> ${r.gp} | <b style='color:#74c69d'>Bilet: ${r.cena} zł</b>`:'⚠️ Brak szczegółów.';window.odswiezBudzet();
+  if(!r.ok){gBox.innerHTML='⚠️ Brak szczegółów dla wybranego terminu.';return;}
+  let cenaTxt=(r.cena!==undefined&&r.cena!==null)?` | <b style='color:#74c69d'>Bilet: ${r.cena} zł</b>`:'';
+  gBox.innerHTML=`<b>🟢 TAM:</b> ${r.gt} &nbsp;|&nbsp; <b>POWRÓT:</b> ${r.gp}${cenaTxt}`;
+  let karta=gBox.closest('.row-box');
+  if(karta){
+    if(r.netto){
+      let pobEl=karta.querySelector('div[style*="text-align:right"] div');
+      if(pobEl)pobEl.innerText=r.netto;
+    }
+    if(r.cena){
+      let cEl=karta.querySelector('div[style*="text-align:right"] b');
+      if(cEl){cEl.dataset.base=r.cena;cEl.innerText=r.cena+' zł';}
+    }
+    karta.querySelectorAll('span').forEach(sp=>{
+      if(sp.innerText.includes('Szacunek')||sp.innerText.includes('Cache')){
+        sp.style.background='#1b4332';sp.style.color='#74c69d';sp.innerText='🟢 LIVE';
+      }
+    });
+    let det=document.getElementById('det_'+uid);
+    if(det){
+      let links=det.querySelectorAll('a[href*="https://google.com"]');
+      if(r.lk_utr&&links[0])links[0].href=r.lk_utr;
+      if(r.lk_str&&links[1])links[1].href=r.lk_str;
+    }
+  }
+  window.zastosujWidok();
+  window.odswiezBudzet();
 }
 async function startSkan(){
   document.getElementById('stat').innerText='⏳ Uruchamiam skanowanie...';document.getElementById('pFill').style.width='8%';
