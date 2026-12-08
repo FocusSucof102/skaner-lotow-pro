@@ -55,7 +55,7 @@ def wyslij_zrzut_kodu():
             f.write(f"\n{'='*60}\nPLIK: docs/index.html (pierwsze 4000 znaków)\n{'='*60}\n")
             f.write(open(idx, encoding="utf-8").read()[:4000] + "\n")
     u = "https://api." + "telegram.org/bot" + TG_TOKEN + "/sendDocument"
-    kb = json.dumps({"keyboard": [[{"text": "📊 Status"}, {"text": "🌐 Raport"}], [{"text": "🔍 Skanuj"}, {"text": "📦 Zrzut kodu (.txt)"}]], "resize_keyboard": True})
+    kb = json.dumps({"keyboard": [[{"text": "📊 Status"}, {"text": "🌐 Raport"}], [{"text": "🔍 Skanuj"}, {"text": "⏹ Stop Skan"}], [{"text": "📦 Zrzut kodu (.txt)"}]], "resize_keyboard": True})
     with open(out, "rb") as doc:
         requests.post(u, data={"chat_id": TG_CHAT_ID, "caption": "📦 Pełny zrzut kodu i historii zmian (bez kluczy API)", "reply_markup": kb}, files={"document": doc}, timeout=30)
 
@@ -100,6 +100,9 @@ def sprawdz_komendy():
             wyslij_odp("🌐 Kliknij poniżej, aby otworzyć aktualny raport podróży:", z_przyciskiem=True)
         elif cmd in ["/zrzut", "zrzut", "📦 zrzut kodu (.txt)"]:
             wyslij_zrzut_kodu()
+        elif cmd in ["/stop", "stop", "⏹ stop skan"]:
+            open("/data/data/com.termux/files/home/loty_pro/STOP_TG_SCAN", "w").write("1")
+            wyslij_odp("🛑 <b>Zatrzymano bieżące skanowanie z Telegrama!</b>")
         elif cmd in ["/skan", "skan", "🔍 skanuj"]:
             wyslij_odp("⏳ Uruchamiam ręczne skanowanie połączeń na Twoje żądanie...")
             uruchom_automat_tygodniowy()

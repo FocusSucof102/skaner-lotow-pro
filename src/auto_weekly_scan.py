@@ -21,7 +21,10 @@ def uruchom_automat_tygodniowy():
     cache = wczytaj_bezpieczny_cache(CACHE_FILE)
     ts, wyniki, zuzyto = time.time(), [], 0
 
+    stop_f = '/data/data/com.termux/files/home/loty_pro/STOP_TG_SCAN'
+    if os.path.exists(stop_f): os.remove(stop_f)
     for w, pw, gw, gp, et in wd:
+        if os.path.exists(stop_f): break
         kc = f"WRO_{w}_{pw}_{gw}_{gp}_1_v5"
         if kc in cache and (tryb_awaryjny or (ts - cache[kc]["ts"]) < 604800):
             zap, czy_arch = cache[kc]["oferty"], tryb_awaryjny
