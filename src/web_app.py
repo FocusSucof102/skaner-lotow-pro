@@ -22,7 +22,7 @@ HISTORIA_FILE = os.path.join(BASE_DIR, 'historia_skanow.json')
 from emergency_kit import generuj_info_ratunkowe_kraju
 from verify_realism import uruchom_audyt_prawdziwosci
 from sightseeing_planner import generuj_plan_zwiedzania_html
-from live_ground import pobierz_flixbus_live, pobierz_pociag_live
+from live_ground import pobierz_flixbus_live, pobierz_pociag_live, dociagnij_rozklad_ladowy_serpapi
 from geo_data import DYSTANS_OD_WRO, LOTNISKA_LISTA, generuj_herb_svg, logo_przewoznika, FLAGI, DOJAZD_Z_WRO, TRANSFERY_MIASTA, TRASY_LADOWE_WRO, szacuj_nocleg, szacuj_pogode, generuj_link_ladowy
 from calendar_sync import generuj_okna, generuj_okna_wakacyjne, wczytaj_zdarzenia, generuj_okna_wakacyjne
 from api_client import pobierz_saldo_tokenow, oblicz_budzet_tokenow, oszacuj_koszt_skanu, wczytaj_bezpieczny_cache, zapisz_bezpieczny_cache, pobierz_aktywny_klucz, link_przewoznika, dociagnij_jeden_lot, oblicz_czas_netto_i_powrot
@@ -268,7 +268,7 @@ def wykonaj_skan(p):
                         brak_g = not o['gt'] or o['gt'] == "link"
                         gt_txt = o['gt'] if not brak_g else "brak dokładnej godz."
                         gp_txt = o['gp'] if o['gp'] and o['gp'] != "link" else "brak dokładnej godz."
-                        btn_g = f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">⚡ Dociągnij godziny (1 token)</button>" if (brak_g and len(o['kod'])==3 and o['kod']!="BUS") else (f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem;background:#d97706' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">🔄 Odśwież kurs (1 token)</button>" if len(o['kod'])==3 and o['kod']!="BUS" else "")
+                        btn_g = f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">⚡ Dociągnij godziny (1 token)</button>" if (brak_g and len(o['kod'])==3 and o['kod']!="BUS") else (f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem;background:#d97706' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">🔄 Odśwież kurs (1 token)</button>" if len(o['kod'])==3 and o['kod']!="BUS" else (f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','WRO','{o['cel']}','{o['wylot']}','{o['powrot']}','','',1)\">⚡ Rozkład LIVE (1 token)</button>" if o['kod']=="BUS" else ""))
                         tr_h = "".join([f"<li><b>{n}</b> — czas: {cz}, koszt: <b>{ks}</b> • <a href='{o['link'] if o.get('kod')=='BUS' else lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład / Bilety ({o['wylot']}) ↗</a></li>" for n,cz,ks,lk in o['opcje_tr']])
                         doj_h = f"<li>Dojazd z/do WRO (<b>{o['start']}</b>): {o['doj_op']} (~{o['doj_h']}h w 1 str., ok. {o['doj_k']} zł w 2 str.) • <a href='{generuj_link_ladowy(o['start'] + ' ' + o['doj_op'], o['wylot'], o['powrot'])}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład PKP/FlixBus ↗</a></li>" if o['start'] != "WRO" else ""
                         et_pow = '🚶 Powrót: Stare Miasto ➔ Dworzec ↗' if o.get('kod')=='BUS' else '🚌 Powrót: Centrum ➔ Lotnisko ↗'
@@ -360,7 +360,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
             self.wfile.write(json.dumps({"wynik": wyn}).encode())
         elif self.path == "/godz":
-            det = dociagnij_jeden_lot(body["st"],body["kod"],body["w"],body["p"],body["gw"],body["gp"],body["stops"])
+            det = dociagnij_rozklad_ladowy_serpapi(body["kod"],body["w"],body["p"]) if len(str(body.get("kod","")))>3 else dociagnij_jeden_lot(body["st"],body["kod"],body["w"],body["p"],body["gw"],body["gp"],body["stops"])
             self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
             self.wfile.write(json.dumps({"ok":bool(det), **(det or {})}).encode())
 

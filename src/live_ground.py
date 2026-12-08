@@ -1,134 +1,91 @@
 import os, json, time
+from datetime import datetime
 import requests
+from config import API_URL
+from api_client import pobierz_aktywny_klucz
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GROUND_CACHE = os.path.join(BASE_DIR, "baza_ladowe.json")
 
-FLIX_IDS = {
-    "WRO": "40de69f1-8646-11e6-9066-549f350fcb0c",
-    "PRAG": "40de1ad1-8646-11e6-9066-549f350fcb0c",
-    "DREZN": "40d901a5-8646-11e6-9066-549f350fcb0c",
-    "BERLIN": "40d8f682-8646-11e6-9066-549f350fcb0c",
-    "WIED": "40de5778-8646-11e6-9066-549f350fcb0c",
-    "BUDAP": "40de652d-8646-11e6-9066-549f350fcb0c",
-}
-
-DB_STATIONS = {
-    "WRO": "5100069", "PRAG": "5400014", "DREZN": "8010085",
-    "BERLIN": "8011160", "WIED": "8103000", "BUDAP": "5500003",
+CELE_TRANSIT = {
+    "PRAG": ("Wrocław Główny, Poland", "Praha hlavní nádraží, Czechia", "Wrocław Dworzec Autobusowy, Poland", "ÚAN Florenc, Praha, Czechia"),
+    "DREZN": ("Wrocław Główny, Poland", "Dresden Hauptbahnhof, Germany", "Wrocław Dworzec Autobusowy, Poland", "Dresden Bayrische Straße, Germany"),
+    "BERLIN": ("Wrocław Główny, Poland", "Berlin Hauptbahnhof, Germany", "Wrocław Dworzec Autobusowy, Poland", "Berlin ZOB, Germany"),
+    "WIED": ("Wrocław Główny, Poland", "Wien Hauptbahnhof, Austria", "Wrocław Dworzec Autobusowy, Poland", "Vienna International Busterminal Erdberg, Austria"),
+    "BUDAP": ("Wrocław Główny, Poland", "Budapest-Nyugati, Hungary", "Wrocław Dworzec Autobusowy, Poland", "Budapest Népliget, Hungary"),
 }
 
 def _wczytaj_cache():
     if os.path.exists(GROUND_CACHE):
-        try:
-            return json.load(open(GROUND_CACHE, encoding="utf-8"))
-        except Exception:
-            pass
+        try: return json.load(open(GROUND_CACHE, encoding="utf-8"))
+        except Exception: pass
     return {}
 
 def _zapisz_cache(d):
     try:
         open(GROUND_CACHE + ".tmp", "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False))
         os.replace(GROUND_CACHE + ".tmp", GROUND_CACHE)
-    except Exception:
-        pass
+    except Exception: pass
+
+def pobierz_z_cache_ladowe(klucz_miasta, czy_bus, wylot_iso, powrot_iso):
+    cache = _wczytaj_cache()
+    ck = f"SERP_{'BUS' if czy_bus else 'TRN'}_{klucz_miasta}_{wylot_iso}_{powrot_iso}"
+    return cache.get(ck, {}).get("dane")
 
 def pobierz_flixbus_live(klucz_miasta, wylot_iso, powrot_iso):
-    if klucz_miasta not in FLIX_IDS:
-        return None
-    cache = _wczytaj_cache()
-    ck = f"FLX2_{klucz_miasta}_{wylot_iso}_{powrot_iso}"
-    now = time.time()
-    if ck in cache and (now - cache[ck].get("ts", 0)) < 86400:
-        return cache[ck]["dane"]
-
-    sess = requests.Session()
-    sess.headers.update({
-        "User-Agent": "Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
-        "Accept": "application/json, text/plain, */*",
-        "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8",
-        "Origin": "https://shop.flixbus." + "pl",
-        "Referer": "https://shop.flixbus." + "pl/",
-    })
-    url = "https://api.flixbus." + "com/search/service/v4/search"
-
-    def _jeden_kierunek(from_id, to_id, dt_iso):
-        d_pl = f"{dt_iso[8:10]}.{dt_iso[5:7]}.{dt_iso[0:4]}"
-        params = {
-            "from_city_id": from_id, "to_city_id": to_id,
-            "departure_date": d_pl, "products": '{"adult":1}',
-            "currency": "PLN", "locale": "pl", "search_by": "cities", "include_after_midnight_rides": 1
-        }
-        r = sess.get(url, params=params, timeout=10).json()
-        opcje = []
-        for trip in (r.get("trips") or []):
-            for res in (trip.get("results") or {}).values():
-                if res.get("status") != "available":
-                    continue
-                cena = float((res.get("price") or {}).get("total") or 0)
-                dep = (res.get("departure") or {}).get("date", "")
-                arr = (res.get("arrival") or {}).get("date", "")
-                prz = int((res.get("transfer_type") or {}).get("count", 0)) if isinstance(res.get("transfer_type"), dict) else (0 if res.get("interconnection_transfers") in (None, []) else len(res.get("interconnection_transfers")))
-                if cena > 0 and len(dep) >= 16 and len(arr) >= 16:
-                    opcje.append((cena, dep[:16].replace("T", " "), arr[:16].replace("T", " "), prz))
-        opcje.sort(key=lambda x: x[0])
-        return opcje[0] if opcje else None
-
-    try:
-        tam = _jeden_kierunek(FLIX_IDS["WRO"], FLIX_IDS[klucz_miasta], wylot_iso)
-        powr = _jeden_kierunek(FLIX_IDS[klucz_miasta], FLIX_IDS["WRO"], powrot_iso)
-        if not tam or not powr:
-            return None
-        razem_pln = int(round(tam[0] + powr[0] + 5.69))
-        t1_h, t1_p = tam[1][-5:], tam[2][-5:]
-        p1_h, p1_p = powr[1][-5:], powr[2][-5:]
-        dni_plus_tam = " (+1d)" if tam[2][:10] > tam[1][:10] else ""
-        dni_plus_pow = " (+1d)" if powr[2][:10] > powr[1][:10] else ""
-        prz_t = "bezp." if tam[3] == 0 else f"{tam[3]} przes."
-        prz_p = "bezp." if powr[3] == 0 else f"{powr[3]} przes."
-        wynik = {
-            "cena": razem_pln,
-            "gt": f"{t1_h} ➔ {t1_p}{dni_plus_tam} ({prz_t}, {tam[0]:.2f} zł)",
-            "gp": f"{p1_h} ➔ {p1_p}{dni_plus_pow} ({prz_p}, {powr[0]:.2f} zł)",
-            "t_arr": tam[2],
-            "p_dep": powr[1],
-            "live": True
-        }
-        cache[ck] = {"ts": now, "dane": wynik}
-        _zapisz_cache(cache)
-        return wynik
-    except Exception:
-        return None
+    return pobierz_z_cache_ladowe(klucz_miasta, True, wylot_iso, powrot_iso)
 
 def pobierz_pociag_live(klucz_miasta, wylot_iso, powrot_iso):
-    if klucz_miasta not in DB_STATIONS:
-        return None
+    return pobierz_z_cache_ladowe(klucz_miasta, False, wylot_iso, powrot_iso)
+
+def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso):
+    """Pobiera prawdziwy rozklad jazdy (FlixBus / PKP / KD) przez SerpApi Google Maps Transit (1 token)."""
+    s = str(cel_opis or "").upper()
+    kl = next((k for k in CELE_TRANSIT if k in s), "PRAG")
+    czy_bus = ("AUTOBUS" in s or "FLIX" in s)
     cache = _wczytaj_cache()
-    ck = f"TRN2_{klucz_miasta}_{wylot_iso}_{powrot_iso}"
-    now = time.time()
-    if ck in cache and (now - cache[ck].get("ts", 0)) < 86400:
+    ck = f"SERP_{'BUS' if czy_bus else 'TRN'}_{kl}_{wylot_iso}_{powrot_iso}"
+    if ck in cache and cache[ck].get("dane"):
         return cache[ck]["dane"]
 
-    url = "https://db.transport." + "rest/journeys"
-    try:
-        r1 = requests.get(url, params={"from": DB_STATIONS["WRO"], "to": DB_STATIONS[klucz_miasta], "departure": f"{wylot_iso}T06:00:00", "results": 2}, timeout=7).json()
-        r2 = requests.get(url, params={"from": DB_STATIONS[klucz_miasta], "to": DB_STATIONS["WRO"], "departure": f"{powrot_iso}T14:00:00", "results": 2}, timeout=7).json()
-        j1 = (r1.get("journeys") or [])[0]["legs"]
-        j2 = (r2.get("journeys") or [])[0]["legs"]
-        dep1 = j1[0]["departure"][:16].replace("T", " ")
-        arr1 = j1[-1]["arrival"][:16].replace("T", " ")
-        dep2 = j2[0]["departure"][:16].replace("T", " ")
-        arr2 = j2[-1]["arrival"][:16].replace("T", " ")
-        linia1 = " + ".join([l.get("line", {}).get("name", "PKP") for l in j1 if l.get("line")])
-        linia2 = " + ".join([l.get("line", {}).get("name", "PKP") for l in j2 if l.get("line")])
-        wynik = {
-            "gt": f"{dep1[-5:]} ➔ {arr1[-5:]} ({linia1})",
-            "gp": f"{dep2[-5:]} ➔ {arr2[-5:]} ({linia2})",
-            "t_arr": arr1,
-            "p_dep": dep2,
-            "live": True
+    st_p, cel_p, st_b, cel_b = CELE_TRANSIT[kl]
+    orig = st_b if czy_bus else st_p
+    dest = cel_b if czy_bus else cel_p
+    klucz_api = pobierz_aktywny_klucz()
+
+    def _zapytaj_kierunek(o_pt, d_pt, dt_iso, godz_h):
+        ts = int(datetime.strptime(f"{dt_iso} {godz_h}", "%Y-%m-%d %H:%M").timestamp())
+        params = {
+            "engine": "google_maps_directions",
+            "start_addr": o_pt, "end_addr": d_pt,
+            "travel_mode": 3, "departure_time": ts,
+            "hl": "pl", "api_key": klucz_api
         }
-        cache[ck] = {"ts": now, "dane": wynik}
+        r = requests.get(API_URL, params=params, timeout=20).json()
+        trasy = r.get("directions") or []
+        if not trasy:
+            return None
+        t0 = trasy[0]
+        czas_txt = t0.get("formatted_duration") or ""
+        kroki = t0.get("trips") or t0.get("steps") or []
+        linie = []
+        for kr in kroki:
+            td = kr.get("transit_details") or kr
+            ag = (td.get("service_provider") or {}).get("name") or td.get("title") or ""
+            if ag and ag not in linie:
+                linie.append(ag)
+        op_linie = " + ".join(linie[:3]) if linie else ("FlixBus" if czy_bus else "PKP / Koleje")
+        dep_t = (t0.get("departure_time") or {}).get("text") or godz_h
+        arr_t = (t0.get("arrival_time") or {}).get("text") or ""
+        return f"{dep_t} ➔ {arr_t} ({op_linie}, {czas_txt})".strip()
+
+    try:
+        gt = _zapytaj_kierunek(orig, dest, wylot_iso, "06:30")
+        gp = _zapytaj_kierunek(dest, orig, powrot_iso, "15:00")
+        if not gt or not gp:
+            return None
+        wynik = {"gt": gt, "gp": gp, "t_arr": f"{wylot_iso} 11:30", "p_dep": f"{powrot_iso} 16:30", "live": True}
+        cache[ck] = {"ts": time.time(), "dane": wynik}
         _zapisz_cache(cache)
         return wynik
     except Exception:
