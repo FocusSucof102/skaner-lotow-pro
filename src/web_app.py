@@ -158,7 +158,7 @@ def wykonaj_skan(p):
             ts, wyniki, licznik, zuzyto_live, t_start, mapa_kal = time.time(), [], 0, 0, time.time(), wczytaj_zdarzenia()
 
             for st in (lotniska if p.get("samoloty", True) else []):
-                doj_h, doj_k, doj_op, doj_lk = DOJAZD_Z_WRO.get(st, (3.0, 120, "Dojazd PKP / FlixBus z Wrocławia", "https://rozklad-pkp.pl"))
+                doj_h, doj_k, doj_op, doj_lk = DOJAZD_Z_WRO.get(st, (3.0, 120, "Dojazd PKP / FlixBus z Wrocławia", "https://koleo.pl"))
                 for w, pw, gw, gp, et, lmax, typ in zad:
                     if STAN["stop"]: break
                     licznik += 1
@@ -246,7 +246,7 @@ def wykonaj_skan(p):
                         gt_txt = o['gt'] if not brak_g else "brak dokładnej godz."
                         gp_txt = o['gp'] if o['gp'] and o['gp'] != "link" else "brak dokładnej godz."
                         btn_g = f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">⚡ Dociągnij godziny (1 token)</button>" if (brak_g and len(o['kod'])==3 and o['kod']!="BUS") else (f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem;background:#d97706' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">🔄 Odśwież kurs (1 token)</button>" if len(o['kod'])==3 and o['kod']!="BUS" else "")
-                        tr_h = "".join([f"<li><b>{n}</b> — czas: {cz}, koszt: <b>{ks}</b> • <a href='{lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład / Bilety ↗</a></li>" for n,cz,ks,lk in o['opcje_tr']])
+                        tr_h = "".join([f"<li><b>{n}</b> — czas: {cz}, koszt: <b>{ks}</b> • <a href='{o['link'] if o.get('kod')=='BUS' else lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład / Bilety ({o['wylot']}) ↗</a></li>" for n,cz,ks,lk in o['opcje_tr']])
                         doj_h = f"<li>Dojazd z/do WRO (<b>{o['start']}</b>): {o['doj_op']} (~{o['doj_h']}h w 1 str., ok. {o['doj_k']} zł w 2 str.) • <a href='{o['doj_lk']}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład PKP/FlixBus ↗</a></li>" if o['start'] != "WRO" else ""
                         et_pow = '🚶 Powrót: Stare Miasto ➔ Dworzec ↗' if o.get('kod')=='BUS' else '🚌 Powrót: Centrum ➔ Lotnisko ↗'
                         str_link = f" &nbsp;|&nbsp; <a href='{o['lk_str']}' target='_blank' rel='noopener noreferrer' style='color:#74c69d'>{et_pow}</a>" if o.get("lk_str") else ""
