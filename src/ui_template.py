@@ -150,7 +150,7 @@ def buduj_skrypt_js():
     return """<script>
 const UI_LANG = """ + json.dumps(UI_TLUMACZENIA, ensure_ascii=False) + """;
 const MAPA_KIER = """ + json.dumps(KIERUNKI_Z_LOTNISKA, ensure_ascii=False) + """;
-let ostatniaWersja = -1, mTryb = "3M";
+let ostatniaWersja = -1, _tickBudzet = 0, mTryb = "3M";
 function zmienStyl(cls){document.body.className=cls;}
 function zmienJezykUI(lang){
   let t = UI_LANG[lang] || UI_LANG['pl'];

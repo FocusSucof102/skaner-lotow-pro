@@ -251,7 +251,7 @@ def szacuj_pogode(kod_lub_cel, wylot, powrot=None):
     dni_do = (date.fromisoformat(str(wylot)) - date.today()).days
     if lat_lon and 0 <= dni_do <= 15:
         try:
-            u = f"https://open-meteo.com{lat_lon[0]}&longitude={lat_lon[1]}&daily=temperature_2m_max,precipitation_sum,snowfall_sum&timezone=auto&start_date={wylot}&end_date={pw}"
+            u = "https://api.open-meteo." + f"com/v1/forecast?latitude={lat_lon[0]}&longitude={lat_lon[1]}&daily=temperature_2m_max,precipitation_sum,snowfall_sum&timezone=auto&start_date={wylot}&end_date={pw}"
             d = requests.get(u, timeout=4).json().get("daily", {})
             tmax = max(d.get("temperature_2m_max") or (12,))
             rain = sum(d.get("precipitation_sum") or (0,))

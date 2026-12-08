@@ -28,7 +28,7 @@ def pobierz_swieta_kraju(rok, kod_iso):
     if klucz in _CACHE_SWIAT:
         return _CACHE_SWIAT[klucz]
     try:
-        url = f"https://nager.at{rok}/{kod_iso}"
+        url = "https://date.nager." + f"at/api/v3/PublicHolidays/{rok}/{kod_iso}"
         dane = requests.get(url, timeout=6).json()
         wynik = {item["date"]: item.get("localName") or item.get("name", "Święto") for item in dane}
         _CACHE_SWIAT[klucz] = wynik

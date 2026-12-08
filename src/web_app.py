@@ -164,7 +164,7 @@ def wykonaj_skan(p):
                     licznik += 1
                     STAN["procent"] = min(98, int((licznik / total) * 100))
                     eta_s = int(((time.time() - t_start) / max(1, licznik)) * (total - licznik))
-                    STAN["postep"] = f"Skanuję {licznik}/{total} ({STAN['procent']}%) | ~{eta_s}s | API: ~{zuzyto_live} | {st}: {w}"
+                    STAN["postep"] = f"Okno {licznik}/{total} ({STAN['procent']}%) | Zebrano: {len(wyniki)} ofert | ~{eta_s}s | {st}: {w}"
                     kc = f"{st}_{w}_{pw}_{gw}_{gp}_{stops}_v5"
                     if kc in cache and (wolne_tok <= 0 or (ts - cache[kc]["ts"]) < 604800):
                         zap = cache[kc]["oferty"]
@@ -208,7 +208,6 @@ def wykonaj_skan(p):
                             kal.extend(ostrz_audyt)
                             razem = it["cena"] + t_koszt + (doj_k if st != "WRO" else 0)
                             srednie_cel.setdefault(it["kod"], []).append(razem)
-                            srednie_cel.setdefault(it['kod'], []).append(razem)
                             wyniki.append({"typ":typ,"start":st,"flaga":fl,"cel":f"{it['kod']} {it['miasto']}".strip(),"kod":it["kod"],"km":km,"t_min":t_min,"t_koszt":t_koszt,"opcje_tr":opcje_tr,"doj_h":doj_h,"doj_k":doj_k,"doj_op":doj_op,"doj_lk":doj_lk,"netto":c_netto,"n_kol":c_kol,"wylot":w,"powrot":pw,"et":et,"gt":it["gt"],"gp":it["gp"],"gw":it.get("gw",""),"gp_f":it.get("gp_f",""),"cena":it["cena"],"razem":razem,"linia":it["linia"],"kal":" | ".join(kal),"link":link_przewoznika(it["linia"],st,it["kod"] or it["miasto"],w,pw),"lk_utr":lk_utr,"lk_str":lk_str})
 
             chce_poc, chce_bus = bool(p.get("pociagi", p.get("ladowe", True))), bool(p.get("autobusy", p.get("ladowe", True)))
@@ -275,7 +274,7 @@ def wykonaj_skan(p):
                 STAN["msg"] = "✅ Naprawiono kod! Wznawiam skanowanie..."
                 continue
             STAN["msg"] = f"❌ Błąd skanowania: {_skan_err}"
-            STAN["dziala"] = False
+            STAN["szuka"] = False
             break
 
 class Handler(BaseHTTPRequestHandler):
