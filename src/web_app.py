@@ -208,7 +208,7 @@ def wykonaj_skan(p):
                             kal = [f"{(date.fromisoformat(w)+timedelta(days=i)).isoformat()[5:]}: {wyd[(date.fromisoformat(w)+timedelta(days=i)).isoformat()]}" for i in range((date.fromisoformat(pw)-date.fromisoformat(w)).days+1) if (date.fromisoformat(w)+timedelta(days=i)).isoformat() in wyd]
                             if ostrz_pow: kal.append(ostrz_pow)
                             po_noc = "D1" in et
-                            ostrz_audyt, lk_utr, lk_str = audyt_podrozy(st, f"{it['kod']} {it['miasto']}".strip(), it.get("kraj",""), w, pw, doj_h, "", po_noc)
+                            ostrz_audyt, lk_utr, lk_str = audyt_podrozy(st, f"{it['kod']} {it['miasto']}".strip(), it.get("kraj",""), w, pw, doj_h, "", po_noc, None, it.get("t_arr",""), it.get("p_dep",""))
                             kal.extend(ostrz_audyt)
                             razem = it["cena"] + t_koszt + (doj_k if st != "WRO" else 0)
                             srednie_cel.setdefault(it["kod"], []).append(razem)
@@ -228,7 +228,7 @@ def wykonaj_skan(p):
                         pobyt_min = oblicz_pobyt_ladowy_min(w, pw, godz_tam, godz_pow)
                         if typ_s == "CB" and pobyt_min < 330: continue
                         if min_c <= koszt_l <= lim_s:
-                            ostrz_a, lk_utr, lk_str = audyt_podrozy(dest_m, dest_m, cel_l, w, pw, 0)
+                            h_pr_tmp = (godz_tam.split("➔")[1].strip()[:5] if "➔" in str(godz_tam) else "12:00"); h_od_tmp = (godz_pow.split("➔")[0].strip()[-5:] if "➔" in str(godz_pow) else "17:30"); ostrz_a, lk_utr, lk_str = audyt_podrozy(dest_m, dest_m, cel_l, w, pw, 0, "", False, None, f"{w} {h_pr_tmp}", f"{pw} {h_od_tmp}")
                             przew_nazwa = opis_l.split("(")[0].strip()
                             h_pr = (godz_tam.split("➔")[1].strip()[:5] if "➔" in str(godz_tam) else "12:00"); h_od = (godz_pow.split("➔")[0].strip()[-5:] if "➔" in str(godz_pow) else "17:30"); pobyt_txt = f"~{pobyt_min//60}h {pobyt_min%60:02d}m na miejscu ({w[5:]} {h_pr} ➔ {pw[5:]} {h_od})" if pobyt_min > 0 else f"{et_s} (podróż {czas_l}h)"
                             wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"peron":peron_info,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":pobyt_txt,"n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"src_badge":"<span style='background:#1f6feb33;color:#58a6ff;padding:2px 6px;border-radius:6px;font-size:0.7rem;margin-left:4px'>🔵 Szacunek</span>","kal":" | ".join(ostrz_a),"link": generuj_link_ladowy(cel_l, w, pw),"lk_utr":lk_utr,"lk_str":lk_str})

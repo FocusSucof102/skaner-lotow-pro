@@ -38,7 +38,7 @@ def pobierz_swieta_kraju(rok, kod_iso):
         return {}
 
 
-def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_nocce=False, przesiadka_min=None):
+def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_nocce=False, przesiadka_min=None, t_arr="", p_dep=""):
     """
     Przeprowadza pełny audyt przeszkód dla wybranej oferty i zwraca:
     - ostrzezenia: lista komunikatów (święta, strajki, bufor po nocce, krótka przesiadka)
@@ -111,21 +111,38 @@ def audyt_podrozy(start, cel_opis, kraj, wylot, powrot, doj_wro_h, t_dep="", po_
         "CIA": ("Rome Ciampino Airport", "Roma Termini"),
         "FCO": ("Rome Fiumicino Airport", "Roma Termini"),
     }
+    def _unix_czas(dt_str, fallback_iso, domyslna_godz="10:00", przesuniecie_min=0):
+        try:
+            if dt_str and len(str(dt_str)) >= 16:
+                dt_obj = datetime.strptime(str(dt_str)[:16], "%Y-%m-%d %H:%M") + timedelta(minutes=przesuniecie_min)
+            else:
+                dt_obj = datetime.strptime(f"{fallback_iso} {domyslna_godz}", "%Y-%m-%d %H:%M")
+            return int(dt_obj.timestamp())
+        except Exception:
+            return 0
+
+    ts_przylot = _unix_czas(t_arr, wylot, "10:30", 30)
+    ts_powrot = _unix_czas(p_dep, powrot, "14:00", -165)
+    q_przylot = f"&departure_time={ts_przylot}" if ts_przylot > 0 else ""
+    q_powrot = f"&departure_time={ts_powrot}" if ts_powrot > 0 else ""
+
     miasto_czyste = str(cel_opis or "").split("—")[0].strip()
     if len(miasto_czyste) > 4 and miasto_czyste[3] == " " and miasto_czyste[:3].isupper():
         lot_kod, miasto_cel = miasto_czyste[:3], miasto_czyste[4:].strip()
         p_lot, p_cen = PUNKTY_GPS.get(lot_kod, (f"{lot_kod} Airport", f"{miasto_cel} Central Station"))
         orig_q = urllib.parse.quote(p_lot)
         dest_q = urllib.parse.quote(p_cen)
-        link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit"
-        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=transit"
+        link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=transit{q_przylot}"
+        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=transit{q_powrot}"
     else:
         dworzec = str(start or miasto_czyste or "Central Station").strip()
         centrum_cel = dworzec.split()[0] + " Old Town"
         orig_q = urllib.parse.quote(dworzec)
         dest_q = urllib.parse.quote(centrum_cel)
-        link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=walking"
-        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=walking"
+        ts_dw_przy = _unix_czas(t_arr, wylot, "11:30", 10)
+        ts_dw_pow = _unix_czas(p_dep, powrot, "16:30", -30)
+        link_utrudnienia = "https://www.google." + f"com/maps/dir/?api=1&origin={orig_q}&destination={dest_q}&travelmode=walking&departure_time={ts_dw_przy}"
+        link_strajki = "https://www.google." + f"com/maps/dir/?api=1&origin={dest_q}&destination={orig_q}&travelmode=walking&departure_time={ts_dw_pow}"
 
     return ostrzezenia, link_utrudnienia, link_strajki
 
