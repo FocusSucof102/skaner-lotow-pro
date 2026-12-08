@@ -25,7 +25,7 @@ def zapytaj_ai_o_naprawe(nazwa_pliku, kod_zrodlowy, opis_bledu):
     api_key = _pobierz_gemini_key()
     if not api_key:
         return None
-    url = f"https://googleapis.com{api_key}"
+    url = "https://generativelanguage.googleapis." + f"com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
     prompt = (
         f"Napraw błąd w pliku {nazwa_pliku}.\nBłąd: {opis_bledu}\n"
         f"Zwróć WYŁĄCZNIE kompletny kod pliku bez znaczników markdown ```.\n\n{kod_zrodlowy}"
