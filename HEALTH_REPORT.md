@@ -1,7 +1,7 @@
 # 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)
-- **Data audytu:** 2026-12-08 19:38:22
+- **Data audytu:** 2026-12-08 19:44:02
 - **Nadzór AI (Gemini):** 🟢 AKTYWNY
-- **Status ogólny:** 🟢 SPRAWNY (100% modułów OK)
+- **Status ogólny:** 🔴 WYMAGA UWAGI
 
 ## Wykonane naprawy automatyczne:
 - Brak usterek do naprawy.
@@ -29,3 +29,7 @@
 - ✅ web_app.py: składnia Python OK.
 - ✅ Test E2E API: aktywna pula 755 kredytów SerpApi (loty gotowe).
 - ✅ Test E2E Logistyka: funkcje obliczeń czasu i audytu zweryfikowane.
+- ❌ travel_safety_data.py: błąd składni ->   File "/data/data/com.termux/files/home/loty_pro/src/travel_safety_data.py", line 122
+    cd ~/loty_pro && cat << 'PYEOF' > src/travel_safety_data.py
+SyntaxError: expected 'except' or 'finally' block
+
