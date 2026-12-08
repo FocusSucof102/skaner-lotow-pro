@@ -71,6 +71,14 @@ def uruchom_automat_tygodniowy():
     html = f"<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1.0'><title>Raport Podróży Pro</title><style>{css_blok}</style></head><body><div class='wrap' style='max-width:720px;margin:auto;padding:10px'>{nagl}{pasek}<div id='wyniki'>{web_app.STAN['html']}</div></div>{skrypt}</body></html>"
     os.makedirs(os.path.dirname(HTML_OUTPUT), exist_ok=True)
     open(HTML_OUTPUT, "w", encoding="utf-8").write(html)
+    af = "/data/data/com.termux/files/home/loty_pro/alerty.json"
+    if os.path.exists(af):
+        al = json.load(open(af, encoding="utf-8"))
+        traf = [f"• <b>{o['cel']}</b> ({o['wylot']}/{o['powrot']}): <b>{o['razem']} zł</b> (próg {prog} zł)" for cel_a, prog in al.items() for o in wyniki if cel_a.lower() in o['cel'].lower() and o['razem'] <= int(prog)]
+        if traf:
+            from telegram_bot import TG_TOKEN, TG_CHAT_ID
+            if TG_TOKEN and TG_CHAT_ID:
+                requests.post("https://api." + "telegram.org/bot" + TG_TOKEN + "/sendMessage", data={"chat_id": TG_CHAT_ID, "parse_mode": "HTML", "text": "🚨 <b>ALERT CENOWY!</b>\n" + "\n".join(traf[:8])}, timeout=10)
     wyslij_powiadomienie_telegram(wyniki, pobierz_saldo_tokenow())
 
 

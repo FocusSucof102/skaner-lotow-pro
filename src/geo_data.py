@@ -227,10 +227,51 @@ POGODA_MIESIAC = {
 }
 KOD_KRAJ_LOT = {"ALC":"ES","AGP":"ES","BCN":"ES","MAD":"ES","PMI":"ES","TFS":"ES","LIS":"PT","OPO":"PT","BGY":"IT","CIA":"IT","FCO":"IT","NAP":"IT","CTA":"IT","BRI":"IT","ATH":"GR","MLA":"MT","LCA":"CY","BVA":"FR","ORY":"FR","CDG":"FR","NCE":"FR","STN":"GB","LTN":"GB","LGW":"GB","LHR":"GB","MAN":"GB","DUB":"IE","EIN":"NL","AMS":"NL","CRL":"BE","BER":"DE","DRS":"DE","PRG":"CZ","VIE":"AT","BUD":"HU","OSL":"NO","TRF":"NO","NYO":"SE","CPH":"DK"}
 
-def szacuj_pogode(kod_lub_cel, wylot):
-    m = max(1, min(12, int(str(wylot)[5:7]))) - 1
+COORDS_MIAST = {
+    "ALC":(38.35,-0.49),"AGP":(36.72,-4.42),"BCN":(41.39,2.17),"MAD":(40.42,-3.70),"PMI":(39.57,2.65),"TFS":(28.04,-16.57),
+    "LIS":(38.72,-9.14),"OPO":(41.15,-8.61),"BGY":(45.46,9.19),"CIA":(41.90,12.50),"FCO":(41.90,12.50),"NAP":(40.85,14.27),
+    "CTA":(37.50,15.09),"BRI":(41.12,16.87),"ATH":(37.98,23.73),"MLA":(35.90,14.51),"LCA":(34.92,33.62),"BVA":(48.86,2.35),
+    "ORY":(48.86,2.35),"CDG":(48.86,2.35),"NCE":(43.71,7.26),"STN":(51.51,-0.13),"LTN":(51.51,-0.13),"LGW":(51.51,-0.13),
+    "LHR":(51.51,-0.13),"MAN":(53.48,-2.24),"DUB":(53.35,-6.26),"EIN":(51.44,5.47),"AMS":(52.37,4.90),"CRL":(50.85,4.35),
+    "BER":(52.52,13.40),"DRS":(51.05,13.74),"PRG":(50.08,14.44),"VIE":(48.21,16.37),"BUD":(47.50,19.04),"OSL":(59.91,10.75),
+    "TRF":(59.91,10.75),"NYO":(59.33,18.07),"CPH":(55.68,12.57)
+}
+_METEO_CACHE = {}
+
+def szacuj_pogode(kod_lub_cel, wylot, powrot=None):
+    import requests
+    from datetime import date
     k = str(kod_lub_cel or "").strip().upper()
+    pw = str(powrot or wylot)
+    ck = f"{k}_{wylot}_{pw}"
+    if ck in _METEO_CACHE:
+        return _METEO_CACHE[ck]
     kr = KOD_KRAJ_LOT.get(k) or ("CZ" if "PRAG" in k else ("DE" if any(x in k for x in ("BERLIN","DREZN")) else ("AT" if "WIED" in k else ("HU" if "BUDAP" in k else "IT"))))
+    lat_lon = COORDS_MIAST.get(k) or {"CZ":(50.08,14.44),"DE":(52.52,13.40),"AT":(48.21,16.37),"HU":(47.50,19.04)}.get(kr)
+    dni_do = (date.fromisoformat(str(wylot)) - date.today()).days
+    if lat_lon and 0 <= dni_do <= 15:
+        try:
+            u = f"https://open-meteo.com{lat_lon[0]}&longitude={lat_lon[1]}&daily=temperature_2m_max,precipitation_sum,snowfall_sum&timezone=auto&start_date={wylot}&end_date={pw}"
+            d = requests.get(u, timeout=4).json().get("daily", {})
+            tmax = max(d.get("temperature_2m_max") or (12,))
+            rain = sum(d.get("precipitation_sum") or (0,))
+            snow = sum(d.get("snowfall_sum") or (0,))
+            if snow >= 0.5:
+                res = f"❄️ ~{int(round(tmax))}°C (śnieg {snow:.1f}cm!)"
+            elif rain >= 2.0:
+                res = f"🌧️ ~{int(round(tmax))}°C (deszcz {rain:.1f}mm)"
+            else:
+                ico = "☀️" if tmax >= 23 else "🌤️"
+                res = f"{ico} ~{int(round(tmax))}°C (bez opadów)"
+            _METEO_CACHE[ck] = res
+            return res
+        except Exception:
+            pass
+    m = max(1, min(12, int(str(wylot)[5:7]))) - 1
     t = POGODA_MIESIAC.get(kr, (12,)*12)[m]
+    deszcz_kr = {"GB":"częste przelotne opady","IE":"częste opady","NL":"możliwy deszcz","BE":"możliwy deszcz","NO":"możliwy śnieg/deszcz" if t<5 else "zmienna aura","SE":"możliwy śnieg" if t<4 else "pogodnie","ES":"sucho i słonecznie","PT":"sucho","GR":"sucho","MT":"sucho","CY":"sucho"}
+    uwaga = deszcz_kr.get(kr, "możliwy śnieg" if t <= 2 else ("umiarkowane opady" if m in (3,4,9,10) else "przeważnie sucho"))
     ico = "☀️" if t >= 24 else ("🌤️" if t >= 17 else ("⛅" if t >= 10 else "🧥"))
-    return f"{ico} ~{t}°C"
+    res = f"{ico} ~{t}°C ({uwaga})"
+    _METEO_CACHE[ck] = res
+    return res

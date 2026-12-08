@@ -96,6 +96,22 @@ def sprawdz_komendy():
                 f"Dostępne komendy:\n• <code>/skan</code> — uruchom pełny skan teraz\n• <code>/raport</code> — link do strony WWW",
                 z_przyciskiem=True
             )
+        elif cmd.startswith("/alerty"):
+            af = "/data/data/com.termux/files/home/loty_pro/alerty.json"
+            al = json.load(open(af, encoding="utf-8")) if os.path.exists(af) else {}
+            txt_a = "\n".join([f"• <b>{k}</b>: poniżej <b>{v} zł</b>" for k, v in al.items()]) or "Brak aktywnych alertów."
+            wyslij_odp(f"🔔 <b>Twoje alerty cenowe:</b>\n{txt_a}\n\nDodaj nowy: <code>/alert Malaga 250</code>")
+        elif cmd.startswith("/alert "):
+            parts = txt.split()
+            if len(parts) >= 3 and parts[-1].isdigit():
+                cel_a, prog_a = " ".join(parts[1:-1]), int(parts[-1])
+                af = "/data/data/com.termux/files/home/loty_pro/alerty.json"
+                al = json.load(open(af, encoding="utf-8")) if os.path.exists(af) else {}
+                al[cel_a] = prog_a
+                json.dump(al, open(af, "w", encoding="utf-8"), ensure_ascii=False)
+                wyslij_odp(f"🔔 Ustawiono alert cenowy: <b>{cel_a}</b> poniżej <b>{prog_a} zł</b>!")
+            else:
+                wyslij_odp("Użycie: <code>/alert Malaga 250</code>")
         elif cmd in ["/raport", "raport", "🌐 raport"]:
             wyslij_odp("🌐 Kliknij poniżej, aby otworzyć aktualny raport podróży:", z_przyciskiem=True)
         elif cmd in ["/zrzut", "zrzut", "📦 zrzut kodu (.txt)"]:
