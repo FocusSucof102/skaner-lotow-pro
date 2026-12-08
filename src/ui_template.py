@@ -272,46 +272,23 @@ window.sortujKarty = function(trybSort){
     if(!karty.length) return;
     karty.forEach(k=>k.style.display='');
     let kontener=karty[0].parentElement;
-    let minPob=k=>{let m=k.innerText.match(/~(\d+)h\s*(\d+)m/);if(m)return parseInt(m[1])*60+parseInt(m[2]);let d=k.innerText.match(/~(\d+)\s*dni/);return d?parseInt(d[1])*1440:0;};
+    let minPob=k=>{let m=k.innerText.match(/~([0-9]+)h[ ]*([0-9]+)m/);if(m)return parseInt(m[1])*60+parseInt(m[2]);let d=k.innerText.match(/~([0-9]+)[ ]*dni/);return d?parseInt(d[1])*1440:0;};
     karty.sort((a,b)=>{
       if(trybSort==='pobyt') return minPob(b)-minPob(a);
-      if(trybSort==='data') return ((a.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9999'])[0]).localeCompare((b.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9999'])[0]);
-      if(trybSort==='miasto') return (a.querySelector('b')?.innerText||'').replace(/^.*?➔\s*/,'').localeCompare((b.querySelector('b')?.innerText||'').replace(/^.*?➔\s*/,''),'pl');
-      return parseInt((a.innerText.match(/(\d+)\s*zł/)||[0,99999])[1])-parseInt((b.innerText.match(/(\d+)\s*zł/)||[0,99999])[1]);
+      if(trybSort==='data') return ((a.innerText.match(/20[0-9]{2}-[0-9]{2}-[0-9]{2}/)||['9999'])[0]).localeCompare((b.innerText.match(/20[0-9]{2}-[0-9]{2}-[0-9]{2}/)||['9999'])[0]);
+      if(trybSort==='miasto') return (a.querySelectorAll('b')[1]?.innerText||'').localeCompare(b.querySelectorAll('b')[1]?.innerText||'','pl');
+      return parseInt((a.innerText.match(/([0-9]+)[ ]*zł/)||[0,99999])[1])-parseInt((b.innerText.match(/([0-9]+)[ ]*zł/)||[0,99999])[1]);
     });
     let seen=new Set();
     karty.forEach(k=>{
       kontener.appendChild(k);
       if(trybSort==='pobyt'){
-        let cel=(k.innerText.match(/➔\s*([^\n(]+)/)||['',''])[1].trim();
-        let dt=(k.innerText.match(/(20\d{2}-\d{2}-\d{2})/)||['',''])[1];
+        let cel=(k.querySelectorAll('b')[1]?.innerText||'').trim();
+        let dt=(k.innerText.match(/(20[0-9]{2}-[0-9]{2}-[0-9]{2})/)||['',''])[1];
         let kl=cel+'_'+dt.slice(0,8)+Math.floor(parseInt(dt.slice(8,10)||'1')/5);
         if(seen.has(kl)) k.style.display='none'; else seen.add(kl);
       }
     });
-  });
-};
-window._oldSortujKarty = function(trybSort){
-  document.querySelectorAll('.sekcja-box').forEach(sec=>{
-    let karty=[...sec.querySelectorAll('.karta')];
-    if(!karty.length) return;
-    let kontener=karty[0].parentElement;
-    karty.sort((a,b)=>{
-      if(trybSort==='data'){
-        let da=(a.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9999'])[0];
-        let db=(b.innerText.match(/20\d{2}-\d{2}-\d{2}/)||['9999'])[0];
-        return da.localeCompare(db);
-      }
-      if(trybSort==='miasto'){
-        let ma=(a.querySelector('b')?.innerText||'').replace(/^.*?➔\s*/,'');
-        let mb=(b.querySelector('b')?.innerText||'').replace(/^.*?➔\s*/,'');
-        return ma.localeCompare(mb,'pl');
-      }
-      let ca=parseInt((a.innerText.match(/(\d+)\s*zł/)||[0,99999])[1]);
-      let cb=parseInt((b.innerText.match(/(\d+)\s*zł/)||[0,99999])[1]);
-      return ca-cb;
-    });
-    karty.forEach(k=>kontener.appendChild(k));
   });
 };
 window.filtrujSekcje = function(kat, btn){let hb=document.getElementById('histBox');if(hb)hb.style.display='none';
