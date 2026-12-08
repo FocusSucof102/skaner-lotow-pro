@@ -86,7 +86,7 @@ def sprawdz_komendy():
         txt = (msg.get("text") or "").strip()
         cmd = txt.lower()
 
-        if cmd in ["/status", "/tokeny", "status"]:
+        if cmd in ["/status", "/tokeny", "status", "📊 status"]:
             s = pobierz_saldo_tokenow()
             wyslij_odp(
                 f"✅ <b>System aktywny w chmurze!</b>\n"
