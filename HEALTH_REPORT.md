@@ -1,7 +1,7 @@
 # 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)
-- **Data audytu:** 2026-12-12 20:04:29
+- **Data audytu:** 2026-12-12 20:08:52
 - **Nadzór AI (Gemini):** 🟢 AKTYWNY
-- **Status ogólny:** 🟢 SPRAWNY (100% modułów OK)
+- **Status ogólny:** 🔴 WYMAGA UWAGI
 
 ## Wykonane naprawy automatyczne:
 - Brak usterek do naprawy.
@@ -12,7 +12,6 @@
 - ✅ __init__.py: składnia Python OK.
 - ✅ api_client.py: składnia Python OK.
 - ✅ auto_weekly_scan.py: składnia Python OK.
-- ✅ calendar_sync.py: składnia Python OK.
 - ✅ config.py: składnia Python OK.
 - ✅ emergency_kit.py: składnia Python OK.
 - ✅ geo_data.py: składnia Python OK.
@@ -29,5 +28,6 @@
 - ✅ ui_template.py: składnia Python OK.
 - ✅ verify_realism.py: składnia Python OK.
 - ✅ web_app.py: składnia Python OK.
-- ✅ Test E2E API: aktywna pula 749 kredytów SerpApi (loty gotowe).
+- ✅ Test E2E API: aktywna pula 742 kredytów SerpApi (loty gotowe).
 - ✅ Test E2E Logistyka: funkcje obliczeń czasu i audytu zweryfikowane.
+- ❌ calendar_sync.py: błąd składni -> Sorry: IndentationError: expected an indented block after 'if' statement on line 107 (calendar_sync.py, line 108)

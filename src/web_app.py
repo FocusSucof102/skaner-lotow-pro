@@ -337,7 +337,7 @@ class Handler(BaseHTTPRequestHandler):
             threading.Thread(target=wykonaj_skan, args=(body,), daemon=True).start()
             self.send_response(200); self.end_headers(); self.wfile.write(b"OK")
         elif self.path == "/stop":
-            STAN["stop"] = True; self.send_response(200); self.end_headers(); self.wfile.write(b"OK")
+            STAN["stop"] = True; STAN["szuka"] = False; STAN["postep"] = "⏹ Przerwano skanowanie."; self.send_response(200); self.end_headers(); self.wfile.write(b"OK")
         elif self.path == "/api/historia/wczytaj":
             hid = str(body.get("id",""))
             it = next((x for x in (json.load(open(HISTORIA_FILE, encoding="utf-8")) if os.path.exists(HISTORIA_FILE) else []) if str(x.get("id"))==hid), None)

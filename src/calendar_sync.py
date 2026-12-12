@@ -104,7 +104,9 @@ def generuj_okna(wybrane_miesiace=None):
         d1, d2, d3, d4 = d, d + timedelta(days=1), d + timedelta(days=2), d + timedelta(days=3)
         s1, s2, s3, s4 = d1.isoformat(), d2.isoformat(), d3.isoformat(), d4.isoformat()
 
-        if wybrane_miesiace and "ALL" not in wybrane_miesiace:
+        if wybrane_miesiace is not None and len(wybrane_miesiace) == 0:
+        return [], [], [], {}
+    if wybrane_miesiace and "ALL" not in wybrane_miesiace:
             if "3M" in wybrane_miesiace and (d1 - start).days > 92: break
             if "6M" in wybrane_miesiace and (d1 - start).days > 184: break
             if "3M" not in wybrane_miesiace and "6M" not in wybrane_miesiace and s1[:7] not in wybrane_miesiace:

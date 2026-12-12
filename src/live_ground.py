@@ -126,7 +126,7 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odsw
         return opis, dt_dep_real.strftime("%Y-%m-%d %H:%M"), dt_arr_real.strftime("%Y-%m-%d %H:%M")
 
     try:
-        res1 = _zapytaj_kierunek(orig, dest, wylot_iso, "05:55")
+        res1 = _zapytaj_kierunek(orig, dest, wylot_iso, "06:30")
         res2 = _zapytaj_kierunek(dest, orig, powrot_iso, "14:30")
         if not res1 or not res2:
             return None
