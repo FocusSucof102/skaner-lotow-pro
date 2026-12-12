@@ -1,5 +1,5 @@
 # 🛡️ Raport Strażnika Jakości & AI (`health_guard.py`)
-- **Data audytu:** 2026-12-12 20:08:52
+- **Data audytu:** 2026-12-12 20:09:38
 - **Nadzór AI (Gemini):** 🟢 AKTYWNY
 - **Status ogólny:** 🔴 WYMAGA UWAGI
 
