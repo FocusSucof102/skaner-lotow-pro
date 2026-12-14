@@ -41,7 +41,9 @@ def wyslij_odp(tekst, z_przyciskiem=False):
 def wyslij_zrzut_kodu():
     import glob, subprocess
     BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    out = os.path.join(BASE_DIR, "pelny_zrzut_projektu.txt")
+    from datetime import datetime as _dt
+    fname = f"loty_pro_pelny_zrzut_{_dt.now().strftime('%Y-%m-%d_%H%M')}.txt"
+    out = os.path.join(BASE_DIR, fname)
     with open(out, "w", encoding="utf-8") as f:
         f.write("=== OSTATNIE ZMIANY (GIT LOG) ===\n")
         f.write(subprocess.getoutput(f"git -C {BASE_DIR} log -n 20 --oneline") + "\n\n")
@@ -56,6 +58,8 @@ def wyslij_zrzut_kodu():
             f.write(open(idx, encoding="utf-8").read()[:4000] + "\n")
     u = "https://api." + "telegram.org/bot" + TG_TOKEN + "/sendDocument"
     kb = json.dumps({"keyboard": [[{"text": "📊 Status"}, {"text": "🌐 Raport"}], [{"text": "🔍 Skanuj"}, {"text": "⏹ Stop Skan"}], [{"text": "📦 Zrzut kodu (.txt)"}, {"text": "🧪 Audyt danych"}]], "resize_keyboard": True})
+    try: import shutil; shutil.copy2(out, "/storage/emulated/0/Download/" + fname)
+    except Exception: pass
     with open(out, "rb") as doc:
         requests.post(u, data={"chat_id": TG_CHAT_ID, "caption": "📦 Pełny zrzut kodu i historii zmian (bez kluczy API)", "reply_markup": kb}, files={"document": doc}, timeout=30)
 
