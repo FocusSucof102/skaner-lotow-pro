@@ -51,19 +51,26 @@ def pobierz_pociag_live(klucz_miasta, wylot_iso, powrot_iso):
 
 def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odswiezenie=True):
     """Pobiera prawdziwy rozklad jazdy (autobus vs pociag) przez SerpApi Google Maps Transit i przelicza wszystkie dane."""
+    import re as _re
     s = str(cel_opis or "").upper()
-    kl = next((k for k in CELE_TRANSIT if k in s), "PRAG")
+    miasto_czyste = str(cel_opis or "").split("—")[0].split("(")[0].strip()
+    city_slug = _re.sub(r"[^A-Z0-9]+", "_", miasto_czyste.upper()).strip("_") or "MIASTO"
+    kl = next((k for k in CELE_TRANSIT if k in s), city_slug)
     czy_bus = ("AUTOBUS" in s or "FLIX" in s)
     cache = _wczytaj_cache()
     ck = f"SERP3_{'BUS' if czy_bus else 'TRN'}_{kl}_{wylot_iso}_{powrot_iso}"
     if not wymus_odswiezenie and ck in cache and cache[ck].get("dane") and (time.time() - float(cache[ck].get("ts", 0))) < 604800:
         return cache[ck]["dane"]
 
-    tr_bazowa = next((t for t in TRASY_LADOWE_WRO if kl in t[0].upper() and (("autobus" in t[0].lower()) == czy_bus)), TRASY_LADOWE_WRO[0])
-    cena_realna = TARYFY_REALNE_2STR.get((kl, czy_bus), int(tr_bazowa[3]))
-    dest_m = tr_bazowa[7]
+    tr_bazowa = next((t for t in TRASY_LADOWE_WRO if kl in t[0].upper() and (("autobus" in t[0].lower()) == czy_bus)), None)
+    cena_realna = TARYFY_REALNE_2STR.get((kl, czy_bus), int(tr_bazowa[3]) if tr_bazowa else (220 if czy_bus else 260))
+    dest_m = tr_bazowa[7] if tr_bazowa else miasto_czyste
 
-    st_p, cel_p, st_b, cel_b = CELE_TRANSIT[kl]
+    if kl in CELE_TRANSIT:
+        st_p, cel_p, st_b, cel_b = CELE_TRANSIT[kl]
+    else:
+        st_p, cel_p = "Wrocław Główny, Poland", f"{miasto_czyste} Central Station"
+        st_b, cel_b = "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", f"{miasto_czyste} Bus Station" 
     orig = st_b if czy_bus else st_p
     dest = cel_b if czy_bus else cel_p
     klucz_api = pobierz_aktywny_klucz()

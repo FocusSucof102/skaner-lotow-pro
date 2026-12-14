@@ -226,7 +226,7 @@ def wykonaj_skan(p):
                         godz_pow = item_l[9] if len(item_l) > 9 else 'wg rozkładu'
                         peron_info = item_l[10] if len(item_l) > 10 else ''
                         if cf_low != "all" and cf_low not in cel_l.lower(): continue
-                        kl_m = next((k for k in ("PRAG","DREZN","BERLIN","WIED","BUDAP") if k in cel_l.upper()), "")
+                        kl_m = next((k for k in ("PRAG","DREZN","BERLIN","WIED","BUDAP") if k in cel_l.upper()), cel_l.split("—")[0].split("(")[0].strip().upper())
                         czy_bus_trasa = ("autobus" in cel_l.lower())
                         live_info = pobierz_flixbus_live(kl_m, w, pw) if czy_bus_trasa else pobierz_pociag_live(kl_m, w, pw)
                         if live_info:
