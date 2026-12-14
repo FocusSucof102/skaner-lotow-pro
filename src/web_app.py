@@ -139,7 +139,7 @@ def wykonaj_skan(p):
     for _proba in range(2):
         try:
             STAN["szuka"], STAN["stop"], STAN["procent"] = True, False, 2
-            wyb_m = p.get("miesiace", ["ALL"])
+            wyb_m = p.get("miesiace") or ["3M"]
             wd, wc, wr, wyd = generuj_okna(wyb_m)
             tryb = p.get("tryb", "3")
             lotniska = sorted(p.get("lotniska", ["WRO"]), key=lambda x: DYSTANS_OD_WRO.get(x, 999))
