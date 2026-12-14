@@ -56,7 +56,7 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odsw
     czy_bus = ("AUTOBUS" in s or "FLIX" in s)
     cache = _wczytaj_cache()
     ck = f"SERP3_{'BUS' if czy_bus else 'TRN'}_{kl}_{wylot_iso}_{powrot_iso}"
-    if not wymus_odswiezenie and ck in cache and cache[ck].get("dane"):
+    if not wymus_odswiezenie and ck in cache and cache[ck].get("dane") and (time.time() - float(cache[ck].get("ts", 0))) < 604800:
         return cache[ck]["dane"]
 
     tr_bazowa = next((t for t in TRASY_LADOWE_WRO if kl in t[0].upper() and (("autobus" in t[0].lower()) == czy_bus)), TRASY_LADOWE_WRO[0])
@@ -80,6 +80,8 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odsw
             "hl": "pl", "api_key": klucz_api
         }
         r = requests.get(API_URL, params=params, timeout=20).json()
+        try: open(os.path.join(BASE_DIR, "last_ground_raw.json"), "w", encoding="utf-8").write(json.dumps(r, ensure_ascii=False, indent=2))
+        except Exception: pass
         trasy = r.get("directions") or []
         if not trasy:
             return None
@@ -91,7 +93,8 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odsw
                 pasujace.append(t)
             elif not czy_bus and ("pkp" in txt_t or "kolej" in txt_t or "pociąg" in txt_t or "ec" in txt_t or "ic" in txt_t or "rail" in txt_t):
                 pasujace.append(t)
-        t0 = sorted(pasujace or trasy, key=lambda x: int(x.get("duration") or 999999))[0]
+        bezp = [t for t in (pasujace or trasy) if len([k for k in (t.get("trips") or t.get("steps") or []) if k.get("transit_details") or k.get("travel_mode") == "TRANSIT"]) <= 1]
+        t0 = sorted(bezp or pasujace or trasy, key=lambda x: int(x.get("duration") or 999999))[0]
         dur_sec = int(t0.get("duration") or 15600)
         czas_txt = t0.get("formatted_duration") or f"{dur_sec//3600}h {(dur_sec%3600)//60:02d}m"
         kroki = t0.get("trips") or t0.get("steps") or []
