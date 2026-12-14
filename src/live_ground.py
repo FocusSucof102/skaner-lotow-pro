@@ -139,7 +139,7 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odsw
                 d_a = (kr_a[0].get("departure_time") or {}).get("text") or ""
                 a_a = (kr_a[-1].get("arrival_time") or {}).get("text") or ""
                 if d_a and a_a: alt_list.append(f"{d_a[:5]}➔{a_a[:5]}")
-        alt_txt = f" | Alt: {", ".join(alt_list)}" if alt_list else ""
+        alt_txt = (" | Alt: " + ", ".join(alt_list)) if alt_list else ""
         opis = f"{h_dep_clean} ➔ {arr_t[:5]}{plus_d} ({op_linie}, {czas_txt}){alt_txt}" 
         return opis, dt_dep_real.strftime("%Y-%m-%d %H:%M"), dt_arr_real.strftime("%Y-%m-%d %H:%M")
 
