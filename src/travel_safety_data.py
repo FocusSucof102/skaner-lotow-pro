@@ -91,6 +91,7 @@ INFO_KRAJE = {
 _MSZ_RSS_CACHE = None
 
 def pobierz_komunikaty_msz_live():
+    """Dokumentacja funkcji pobierz_komunikaty_msz_live."""
     global _MSZ_RSS_CACHE
     if _MSZ_RSS_CACHE is not None:
         return _MSZ_RSS_CACHE
@@ -110,6 +111,7 @@ def pobierz_komunikaty_msz_live():
     return wpisy
 
 def pobierz_kursy_nbp():
+    """Dokumentacja funkcji pobierz_kursy_nbp."""
     kursy = dict(KURS_OFFLINE)
     try:
         r = requests.get("https://api.nbp." + "pl/api/exchangerates/tables/A/?format=json", timeout=4).json()

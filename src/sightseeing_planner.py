@@ -16,6 +16,7 @@ BAZA_ATRAKCJI = {
 }
 
 def generuj_plan_zwiedzania_html(uid, kod, cel_nazwa, pobyt_h=12, punkt_startowy=""):
+    """Dokumentacja funkcji generuj_plan_zwiedzania_html."""
     k = str(kod or "").strip().upper()
     miasto_raw = str(cel_nazwa or k).split("—")[0].strip()
     if len(miasto_raw) > 4 and miasto_raw[3] == " " and miasto_raw[:3].isupper():

@@ -103,16 +103,14 @@ def generuj_okna(wybrane_miesiace=None):
     while d <= koniec - timedelta(days=3):
         d1, d2, d3, d4 = d, d + timedelta(days=1), d + timedelta(days=2), d + timedelta(days=3)
         s1, s2, s3, s4 = d1.isoformat(), d2.isoformat(), d3.isoformat(), d4.isoformat()
-
         if wybrane_miesiace is not None and len(wybrane_miesiace) == 0:
-        return [], [], [], {}
-    if wybrane_miesiace and "ALL" not in wybrane_miesiace:
+            return [], [], [], {}
+        if wybrane_miesiace and "ALL" not in wybrane_miesiace:
             if "3M" in wybrane_miesiace and (d1 - start).days > 92: break
             if "6M" in wybrane_miesiace and (d1 - start).days > 184: break
             if "3M" not in wybrane_miesiace and "6M" not in wybrane_miesiace and s1[:7] not in wybrane_miesiace:
                 d += timedelta(days=1)
                 continue
-
         po_nocce = ((d1 - kotwica).days % 8 == 4) and (s1 not in nadpisania)
         if mapa[s1] == "WOLNE" and mapa[s2] == "WOLNE" and mapa[s3] == "WOLNE":
             gw1 = "16,23" if po_nocce else "05,23"
@@ -121,24 +119,21 @@ def generuj_okna(wybrane_miesiace=None):
                 w_dlugie.append((s2, s4, "05,13", "05,18", "D2 rano -> D4 (powrót do 18:00)"))
             else:
                 w_dlugie.append((s1, s3, gw1, "05,18", "D1 -> D3 (powrót do 18:00)"))
-
             if po_nocce:
                 w_cb.append((s1, s2, "17,23", "05,11", "CB: D1 wieczór -> D2 rano"))
             else:
                 w_cb.append((s1, s1, "05,10", "18,23", "CB: D1 rano -> wieczór"))
                 w_cb.append((s1, s2, "05,10", "05,11", "CB: D1 rano -> D2 rano"))
-            w_cb.append((s2, s2, "05,10", "18,23", "CB: D2 rano -> wieczór"))
-            w_cb.append((s2, s3, "05,10", "05,11", "CB: D2 rano -> D3 rano"))
+                w_cb.append((s2, s2, "05,10", "18,23", "CB: D2 rano -> wieczór"))
+                w_cb.append((s2, s3, "05,10", "05,11", "CB: D2 rano -> D3 rano"))
             if mapa[s4] == "WOLNE":
                 w_cb.append((s3, s3, "05,10", "18,23", "CB: D3 rano -> wieczór"))
                 w_cb.append((s3, s4, "05,10", "05,11", "CB: D3 rano -> D4 rano"))
-
             d += timedelta(days=4 if mapa[s4] == "WOLNE" else 3)
             continue
-        elif mapa[s1] == "PRACA" and ((d1 - kotwica).days % 8 == 0):
+        elif mapa[s1] == "PRACA" and ((d - kotwica).days % 8 == 0):
             w_rob.append((s1, s4, None, None, "DNI ROBOCZE"))
         d += timedelta(days=1)
-
     return w_dlugie, w_cb, w_rob, wydarzenia
 
 def generuj_okna_wakacyjne(wybrane_miesiace=None):

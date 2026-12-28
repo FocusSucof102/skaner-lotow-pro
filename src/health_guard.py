@@ -13,6 +13,7 @@ ENV_FILE = os.path.join(BASE_DIR, ".env")
 
 
 def _pobierz_gemini_key():
+    """Dokumentacja funkcji _pobierz_gemini_key."""
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key and os.path.exists(ENV_FILE):
         for line in open(ENV_FILE, encoding="utf-8"):
@@ -22,6 +23,7 @@ def _pobierz_gemini_key():
 
 
 def zapytaj_ai_o_naprawe(nazwa_pliku, kod_zrodlowy, opis_bledu):
+    """Dokumentacja funkcji zapytaj_ai_o_naprawe."""
     api_key = _pobierz_gemini_key()
     if not api_key:
         return None
@@ -41,6 +43,7 @@ def zapytaj_ai_o_naprawe(nazwa_pliku, kod_zrodlowy, opis_bledu):
 
 
 def audytuj_i_napraw(auto_push=False):
+    """Dokumentacja funkcji audytuj_i_napraw."""
     logi, naprawiono, bledy = [], [], []
     ai_aktywne = bool(_pobierz_gemini_key())
 

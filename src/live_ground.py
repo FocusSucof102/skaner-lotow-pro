@@ -10,11 +10,11 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GROUND_CACHE = os.path.join(BASE_DIR, "baza_ladowe.json")
 
 CELE_TRANSIT = {
-    "PRAG": ("Wrocław Główny, Poland", "Praha hlavní nádraží, Czechia", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "ÚAN Florenc, Praha, Czechia"),
-    "DREZN": ("Wrocław Główny, Poland", "Dresden Hauptbahnhof, Germany", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Dresden Bayrische Straße, Germany"),
-    "BERLIN": ("Wrocław Główny, Poland", "Berlin Hauptbahnhof, Germany", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Berlin ZOB, Germany"),
-    "WIED": ("Wrocław Główny, Poland", "Wien Hauptbahnhof, Austria", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Vienna International Busterminal Erdberg, Austria"),
-    "BUDAP": ("Wrocław Główny, Poland", "Budapest-Nyugati, Hungary", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Budapest Népliget, Hungary"),
+    "PRAG": ("Wrocław Główny, Poland", "Praha hlavní nádraží, Wilsonova, Praha 1, Czechia", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "ÚAN Florenc, Křižíkova 2110/2b, 186 00 Praha 8, Czechia"),
+    "DREZN": ("Wrocław Główny, Poland", "Dresden Hauptbahnhof, Wiener Platz 4, Dresden, Germany", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Dresden Hauptbahnhof, Bayrische Straße, Dresden, Germany"),
+    "BERLIN": ("Wrocław Główny, Poland", "Berlin Hauptbahnhof, Europaplatz 1, Berlin, Germany", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Berlin Alexanderplatz, Berlin, Germany"),
+    "WIED": ("Wrocław Główny, Poland", "Wien Hauptbahnhof, Am Hauptbahnhof 1, Wien, Austria", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Wien Hauptbahnhof, Wiedner Gürtel, Wien, Austria"),
+    "BUDAP": ("Wrocław Główny, Poland", "Budapest-Nyugati, Teréz körút 55, Budapest, Hungary", "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", "Budapest Népliget, Üllői út 131, Budapest, Hungary"),
 }
 
 # Realne taryfy bazowe 2-str. (z oplata serwisowa) dla danego miasta i srodka transportu
@@ -27,26 +27,31 @@ TARYFY_REALNE_2STR = {
 }
 
 def _wczytaj_cache():
+    """Dokumentacja funkcji _wczytaj_cache."""
     if os.path.exists(GROUND_CACHE):
         try: return json.load(open(GROUND_CACHE, encoding="utf-8"))
         except Exception: pass
     return {}
 
 def _zapisz_cache(d):
+    """Dokumentacja funkcji _zapisz_cache."""
     try:
         open(GROUND_CACHE + ".tmp", "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False))
         os.replace(GROUND_CACHE + ".tmp", GROUND_CACHE)
     except Exception: pass
 
 def pobierz_z_cache_ladowe(klucz_miasta, czy_bus, wylot_iso, powrot_iso):
+    """Dokumentacja funkcji pobierz_z_cache_ladowe."""
     cache = _wczytaj_cache()
     ck = f"SERP3_{'BUS' if czy_bus else 'TRN'}_{klucz_miasta}_{wylot_iso}_{powrot_iso}"
     return cache.get(ck, {}).get("dane")
 
 def pobierz_flixbus_live(klucz_miasta, wylot_iso, powrot_iso):
+    """Dokumentacja funkcji pobierz_flixbus_live."""
     return pobierz_z_cache_ladowe(klucz_miasta, True, wylot_iso, powrot_iso)
 
 def pobierz_pociag_live(klucz_miasta, wylot_iso, powrot_iso):
+    """Dokumentacja funkcji pobierz_pociag_live."""
     return pobierz_z_cache_ladowe(klucz_miasta, False, wylot_iso, powrot_iso)
 
 def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odswiezenie=True):
@@ -69,8 +74,8 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odsw
     if kl in CELE_TRANSIT:
         st_p, cel_p, st_b, cel_b = CELE_TRANSIT[kl]
     else:
-        st_p, cel_p = "Wrocław Główny, Poland", f"{miasto_czyste} Central Station"
-        st_b, cel_b = "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", f"{miasto_czyste} Bus Station" 
+        st_p, cel_p = "Wrocław Główny, Poland", f"{miasto_czyste} Central Station, City Center"
+        st_b, cel_b = "Wrocław, Dworzec Autobusowy, Sucha 1, Poland", f"{miasto_czyste} City Center Bus Stop, Old Town" 
     orig = st_b if czy_bus else st_p
     dest = cel_b if czy_bus else cel_p
     klucz_api = pobierz_aktywny_klucz()
@@ -100,8 +105,10 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odsw
                 pasujace.append(t)
             elif not czy_bus and ("pkp" in txt_t or "kolej" in txt_t or "pociąg" in txt_t or "ec" in txt_t or "ic" in txt_t or "rail" in txt_t):
                 pasujace.append(t)
-        bezp = [t for t in (pasujace or trasy) if len([k for k in (t.get("trips") or t.get("steps") or []) if k.get("transit_details") or k.get("travel_mode") == "TRANSIT"]) <= 1]
-        t0 = sorted(bezp or pasujace or trasy, key=lambda x: int(x.get("duration") or 999999))[0]
+        bezp = [t for t in (pasujace or trasy) if len([k for k in (t.get("trips") or t.get("steps") or []) if k.get("transit_details") or k.get("travel_mode") == "TRANSIT"]) == 1]
+        if not bezp:
+            return None
+        t0 = sorted(bezp, key=lambda x: int(x.get("duration") or 999999))[0]
         dur_sec = int(t0.get("duration") or 15600)
         czas_txt = t0.get("formatted_duration") or f"{dur_sec//3600}h {(dur_sec%3600)//60:02d}m"
         kroki = t0.get("trips") or t0.get("steps") or []
@@ -144,7 +151,7 @@ def dociagnij_rozklad_ladowy_serpapi(cel_opis, wylot_iso, powrot_iso, wymus_odsw
         return opis, dt_dep_real.strftime("%Y-%m-%d %H:%M"), dt_arr_real.strftime("%Y-%m-%d %H:%M")
 
     try:
-        res1 = _zapytaj_kierunek(orig, dest, wylot_iso, "06:30")
+        res1 = _zapytaj_kierunek(orig, dest, wylot_iso, "05:45")
         res2 = _zapytaj_kierunek(dest, orig, powrot_iso, "14:30")
         if not res1 or not res2:
             return None

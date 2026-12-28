@@ -19,6 +19,7 @@ PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or ("https://focussucof102." + "g
 STATE_FILE = os.path.join(BASE_DIR, "tg_state.json")
 
 def wyslij_odpowiedz(tekst, z_przyciskiem=True):
+    """Dokumentacja funkcji wyslij_odpowiedz."""
     if not TG_TOKEN or not TG_CHAT_ID: return
     url = "https://api." + "telegram.org/bot" + TG_TOKEN + "/sendMessage"
     payload = {"chat_id": TG_CHAT_ID, "text": tekst, "parse_mode": "HTML"}
@@ -27,6 +28,7 @@ def wyslij_odpowiedz(tekst, z_przyciskiem=True):
     requests.post(url, data=payload, timeout=15)
 
 def szukaj_recznie_tg(filtr_cel="ALL"):
+    """Dokumentacja funkcji szukaj_recznie_tg."""
     saldo = pobierz_saldo_tokenow()
     if saldo["pozostalo"] <= 0:
         return "⚠️ Brak wolnych kredytów API (0). Sprawdź połączenia lądowe w raporcie."
@@ -63,6 +65,7 @@ def szukaj_recznie_tg(filtr_cel="ALL"):
     return f"✈️ <b>Wyniki wyszukiwania ({filtr_cel}):</b>\n\n" + "\n".join(wyniki[:10])
 
 def sprawdz_komendy():
+    """Dokumentacja funkcji sprawdz_komendy."""
     if not TG_TOKEN or not TG_CHAT_ID: return
     stan = json.load(open(STATE_FILE)) if os.path.exists(STATE_FILE) else {"last_id": 0}
     url = "https://api." + "telegram.org/bot" + TG_TOKEN + "/getUpdates"

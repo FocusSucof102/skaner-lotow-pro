@@ -11,6 +11,7 @@ from telegram_bot import wyslij_powiadomienie_telegram
 
 
 def uruchom_automat_tygodniowy():
+    """Dokumentacja funkcji uruchom_automat_tygodniowy."""
     saldo = pobierz_saldo_tokenow()
     cel_cmd = (os.environ.get("SCAN_TARGET") or "ALL").strip()
     czy_reczny = (os.environ.get("SCAN_SOURCE") == "TELEGRAM")

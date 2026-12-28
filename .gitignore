@@ -8,3 +8,9 @@ pelny_zrzut_projektu.txt
 
 historia_skanow.json
 tg_offset.txt
+
+tg_config.json
+credentials.json
+token.json
+*.bak
+*.tmp

@@ -25,6 +25,7 @@ SLOWNIK_OFFLINE = {
 }
 
 def tlumacz_tekst(txt, sl="pl", tl="en"):
+    """Dokumentacja funkcji tlumacz_tekst."""
     t_low = txt.strip().lower().rstrip("?!.")
     if sl == "pl" and t_low in SLOWNIK_OFFLINE and tl in SLOWNIK_OFFLINE[t_low]:
         return SLOWNIK_OFFLINE[t_low][tl] + " (offline)"

@@ -140,7 +140,7 @@ TRANSFERY_MIASTA = {
 TRASY_LADOWE_WRO = [
     ("Drezno (DE) — Autobus", "🇩🇪", 3.8, 215, "FlixBus bezp. (Wrocław MDA -> Dresden Hbf Bayrische Str.)", "https://flixbus.pl", "Dresden Hbf", "DE", "06:40 ➔ 10:25 lub 09:15 ➔ 13:00 (FlixBus bezp.)", "16:45 ➔ 20:30 lub 18:30 ➔ 22:15 (FlixBus bezp.)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
     ("Drezno (DE) — Pociąg", "🇩🇪", 3.4, 215, "KD D99 + Trilex RE1 (Wrocław Gł. -> Zgorzelec -> Dresden Hbf)", "https://kolejedolnoslaskie.pl", "Dresden Hbf", "DE", "06:45 ➔ 10:08 lub 14:45 ➔ 18:08 (KD D99 / RE1)", "17:50 ➔ 21:15 (RE1 / KD D99)", "Wrocław Główny • Peron I / II (tory 1–4) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>"),
-    ("Praga (CZ) — Autobus", "🇨🇿", 4.5, 210, "FlixBus bezp. (Wrocław MDA -> Praha Florenc)", "https://flixbus.pl", "Praha Florenc", "CZ", "06:50 ➔ 11:10 lub 09:30 ➔ 14:00 (FlixBus bezp.)", "15:00 ➔ 19:20 lub 17:30 ➔ 22:00 (FlixBus bezp.)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
+    ("Praga (CZ) — Autobus", "🇨🇿", 4.5, 210, "FlixBus bezp. (Wrocław MDA -> Praha Florenc)", "https://flixbus.pl", "Praha Florenc", "CZ", "06:00 ➔ 10:40 lub 06:50 ➔ 11:10 (FlixBus bezp.)", "15:00 ➔ 19:20 lub 17:30 ➔ 22:00 (FlixBus bezp.)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
     ("Praga (CZ) — Pociąg", "🇨🇿", 4.5, 245, "KD D26 + ČD Ex (Wrocław Gł. -> Lichkov -> Praha hl.n.)", "https://kolejedolnoslaskie.pl", "Praha hl.n.", "CZ", "06:18 ➔ 10:48 lub 14:18 ➔ 18:48 (KD D26 / ČD Ex)", "17:12 ➔ 21:42 (ČD Ex / KD D26)", "Wrocław Główny • Peron II / III (tory 3–6) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>"),
     ("Berlin (DE) — Autobus", "🇩🇪", 4.3, 225, "FlixBus bezp. (Wrocław MDA -> Berlin ZOB / BER)", "https://flixbus.pl", "Berlin ZOB", "DE", "07:30 ➔ 11:50 lub 10:00 ➔ 14:20 (FlixBus bezp.)", "17:30 ➔ 21:50 (FlixBus bezp.)", "Dworzec Wrocław MDA (Wroclavia, poziom -2) • Stanowiska 1–6"),
     ("Berlin (DE) — Pociąg", "🇩🇪", 4.0, 285, "PKP Intercity EC 57 / EC 59 Wawel (Wrocław Gł. -> Berlin Hbf)", "https://intercity.pl", "Berlin Hbf", "DE", "07:10 ➔ 11:12 (EC 57 Wawel) / 15:10 ➔ 19:12 (EC 59)", "16:48 ➔ 20:50 (EC 56 Wawel)", "Wrocław Główny • Peron II / III (tory 3–6) • <a href='https://portalpasazera.pl' target='_blank'>Tablica PKP ↗</a>"),
@@ -150,6 +150,7 @@ TRASY_LADOWE_WRO = [
 ]
 
 def logo_przewoznika(linia, cel=""):
+    """Dokumentacja funkcji logo_przewoznika."""
     s = (str(linia) + " " + str(cel)).lower()
     if "flixbus" in s:
         svg = "<svg width='32' height='22' viewBox='0 0 32 22' style='border-radius:4px'><rect width='32' height='22' fill='#73d700'/><text x='16' y='10' font-size='7.5' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>FLIX</text><text x='16' y='18.5' font-size='7.5' font-weight='900' fill='#fff' text-anchor='middle' font-family='sans-serif'>BUS</text></svg>"
@@ -239,6 +240,7 @@ COORDS_MIAST = {
 _METEO_CACHE = {}
 
 def szacuj_pogode(kod_lub_cel, wylot, powrot=None):
+    """Dokumentacja funkcji szacuj_pogode."""
     import requests
     from datetime import date
     k = str(kod_lub_cel or "").strip().upper()
@@ -299,7 +301,8 @@ KOLEO_STACJE = {
     "WAW": "warszawa-centralna"
 }
 
-def generuj_link_ladowy(cel_lub_kod, w, pw=""):
+def generuj_link_ladowy(cel_lub_kod, w, pw="", po_nocce=False):
+    """Dokumentacja funkcji generuj_link_ladowy."""
     import urllib.parse
     s = str(cel_lub_kod or "").upper()
     kl = next((k for k in ("PRAG","DREZN","BERLIN","WIED","BUDAP","KTW","POZ","KRK","WAW") if k in s), "")
@@ -318,4 +321,5 @@ def generuj_link_ladowy(cel_lub_kod, w, pw=""):
         return ("https://shop.flixbus." + f"pl/search?departureCity={dep_id}&arrivalCity={arr_id}&route={route_q}&rideDate={d1}&backRideDate={d2}&adult=1&_locale=pl")
     st_cel = KOLEO_STACJE.get(kl, "praha-hlavni-nadrazi")
     d1_k = f"{w[8:10]}-{w[5:7]}-{w[0:4]}"
-    return ("https://koleo." + f"pl/rozklad-pkp/wroclaw-glowny/{st_cel}/{d1_k}_06:00/all/all")
+    godz_start = "16:00" if po_nocce else "06:00"
+    return ("https://koleo." + f"pl/rozklad-pkp/wroclaw-glowny/{st_cel}/{d1_k}_{godz_start}/all/all")

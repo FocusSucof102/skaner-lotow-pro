@@ -15,10 +15,11 @@ from config import API_KEY, API_KEYS, API_URL, ACCOUNT_URL, CACHE_FILE, LIMIT_MI
 
 
 def pobierz_aktywny_klucz():
+    """Dokumentacja funkcji pobierz_aktywny_klucz."""
     klucze = zaladuj_klucze_serpapi()
     for k in klucze:
         try:
-            r = requests.get("https://serpapi." + "com/account.json", params={"api_key": k}, timeout=8).json()
+            r = requests.get(ACCOUNT_URL, params={"api_key": k}, timeout=8).json()
             if int(r.get("plan_searches_left", 0) or 0) > 0:
                 return k
         except Exception:
@@ -26,11 +27,12 @@ def pobierz_aktywny_klucz():
     return klucze[0] if klucze else ""
 
 def pobierz_saldo_tokenow():
+    """Dokumentacja funkcji pobierz_saldo_tokenow."""
     klucze = zaladuj_klucze_serpapi()
     suma_poz, suma_uz, suma_lim = 0, 0, 0
     for k in klucze:
         try:
-            r = requests.get("https://serpapi." + "com/account.json", params={"api_key": k}, timeout=10).json()
+            r = requests.get(ACCOUNT_URL, params={"api_key": k}, timeout=10).json()
             poz = int(r.get("plan_searches_left", 0) or 0)
             lim = int(r.get("searches_per_month", 250) or 250)
             suma_poz += poz
@@ -163,6 +165,7 @@ def oblicz_budzet_tokenow(odblokuj_rezerwe=False):
 
 
 def oszacuj_koszt_skanu(lotniska, miesiace, tryb="3", stops=1, max_r=150, cel="ALL", odblokuj=False, samoloty=True):
+    """Dokumentacja funkcji oszacuj_koszt_skanu."""
     if not samoloty:
         b = oblicz_budzet_tokenow(odblokuj)
         return {"ok": True, "okna_razem": 0, "z_cache": 0, "nowe_zapytania": 0, "szac_koszt": 0, "szac_sek": 1, "wolne": b["wolne"], "etykieta": b["etykieta"], "wystarczy": True}

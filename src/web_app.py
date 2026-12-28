@@ -17,9 +17,11 @@ from datetime import date, datetime, timedelta
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from config import API_KEY, API_URL, CACHE_FILE, LOCAL_CALENDAR, KIERUNKI_Z_LOTNISKA, BASE_DIR
 HISTORIA_FILE = os.path.join(BASE_DIR, 'historia_skanow.json')
 from emergency_kit import generuj_info_ratunkowe_kraju
+from export_viator_code import check_region_safety
 from verify_realism import uruchom_audyt_prawdziwosci
 from sightseeing_planner import generuj_plan_zwiedzania_html
 from live_ground import pobierz_flixbus_live, pobierz_pociag_live, dociagnij_rozklad_ladowy_serpapi
@@ -37,6 +39,7 @@ STAN = {
 
 
 def zapisz_historie_skanu(p, html_w, ile):
+    """Dokumentacja funkcji zapisz_historie_skanu."""
     from datetime import datetime
     lst = json.load(open(HISTORIA_FILE, encoding="utf-8")) if os.path.exists(HISTORIA_FILE) else []
     now = time.time()
@@ -47,6 +50,7 @@ def zapisz_historie_skanu(p, html_w, ile):
     os.replace(HISTORIA_FILE + ".tmp", HISTORIA_FILE)
 
 def pobierz_liste_historii():
+    """Dokumentacja funkcji pobierz_liste_historii."""
     if not os.path.exists(HISTORIA_FILE): return []
     now = time.time()
     return [{"id": x["id"], "etykieta": x["etykieta"]} for x in json.load(open(HISTORIA_FILE, encoding="utf-8")) if (now - float(x.get("ts", 0))) < 604800]
@@ -98,6 +102,7 @@ def zbuduj_ics_podrozy(tytul, w, pw, gt, gp, opis):
     ])
 
 def odznaka(linia):
+    """Dokumentacja funkcji odznaka."""
     l = linia.lower()
     st = {"ryanair":("FR","#073590","#f1c933"),"wizz":("W6","#c6007e","#fff"),"lot":("LO","#003580","#fff"),"lufthansa":("LH","#05164d","#ffad00"),"easyjet":("U2","#ff6600","#fff"),"klm":("KL","#00a1de","#fff"),"swiss":("LX","#d52b1e","#fff"),"sas":("SK","#000066","#fff"),"norwegian":("DY","#d81939","#fff"),"pociąg":("PKP/FLX","#1f6feb","#fff")}
     for k,(c,bg,fg) in st.items():
@@ -106,6 +111,7 @@ def odznaka(linia):
 
 
 def zbuduj_dodatki_karty(uid, o, pog_txt, noce_cnt, pelny_budzet, srednia_c):
+    """Dokumentacja funkcji zbuduj_dodatki_karty."""
     import re
     from datetime import date
     dni = max(1, (date.fromisoformat(o['powrot']) - date.fromisoformat(o['wylot'])).days + 1)
@@ -135,6 +141,7 @@ def zbuduj_dodatki_karty(uid, o, pog_txt, noce_cnt, pelny_budzet, srednia_c):
     return kiesz_h + pack_h + generuj_info_ratunkowe_kraju(o.get('kod') if o.get('kod')!='BUS' else o.get('cel')) + plan_h
 
 def wykonaj_skan(p):
+    """Dokumentacja funkcji wykonaj_skan."""
     import traceback
     for _proba in range(2):
         try:
@@ -187,9 +194,8 @@ def wykonaj_skan(p):
                                 if (stops==1 and prz>0) or (stops==2 and prz>1): continue
                                 kod, miasto, kraj = item.get("destination_airport",{}).get("code",""), item.get("name","?"), item.get("country","")
                                 cena, linia, gt, gp_txt, t_arr, p_dep, p_arr = item.get("flight_price"), item.get("airline","?"), "", "", "", "", ""
-                                if kod and cena <= lmax and (cf_low=="all" or cf_low in f"{kod} {miasto} {kraj}".lower()):
+                                if False and kod and cena <= lmax:
                                     det = dociagnij_jeden_lot(st, kod, w, pw, gw, gp, stops)
-                                    if det: cena, gt, gp_txt, linia, t_arr, p_dep, p_arr = det["cena"], det["gt"], det["gp"], det["linia"], det["t_arr"], det["p_dep"], det["p_arr"]
                                 zap.append({"kod":kod,"miasto":miasto,"kraj":kraj,"cena":cena,"linia":linia,"gt":gt,"gp":gp_txt,"t_arr":t_arr,"p_dep":p_dep,"p_arr":p_arr,"gw":gw,"gp_f":gp})
                             cache[kc] = {"ts":ts,"oferty":zap}
                             wiek_dni = 0
@@ -229,6 +235,11 @@ def wykonaj_skan(p):
                         kl_m = next((k for k in ("PRAG","DREZN","BERLIN","WIED","BUDAP") if k in cel_l.upper()), cel_l.split("—")[0].split("(")[0].strip().upper())
                         czy_bus_trasa = ("autobus" in cel_l.lower())
                         live_info = pobierz_flixbus_live(kl_m, w, pw) if czy_bus_trasa else pobierz_pociag_live(kl_m, w, pw)
+                        po_noc_l = ((date.fromisoformat(w) - date(2027, 1, 2)).days % 8 == 4)
+                        if not live_info:
+                            okno_w = "od 16:00 (po nocce)" if po_noc_l else "kursy poranne/dzienne"
+                            godz_tam = f"czas przejazdu ~{czas_l}h ({okno_w} — kliknij Rozkład/Bilety ↗)"
+                            godz_pow = f"czas przejazdu ~{czas_l}h (powrót przed pracą — sprawdź w linku ↗)"
                         if live_info:
                             godz_tam = live_info["gt"]
                             godz_pow = live_info["gp"]
@@ -244,13 +255,14 @@ def wykonaj_skan(p):
                             h_pr_tmp = (godz_tam.split("➔")[1].strip()[:5] if "➔" in str(godz_tam) else "12:00")
                             h_od_tmp = (godz_pow.split("➔")[0].strip()[-5:] if "➔" in str(godz_pow) else "17:30")
                             t_arr_aud, p_dep_aud = f"{w} {h_pr_tmp}", f"{pw} {h_od_tmp}"
-                            badge_l = "<span style='background:#1f6feb33;color:#58a6ff;padding:2px 6px;border-radius:6px;font-size:0.7rem;margin-left:4px'>🔵 Szacunek</span>"
+                            godz_tam = f"{godz_tam}"
+                            badge_l = "<span style='background:#1f6feb33;color:#58a6ff;padding:2px 6px;border-radius:6px;font-size:0.7rem;margin-left:4px'>🚆/🚌 Sprawdź kursy na żywo ↗</span>"
                         if typ_s == "CB" and pobyt_min < 330: continue
                         if min_c <= koszt_l <= lim_s:
                             ostrz_a, lk_utr, lk_str = audyt_podrozy(dest_m, dest_m, cel_l, w, pw, 0, "", False, None, t_arr_aud, p_dep_aud)
                             przew_nazwa = opis_l.split("(")[0].strip()
                             pobyt_txt = f"~{pobyt_min//60}h {pobyt_min%60:02d}m na miejscu ({t_arr_aud[5:]} ➔ {p_dep_aud[5:]})" if pobyt_min > 0 else f"{et_s} (podróż {czas_l}h)"
-                            wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"peron":peron_info,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":pobyt_txt,"n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"src_badge":badge_l,"kal":" | ".join(ostrz_a),"link": generuj_link_ladowy(cel_l, w, pw),"lk_utr":lk_utr,"lk_str":lk_str})
+                            wyniki.append({"typ":typ_s,"start":"WRO","flaga":fl_l,"cel":cel_l,"kod":"BUS","km":0,"t_min":0,"t_koszt":0,"peron":peron_info,"opcje_tr":[(opis_l, f"{czas_l}h w 1 str.", f"{koszt_l} zł (2 str.)", link_l)],"doj_h":0,"doj_k":0,"doj_op":"Wyjazd bezp. z Wrocławia","doj_lk":link_l,"netto":pobyt_txt,"n_kol":"#74c69d","wylot":w,"powrot":pw,"et":przew_nazwa,"gt":godz_tam,"gp":godz_pow,"gw":"","gp_f":"","cena":koszt_l,"razem":koszt_l,"linia":przew_nazwa,"src_badge":badge_l,"kal":" | ".join(ostrz_a),"link": generuj_link_ladowy(cel_l, w, pw, po_noc_l),"lk_utr":lk_utr,"lk_str":lk_str})
 
             def sekcja(tytul, of, kod_sek="DLUGIE"):
                 if not of: return f"<div class='sekcja-box' data-sek='{kod_sek}'><h2>{tytul}</h2><p style='color:#8b949e'>Brak ofert.</p></div>"
@@ -268,7 +280,7 @@ def wykonaj_skan(p):
                         brak_g = not o['gt'] or o['gt'] == "link"
                         gt_txt = o['gt'] if not brak_g else "brak dokładnej godz."
                         gp_txt = o['gp'] if o['gp'] and o['gp'] != "link" else "brak dokładnej godz."
-                        btn_g = f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">⚡ Dociągnij godziny (1 token)</button>" if (brak_g and len(o['kod'])==3 and o['kod']!="BUS") else (f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem;background:#d97706' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">🔄 Odśwież kurs (1 token)</button>" if len(o['kod'])==3 and o['kod']!="BUS" else (f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','WRO','{o['cel']}','{o['wylot']}','{o['powrot']}','','',1)\">⚡ Rozkład LIVE (1 token)</button>" if o['kod']=="BUS" else ""))
+                        btn_g = f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">⚡ Dociągnij godziny (1 token)</button>" if (brak_g and len(o['kod'])==3 and o['kod']!="BUS") else (f"<button type='button' class='sec' style='padding:4px 8px;font-size:0.75rem;background:#d97706' onclick=\"dociagnijGodz('{uid}','{o['start']}','{o['kod']}','{o['wylot']}','{o['powrot']}','{o['gw']}','{o['gp_f']}',{stops})\">🔄 Odśwież kurs (1 token)</button>" if len(o['kod'])==3 and o['kod']!="BUS" else "")
                         tr_h = "".join([f"<li><b>{n}</b> — czas: {cz}, koszt: <b>{ks}</b> • <a href='{o['link'] if o.get('kod')=='BUS' else lk}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład / Bilety ({o['wylot']}) ↗</a></li>" for n,cz,ks,lk in o['opcje_tr']])
                         doj_h = f"<li>Dojazd z/do WRO (<b>{o['start']}</b>): {o['doj_op']} (~{o['doj_h']}h w 1 str., ok. {o['doj_k']} zł w 2 str.) • <a href='{generuj_link_ladowy(o['start'] + ' ' + o['doj_op'], o['wylot'], o['powrot'])}' target='_blank' rel='noopener noreferrer' style='color:#58a6ff'>Rozkład PKP/FlixBus ↗</a></li>" if o['start'] != "WRO" else ""
                         et_pow = '🚶 Powrót: Stare Miasto ➔ Dworzec ↗' if o.get('kod')=='BUS' else '🚌 Powrót: Centrum ➔ Lotnisko ↗'

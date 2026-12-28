@@ -24,7 +24,32 @@ PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or ("https://focussucof102." + "g
 OFFSET_FILE = "/data/data/com.termux/files/home/loty_pro/tg_offset.txt"
 
 
+
+# === ZRZUTY EKOSYSTEMU DO DOWNLOAD I TELEGRAM ===
+
+def wyslij_menu_zrzutow():
+    """Dokumentacja funkcji wyslij_menu_zrzutow."""
+    if not TG_TOKEN or not TG_CHAT_ID: return
+    kb = {"keyboard": [[{"text": "📦 Zrzut Całości"}, {"text": "₿ Zrzut Crypto"}], [{"text": "⚛ Zrzut Genesis"}, {"text": "🧭 Zrzut Viator"}]], "resize_keyboard": True}
+    requests.post(f"https://api." + "telegram.org/bot" + TG_TOKEN + "/sendMessage", data={"chat_id": TG_CHAT_ID, "text": "📂 <b>Panel Zrzutów Kodu (zapisuje w Download + wysyła .txt):</b>", "parse_mode": "HTML", "reply_markup": json.dumps(kb)}, timeout=15)
+
+def obsluz_zrzut_ekosystemu(cmd_txt):
+    """Dokumentacja funkcji obsluz_zrzut_ekosystemu."""
+    import subprocess
+    c = cmd_txt.lower().strip()
+    mode = None
+    if "zrzut_wszystko" in c or "zrzut ca" in c or c == "/zrzut": mode = "all"
+    elif "zrzut_crypto" in c or "zrzut crypto" in c: mode = "crypto"
+    elif "zrzut_genesis" in c or "zrzut genesis" in c: mode = "genesis"
+    elif "zrzut_viator" in c or "zrzut loty" in c: mode = "viator"
+    if mode:
+        wyslij_odp(f"⏳ Generuję zrzut <b>{mode.upper()}</b> do folderu Download i wysyłam plik...")
+        subprocess.Popen(["python3", os.path.expanduser("~/zrzut_projektow.py"), mode])
+        return True
+    return False
+
 def wyslij_odp(tekst, z_przyciskiem=False):
+    """Dokumentacja funkcji wyslij_odp."""
     if not TG_TOKEN or not TG_CHAT_ID:
         return
     u = "https://api." + "telegram.org/bot" + TG_TOKEN + "/sendMessage"
@@ -39,6 +64,7 @@ def wyslij_odp(tekst, z_przyciskiem=False):
 
 
 def wyslij_zrzut_kodu():
+    """Dokumentacja funkcji wyslij_zrzut_kodu."""
     import glob, subprocess
     BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     from datetime import datetime as _dt
@@ -64,6 +90,7 @@ def wyslij_zrzut_kodu():
         requests.post(u, data={"chat_id": TG_CHAT_ID, "caption": "📦 Pełny zrzut kodu i historii zmian (bez kluczy API)", "reply_markup": kb}, files={"document": doc}, timeout=30)
 
 def sprawdz_komendy():
+    """Dokumentacja funkcji sprawdz_komendy."""
     if not TG_TOKEN or not TG_CHAT_ID:
         return
     offset = 0
@@ -122,6 +149,7 @@ def sprawdz_komendy():
             from verify_realism import uruchom_audyt_prawdziwosci
             wyslij_odp(uruchom_audyt_prawdziwosci(sprawdz_live_api=True))
         elif cmd in ["/zrzut", "zrzut", "📦 zrzut kodu (.txt)"]:
+            wyslij_odp("⏳ Pakuję pełny zrzut kodu Viatora do Pobrane i wysyłam...")
             wyslij_zrzut_kodu()
         elif cmd in ["/stop", "stop", "⏹ stop skan"]:
             open("/data/data/com.termux/files/home/loty_pro/STOP_TG_SCAN", "w").write("1")
@@ -135,4 +163,7 @@ def sprawdz_komendy():
 
 
 if __name__ == "__main__":
-    sprawdz_komendy()
+    import time
+    while True:
+        sprawdz_komendy()
+        time.sleep(3)

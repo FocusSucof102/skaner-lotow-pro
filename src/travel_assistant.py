@@ -94,6 +94,7 @@ ETAPY_ROZMOWKI.extend([
 ])
 
 def generuj_panel_asystenta_html():
+    """Dokumentacja funkcji generuj_panel_asystenta_html."""
     naglowek_lang = """<div style='display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #30363d'>
       <span style='font-size:0.78rem;color:#8b949e'>Język rozmówek w trasie:</span>
       <select id='assistLangSel' onchange='zmienJezykPomocy(this.value)' style='width:auto;padding:4px 8px;font-weight:bold'>

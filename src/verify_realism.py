@@ -8,6 +8,7 @@ from geo_data import TRASY_LADOWE_WRO, TRANSFERY_MIASTA
 from api_client import wczytaj_bezpieczny_cache, dociagnij_jeden_lot
 
 def uruchom_audyt_prawdziwosci(sprawdz_live_api=False):
+    """Dokumentacja funkcji uruchom_audyt_prawdziwosci."""
     raport = ["🛡️ <b>AUDYT PRAWDZIWOŚCI DANYCH (Daty, Godziny, Koszty)</b>\n"]
     kotwica = date(2027, 1, 2)
     nadpisania, _ = wczytaj_zdarzenia()

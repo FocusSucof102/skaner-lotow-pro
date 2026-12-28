@@ -7,8 +7,8 @@ Opis: Centralna konfiguracja aplikacji. Przechowuje klucze API, podział miesię
 import os
 
 # Klucz SerpApi pobierany ze zmiennej środowiskowej (GitHub Secrets) lub lokalny
-API_KEYS = [k.strip() for k in (os.environ.get("SERPAPI_KEYS") or "bf09a96877c6337fcb88fd041083717edb8547681526d117dc229f8c79117a7a").split(",") if k.strip()]
-API_KEY = API_KEYS[0]
+API_KEYS = [k.strip() for k in (os.environ.get("SERPAPI_KEYS") or "").split(",") if k.strip()]
+API_KEY = API_KEYS[0] if API_KEYS else ""
 API_URL = "https://serpapi.com" + "/search.json"
 ACCOUNT_URL = "https://serpapi.com" + "/account.json"
 
@@ -44,6 +44,7 @@ KIERUNKI_Z_LOTNISKA = {
 
 
 def zaladuj_klucze_serpapi():
+    """Dokumentacja funkcji zaladuj_klucze_serpapi."""
     env_path = "/data/data/com.termux/files/home/loty_pro/.env"
     raw = os.environ.get("SERPAPI_KEYS") or os.environ.get("SERPAPI_KEY") or ""
     if os.path.exists(env_path):

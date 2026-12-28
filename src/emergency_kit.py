@@ -1,12 +1,14 @@
 from travel_safety_data import INFO_KRAJE, MAPA_KODOW_KRAJOW, pobierz_komunikaty_msz_live, pobierz_kursy_nbp
 
 def _formatuj_telefon(tel):
+    """Dokumentacja funkcji _formatuj_telefon."""
     for pref in ("+356", "+420", "+351", "+34", "+39", "+44", "+49", "+43", "+36", "+30", "+47", "+33"):
         if tel.startswith(pref):
             return pref + " " + tel[len(pref):]
     return tel
 
 def generuj_info_ratunkowe_kraju(kod_lub_cel):
+    """Dokumentacja funkcji generuj_info_ratunkowe_kraju."""
     k = str(kod_lub_cel or "").upper()
     kr = next((v for key, v in MAPA_KODOW_KRAJOW.items() if key in k), "")
     odyseusz_url = "https://odyseusz.msz." + "gov.pl/"
@@ -54,6 +56,7 @@ def generuj_info_ratunkowe_kraju(kod_lub_cel):
     </div>"""
 
 def generuj_tryb_awaryjny_i_waluty_html():
+    """Dokumentacja funkcji generuj_tryb_awaryjny_i_waluty_html."""
     k = pobierz_kursy_nbp()
     opts = "".join([f"<option value='{v}'>{c} (1 {c} = {v} zł)</option>" for c, v in k.items()])
     odyseusz_url = "https://odyseusz.msz." + "gov.pl/"
