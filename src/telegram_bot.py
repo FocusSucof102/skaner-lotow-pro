@@ -9,7 +9,7 @@ import requests
 
 TG_TOKEN = os.environ.get("TELEGRAM_TOKEN") or ""
 TG_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID") or ""
-PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or "https://focussucof102.github.io/skaner-lotow-pro/"
+PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or ""
 
 
 def wyslij_powiadomienie_telegram(oferty, saldo_info):

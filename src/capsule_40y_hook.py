@@ -1,9 +1,9 @@
-"""Wtyczka 40-letniego indeksu cen biletow lotniczych Viator (W3C-PROV-O / FAIR / SHA3-512)."""
+"""Wtyczka 100-letniego indeksu cen biletow lotniczych Viator (W3C-PROV-O / FAIR / SHA3-512)."""
 import os
 import sys
 
 def zapisz_okazje_40y(wyniki: list) -> None:
-    """Zapisuje najtansze znalezione oferty lotnicze w kapsule 40-letniej z analiza Z-Score ceny."""
+    """Zapisuje najtansze znalezione oferty lotnicze w kapsule 100-letniej z analiza Z-Score ceny."""
     try:
         omnia_d = os.path.expanduser("~/omnia")
         if omnia_d not in sys.path:

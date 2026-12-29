@@ -363,7 +363,7 @@ class Handler(BaseHTTPRequestHandler):
             sl, tl = body.get("sl", "pl"), body.get("tl", "en")
             map_mm = {"pl": "pl-PL", "en": "en-GB", "it": "it-IT", "es": "es-ES", "de": "de-DE"}
             try:
-                wyn = MyMemoryTranslator(source=map_mm.get(sl, sl), target=map_mm.get(tl, tl), email="focus102@gmail.com").translate(txt_in)
+                wyn = MyMemoryTranslator(source=map_mm.get(sl, sl), target=map_mm.get(tl, tl), email="contact@omnia-node.local").translate(txt_in)
             except Exception:
                 try:
                     wyn = GoogleTranslator(source=sl, target=tl).translate(txt_in)

@@ -20,7 +20,7 @@ from auto_weekly_scan import uruchom_automat_tygodniowy
 
 TG_TOKEN = os.environ.get("TELEGRAM_TOKEN") or ""
 TG_CHAT_ID = str(os.environ.get("TELEGRAM_CHAT_ID") or "")
-PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or ("https://focussucof102." + "github.io/skaner-lotow-pro/")
+PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or ("https://OMNIA-NODE-01." + "github.io/skaner-lotow-pro/")
 OFFSET_FILE = "/data/data/com.termux/files/home/loty_pro/tg_offset.txt"
 
 

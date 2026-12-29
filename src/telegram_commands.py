@@ -15,7 +15,7 @@ from api_client import pobierz_saldo_tokenow, pobierz_aktywny_klucz, link_przewo
 
 TG_TOKEN = os.environ.get("TELEGRAM_TOKEN") or ""
 TG_CHAT_ID = str(os.environ.get("TELEGRAM_CHAT_ID") or "")
-PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or ("https://focussucof102." + "github.io/skaner-lotow-pro/")
+PAGES_URL = os.environ.get("GITHUB_PAGES_URL") or ("https://OMNIA-NODE-01." + "github.io/skaner-lotow-pro/")
 STATE_FILE = os.path.join(BASE_DIR, "tg_state.json")
 
 def wyslij_odpowiedz(tekst, z_przyciskiem=True):

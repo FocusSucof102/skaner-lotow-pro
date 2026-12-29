@@ -7,9 +7,9 @@ from deep_translator import MyMemoryTranslator, GoogleTranslator
 
 # Lista zapasowych adresów e-mail dla MyMemory API (każdy daje 50 000 znaków/dzień)
 TRANSLATOR_EMAILS = [
-    "focus102@gmail.com",
-    "focus102+tr1@gmail.com",
-    "focus102+tr2@gmail.com"
+    "contact@omnia-node.local",
+    "contact@omnia-node.local",
+    "contact@omnia-node.local"
 ]
 
 SLOWNIK_OFFLINE = {
