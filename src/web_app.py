@@ -1,5 +1,4 @@
 from health_guard import audytuj_i_napraw, napraw_wyjatek_w_locie
-audytuj_i_napraw(auto_push=True)
 from offline_translator import tlumacz_tekst
 from deep_translator import MyMemoryTranslator, GoogleTranslator
 import urllib.parse, urllib.request

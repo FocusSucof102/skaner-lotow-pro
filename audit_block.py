@@ -1,5 +1,3 @@
-import sys; sys.path.insert(0,"/data/data/com.termux/files/home")
-from scenes_3d import render_btc, render_genesis, render_loty
 #!/usr/bin/env python3
 import ast, os, sys, time, socket, shutil, argparse
 sys.path.insert(0, os.path.expanduser("~"))

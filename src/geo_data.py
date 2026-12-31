@@ -305,6 +305,8 @@ def generuj_link_ladowy(cel_lub_kod, w, pw="", po_nocce=False):
     """Dokumentacja funkcji generuj_link_ladowy."""
     import urllib.parse
     s = str(cel_lub_kod or "").upper()
+    d1 = f"{w[8:10]}.{w[5:7]}.{w[0:4]}"
+    d2 = f"{pw[8:10]}.{pw[5:7]}.{pw[0:4]}" if pw else d1
     kl = next((k for k in ("PRAG","DREZN","BERLIN","WIED","BUDAP","KTW","POZ","KRK","WAW") if k in s), "")
     if not kl:
         m_naz = str(cel_lub_kod or "").split("—")[0].split("(")[0].strip()
@@ -312,8 +314,6 @@ def generuj_link_ladowy(cel_lub_kod, w, pw="", po_nocce=False):
         if "AUTOBUS" in s or "FLIX" in s:
             return ("https://shop.flixbus." + f"pl/search?route=Wroclaw-{mq}&rideDate={d1}&backRideDate={d2}&adult=1&_locale=pl")
         return ("https://www.google." + f"com/maps/dir/?api=1&origin=Wroclaw+Glowny&destination={mq}&travelmode=transit")
-    d1 = f"{w[8:10]}.{w[5:7]}.{w[0:4]}"
-    d2 = f"{pw[8:10]}.{pw[5:7]}.{pw[0:4]}" if pw else d1
     if "AUTOBUS" in s or "FLIX" in s or "KTW" in s:
         dep_id, dep_naz = FLIXBUS_UUID["WRO"]
         arr_id, arr_naz = FLIXBUS_UUID.get(kl, FLIXBUS_UUID["PRAG"])
